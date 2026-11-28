@@ -4,7 +4,7 @@ import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { getPath } from '@/content';
-import { signOut, useAuth } from '@/lib/auth';
+import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { usePremium } from '@/lib/premium';
 import { useProgress, visibleStreak } from '@/store/progress';
 import { colors, pathColors, spacing } from '@/theme';
@@ -63,6 +63,28 @@ export default function Profile() {
             <>
               <Text color={colors.textMuted}>Signed in as {session.user.email}</Text>
               <Button title="Sign out" kind="secondary" onPress={() => signOut()} />
+              <Button
+                title="Delete account"
+                kind="ghost"
+                color={colors.danger}
+                onPress={() =>
+                  confirm(
+                    'Delete account?',
+                    'This permanently deletes your account, progress and interviews. Subscriptions must be cancelled separately in your store settings.',
+                    async () => {
+                      try {
+                        await deleteAccount();
+                        s.reset();
+                        router.replace('/');
+                      } catch (e) {
+                        const msg = e instanceof Error ? e.message : 'Something went wrong';
+                        if (Platform.OS === 'web') globalThis.alert?.(msg);
+                        else Alert.alert('Error', msg);
+                      }
+                    }
+                  )
+                }
+              />
             </>
           ) : (
             <>
