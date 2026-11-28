@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
 
 import { useAuth } from './auth';
+import { useStorePremium } from './purchases';
 import { supabase } from './supabase';
 
 /**
  * Premium status. Source of truth is profiles.is_premium, which only the
- * RevenueCat webhook (service role) can change.
+ * RevenueCat webhook (service role) can change. The store entitlement is
+ * also checked so a purchase unlocks right away.
  */
 export function usePremium() {
   const { session } = useAuth();
   const userId = session?.user.id;
+  const store = useStorePremium();
   const [state, setState] = useState({ active: false, loading: true });
 
   useEffect(() => {
@@ -34,5 +37,5 @@ export function usePremium() {
     };
   }, [userId]);
 
-  return state;
+  return { active: state.active || store, loading: state.loading };
 }
