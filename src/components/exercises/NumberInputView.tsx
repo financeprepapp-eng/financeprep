@@ -40,6 +40,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   input: {
     flex: 1,
+    minWidth: 0,
     minHeight: 60,
     borderRadius: radius.lg,
     borderWidth: 2,

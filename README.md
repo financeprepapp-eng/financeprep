@@ -46,3 +46,8 @@ npx supabase functions deploy recruiter
 ```
 
 Limits (in `index.ts`): 8 answers per interview, 1 interview per month on free, 20 on premium.
+
+## Subscriptions (RevenueCat)
+
+- App: set `EXPO_PUBLIC_REVENUECAT_IOS_KEY` / `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` in `.env`. Entitlement id: `premium`. In Expo Go, RevenueCat runs in preview mode and simulates purchases; real purchases need a development build (`eas build`).
+- Webhook: `npx supabase secrets set REVENUECAT_WEBHOOK_AUTH=...` then `npx supabase functions deploy revenuecat-webhook --no-verify-jwt`, and add the URL plus the same Authorization value in RevenueCat.

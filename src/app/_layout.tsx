@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { configurePurchases } from '@/lib/purchases';
 import { syncProgress } from '@/lib/sync';
 import { useHydrated } from '@/store/hydration';
 import { useProgress } from '@/store/progress';
@@ -21,6 +22,10 @@ function Root() {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
+
+  useEffect(() => {
+    if (ready) configurePurchases(userId ?? null);
+  }, [ready, userId]);
 
   // Sync on sign-in and after every local change.
   useEffect(() => {
