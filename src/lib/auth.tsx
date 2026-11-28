@@ -61,3 +61,10 @@ export async function resetPassword(email: string) {
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirect('reset') });
   if (error) throw error;
 }
+
+/** Permanently deletes the account and all server data, then signs out. */
+export async function deleteAccount() {
+  const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
+  if (error) throw new Error('Could not delete your account. Try again later.');
+  await supabase.auth.signOut();
+}

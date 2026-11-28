@@ -50,6 +50,7 @@ Never put the `service_role` key in the app or in `.env`. It is only used inside
 ```bash
 npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # set a spend limit on the Anthropic account
 npx supabase functions deploy recruiter
+npx supabase functions deploy delete-account
 ```
 
 Limits (in `index.ts`): 8 answers per interview, 1 interview per month on free, 20 on premium.
