@@ -11,7 +11,12 @@ cp .env.example .env      # fill in the Supabase publishable key
 npm install
 npx expo start            # scan the QR code with Expo Go
 npm run typecheck
+npm test                  # unit tests (progress, streaks, unlocking, grading, sync merge)
+npm run validate-content  # checks lesson data
+npm run test:db           # applies migrations to a local Postgres and tests RLS
 ```
+
+CI runs all of these on every pull request.
 
 ## Layout
 
@@ -34,6 +39,8 @@ npx supabase link --project-ref cfinuqlkpcamomwruxkk
 npx supabase db push
 ```
 
+Email links (sign-up confirmation, password reset) open the app at `auth/callback`. In Supabase > Authentication > URL Configuration, add `financeprep://**` and, for Expo Go, `exp://**` to Redirect URLs.
+
 Never put the `service_role` key in the app or in `.env`. It is only used inside Edge Functions as a Supabase secret.
 
 ## AI recruiter (Edge Function)
@@ -51,3 +58,12 @@ Limits (in `index.ts`): 8 answers per interview, 1 interview per month on free, 
 
 - App: set `EXPO_PUBLIC_REVENUECAT_IOS_KEY` / `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` in `.env`. Entitlement id: `premium`. In Expo Go, RevenueCat runs in preview mode and simulates purchases; real purchases need a development build (`eas build`).
 - Webhook: `npx supabase secrets set REVENUECAT_WEBHOOK_AUTH=...` then `npx supabase functions deploy revenuecat-webhook --no-verify-jwt`, and add the URL plus the same Authorization value in RevenueCat.
+
+## Builds (EAS)
+
+`eas.json` has three profiles: `development` (dev client, needed for real purchases), `preview` (internal testers) and `production` (stores).
+
+```bash
+npx eas login
+npx eas build --profile development --platform ios
+```

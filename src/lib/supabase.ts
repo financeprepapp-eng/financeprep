@@ -22,6 +22,8 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
     autoRefreshToken: !isServer,
     persistSession: !isServer,
     detectSessionInUrl: false,
+    // PKCE: email links come back to the app with a one-time code (see src/app/auth/callback.tsx).
+    flowType: 'pkce',
   },
 });
 

@@ -3,14 +3,10 @@ import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import type { NumberInput } from '@/content';
-import { parseNumber } from '@/lib/shuffle';
+import { isNumberCorrect, parseNumber } from '@/lib/grading';
 import { colors, radius, spacing } from '@/theme';
 
 import type { ExerciseProps } from './types';
-
-export function isNumberCorrect(e: NumberInput, value: number) {
-  return Math.abs(value - e.answer) <= (e.tolerance ?? 0) + 1e-9;
-}
 
 export function NumberInputView({ exercise, locked, onChange }: ExerciseProps<NumberInput>) {
   const [text, setText] = useState('');

@@ -25,7 +25,8 @@ export default function SignIn() {
           useProgress.getState().setGuest(false);
           router.replace(useProgress.getState().onboarded ? '/learn' : '/onboarding');
         }}>
-        <Button title="Back" kind="ghost" onPress={() => router.back()} />
+        <Button title="Forgot password?" kind="ghost" onPress={() => router.push('/forgot-password')} />
+        <Button title="Back" kind="ghost" color={colors.textMuted} onPress={() => router.back()} />
       </AuthForm>
     </Screen>
   );
