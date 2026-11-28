@@ -35,3 +35,14 @@ npx supabase db push
 ```
 
 Never put the `service_role` key in the app or in `.env`. It is only used inside Edge Functions as a Supabase secret.
+
+## AI recruiter (Edge Function)
+
+`supabase/functions/recruiter` runs the mock interviews on Claude Sonnet 5.5 and logs tokens and cost to `ai_usage`.
+
+```bash
+npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # set a spend limit on the Anthropic account
+npx supabase functions deploy recruiter
+```
+
+Limits (in `index.ts`): 8 answers per interview, 1 interview per month on free, 20 on premium.
