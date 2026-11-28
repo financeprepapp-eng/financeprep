@@ -58,4 +58,11 @@ do $$ begin
   if (select count(*) from public.profiles) <> 0 then raise exception 'anon sees profiles'; end if;
 end $$;
 reset role;
+-- Account deletion cascades to every user table.
+delete from auth.users where id = '11111111-1111-1111-1111-111111111111';
+do $$ begin
+  if exists (select 1 from public.profiles where id = '11111111-1111-1111-1111-111111111111') then raise exception 'profile not deleted'; end if;
+  if exists (select 1 from public.lesson_progress where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'progress not deleted'; end if;
+end $$;
+
 select 'RLS tests passed' as result;
