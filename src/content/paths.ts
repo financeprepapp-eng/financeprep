@@ -1,0 +1,45 @@
+import type { Path } from './types';
+
+/** Shared foundations come before every path. */
+export const FOUNDATION_UNIT_IDS = ['f1', 'f2', 'f3'];
+
+export const PATHS: Path[] = [
+  {
+    id: 'ib',
+    title: 'Investment Banking',
+    short: 'IB',
+    subtitle: 'Valuation, M&A and LBOs for banking interviews',
+    icon: 'briefcase-outline',
+    unitIds: ['ib1', 'ib2', 'ib3'],
+  },
+  {
+    id: 'pe',
+    title: 'Private Equity',
+    short: 'PE',
+    subtitle: 'Fund economics, LBOs and deal evaluation',
+    icon: 'trending-up-outline',
+    unitIds: ['pe1', 'pe2', 'pe3'],
+  },
+  {
+    id: 'quant',
+    title: 'Quant',
+    short: 'Quant',
+    subtitle: 'Probability, statistics and markets, then pick a role',
+    icon: 'calculator-outline',
+    unitIds: ['q1', 'q2', 'q3'],
+    branches: [
+      {
+        id: 'quant-trader',
+        title: 'Quant Trader',
+        subtitle: 'Market making, expected value, options',
+        unitIds: ['qt1', 'qt2'],
+      },
+      {
+        id: 'quant-researcher',
+        title: 'Quant Researcher',
+        subtitle: 'Regression, time series, backtesting',
+        unitIds: ['qr1', 'qr2'],
+      },
+    ],
+  },
+];
