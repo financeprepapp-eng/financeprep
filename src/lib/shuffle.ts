@@ -10,10 +10,3 @@ export function shuffle<T>(items: T[]): T[] {
   }
   return a;
 }
-
-/** Parses "1,100", "1 100", "12.5%" or "-3" into a number. */
-export function parseNumber(input: string): number | null {
-  const cleaned = input.replace(/[\s,$%€£']/g, '');
-  if (!/^-?\d*\.?\d+$/.test(cleaned)) return null;
-  return Number(cleaned);
-}

@@ -1,4 +1,5 @@
 import type { Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
 import { supabase } from './supabase';
@@ -23,6 +24,19 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
+/**
+ * Where email links (confirm, password reset) send the user. Add this URL pattern to
+ * Supabase > Authentication > URL Configuration > Redirect URLs (financeprep://** and exp://** for Expo Go).
+ */
+export function authRedirect(next?: 'reset') {
+  return Linking.createURL('auth/callback', next ? { queryParams: { next } } : undefined);
+}
+
+export async function updatePassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}
+
 export async function signIn(email: string, password: string) {
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
   if (error) throw error;
@@ -30,7 +44,11 @@ export async function signIn(email: string, password: string) {
 
 /** Returns true when the user must confirm the email before signing in. */
 export async function signUp(email: string, password: string): Promise<boolean> {
-  const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim(),
+    password,
+    options: { emailRedirectTo: authRedirect() },
+  });
   if (error) throw error;
   return !data.session;
 }
@@ -40,6 +58,6 @@ export async function signOut() {
 }
 
 export async function resetPassword(email: string) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirect('reset') });
   if (error) throw error;
 }

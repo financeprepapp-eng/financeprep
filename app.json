@@ -9,7 +9,8 @@
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.financeprep.app"
+      "bundleIdentifier": "com.financeprep.app",
+      "supportsTablet": false
     },
     "android": {
       "adaptiveIcon": {
