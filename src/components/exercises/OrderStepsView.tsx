@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -6,6 +7,7 @@ import type { OrderSteps } from '@/content';
 import { shuffle } from '@/lib/shuffle';
 import { colors, radius, spacing } from '@/theme';
 
+import { pressedTile, tileBase, tileState, tileText } from './tile';
 import type { ExerciseProps } from './types';
 
 export function OrderStepsView({ exercise, locked, onChange }: ExerciseProps<OrderSteps>) {
@@ -24,7 +26,7 @@ export function OrderStepsView({ exercise, locked, onChange }: ExerciseProps<Ord
     <View style={styles.wrap}>
       <View style={styles.answer}>
         {placed.length === 0 && (
-          <Text variant="small" color={colors.textMuted}>
+          <Text variant="small" color={colors.textMuted} style={styles.empty}>
             Tap the steps in the right order
           </Text>
         )}
@@ -39,11 +41,13 @@ export function OrderStepsView({ exercise, locked, onChange }: ExerciseProps<Ord
                 tap();
                 update(placed.filter((x) => x !== idx));
               }}
-              style={[styles.step, right && styles.right, wrong && styles.wrong]}>
-              <Text variant="caption" color={colors.textMuted}>
-                {pos + 1}
-              </Text>
-              <Text variant="small" style={styles.stepText}>
+              style={({ pressed }) => [styles.step, tileState[right ? 'right' : wrong ? 'wrong' : 'selected'], pressed && pressedTile]}>
+              <View style={[styles.num, { backgroundColor: right ? colors.success : wrong ? colors.danger : colors.primary }]}>
+                <Text variant="caption" color={colors.white}>
+                  {pos + 1}
+                </Text>
+              </View>
+              <Text variant="small" style={styles.stepText} color={tileText[right ? 'right' : wrong ? 'wrong' : 'selected']}>
                 {exercise.steps[idx]}
               </Text>
             </Pressable>
@@ -61,7 +65,8 @@ export function OrderStepsView({ exercise, locked, onChange }: ExerciseProps<Ord
                 tap();
                 update([...placed, idx]);
               }}
-              style={styles.step}>
+              style={({ pressed }) => [styles.step, pressed && pressedTile]}>
+              <Ionicons name="add-circle-outline" size={20} color={colors.textSubtle} />
               <Text variant="small" style={styles.stepText}>
                 {exercise.steps[idx]}
               </Text>
@@ -70,11 +75,11 @@ export function OrderStepsView({ exercise, locked, onChange }: ExerciseProps<Ord
       </View>
       {locked && !placed.every((v, i) => v === i) && (
         <View style={styles.solution}>
-          <Text variant="caption" color={colors.textMuted}>
-            Correct order
+          <Text variant="overline" color={colors.successDark}>
+            CORRECT ORDER
           </Text>
           {exercise.steps.map((s, i) => (
-            <Text key={i} variant="small">
+            <Text key={i} variant="small" color={colors.successDark}>
               {i + 1}. {s}
             </Text>
           ))}
@@ -93,22 +98,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surfaceAlt,
+    justifyContent: 'center',
   },
+  empty: { textAlign: 'center' },
   bank: { gap: spacing.sm },
-  step: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  stepText: { flex: 1 },
-  right: { borderColor: colors.success, backgroundColor: colors.successSoft },
-  wrong: { borderColor: colors.danger, backgroundColor: colors.dangerSoft },
-  solution: { gap: 4 },
+  step: { ...tileBase, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+  num: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  stepText: { flex: 1, fontWeight: '600' },
+  solution: { gap: 4, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.successSoft },
 });

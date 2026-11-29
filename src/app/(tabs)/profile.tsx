@@ -2,12 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, Card, Screen, Text } from '@/components/ui';
+import { Button, Card, Chip, IconBadge, Screen, Text, type IconName } from '@/components/ui';
 import { getPath } from '@/content';
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { usePremium } from '@/lib/premium';
 import { useProgress, visibleStreak } from '@/store/progress';
-import { colors, pathColors, spacing } from '@/theme';
+import { colors, pathColors, radius, shade, spacing, tint } from '@/theme';
 
 function confirm(title: string, message: string, onYes: () => void) {
   if (Platform.OS === 'web') {
@@ -29,23 +29,37 @@ export default function Profile() {
   return (
     <Screen edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text variant="title">Profile</Text>
+        <View style={styles.header}>
+          <View style={styles.avatar}>
+            <Ionicons name="person" size={34} color={colors.white} />
+          </View>
+          <View style={styles.flex}>
+            <Text variant="title">Profile</Text>
+            <Text variant="small" color={colors.textMuted} numberOfLines={1}>
+              {session ? session.user.email : 'Guest · progress saved on this device'}
+            </Text>
+          </View>
+          {premium.active && <Chip label="Premium" icon="diamond" color={colors.xp} />}
+        </View>
 
         <View style={styles.statsRow}>
           <StatCard icon="flame" color={colors.streak} value={visibleStreak(s.streak)} label="Day streak" />
           <StatCard icon="flash" color={colors.xp} value={s.xp} label="Total XP" />
           <StatCard icon="checkmark-done" color={colors.success} value={lessons} label="Lessons" />
         </View>
-        <Text variant="small" color={colors.textMuted}>
-          Longest streak: {s.streak.longest} days
-        </Text>
+        <View style={styles.longest}>
+          <Ionicons name="medal" size={18} color={colors.gold} />
+          <Text variant="small" color={colors.textMuted}>
+            Longest streak: {s.streak.longest} days
+          </Text>
+        </View>
 
         <Card style={styles.card}>
           <Text variant="h3">My paths</Text>
           {s.paths.map((p) => (
             <View key={p} style={styles.pathRow}>
-              <View style={[styles.dot, { backgroundColor: pathColors[p] }]} />
-              <Text>{getPath(p).title}</Text>
+              <IconBadge name={getPath(p).icon as IconName} color={pathColors[p]} size={36} />
+              <Text variant="bodyBold">{getPath(p).title}</Text>
             </View>
           ))}
           <Button title="Change paths" kind="secondary" onPress={() => router.push('/onboarding')} />
@@ -113,8 +127,10 @@ export default function Profile() {
 
 function StatCard({ icon, color, value, label }: { icon: keyof typeof Ionicons.glyphMap; color: string; value: number; label: string }) {
   return (
-    <Card style={styles.stat}>
-      <Ionicons name={icon} size={22} color={color} />
+    <Card style={[styles.stat, { borderColor: tint(color, 0.75), borderBottomColor: tint(color, 0.55) }]}>
+      <View style={[styles.statIcon, { backgroundColor: tint(color, 0.85) }]}>
+        <Ionicons name={icon} size={20} color={color} />
+      </View>
       <Text variant="h2">{value}</Text>
       <Text variant="caption" color={colors.textMuted}>
         {label}
@@ -126,8 +142,21 @@ function StatCard({ icon, color, value, label }: { icon: keyof typeof Ionicons.g
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: 64 },
   statsRow: { flexDirection: 'row', gap: spacing.md },
-  stat: { flex: 1, alignItems: 'center', gap: 2, padding: spacing.md },
+  flex: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  avatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.primary,
+    borderBottomWidth: 5,
+    borderBottomColor: shade(colors.primary),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  longest: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: -spacing.sm },
+  stat: { flex: 1, alignItems: 'center', gap: 4, padding: spacing.md, borderWidth: 2, borderBottomWidth: 5, borderRadius: radius.lg },
+  statIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   card: { gap: spacing.md },
-  pathRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dot: { width: 12, height: 12, borderRadius: 6 },
+  pathRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
 });

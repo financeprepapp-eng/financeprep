@@ -6,9 +6,12 @@ import { colors } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
+// Filled icon when the tab is active, outline otherwise.
 const icon =
-  (name: IconName) =>
-  ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} color={color as string} size={size} />;
+  (name: IconName, outline: IconName) =>
+  ({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) => (
+    <Ionicons name={focused ? name : outline} color={color as string} size={size} />
+  );
 
 export default function TabsLayout() {
   return (
@@ -17,11 +20,12 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 1 },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
       }}>
-      <Tabs.Screen name="learn" options={{ title: 'Learn', tabBarIcon: icon('school-outline') }} />
-      <Tabs.Screen name="interview" options={{ title: 'Interview', tabBarIcon: icon('chatbubbles-outline') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('person-circle-outline') }} />
+      <Tabs.Screen name="learn" options={{ title: 'Learn', tabBarIcon: icon('school', 'school-outline') }} />
+      <Tabs.Screen name="interview" options={{ title: 'Interview', tabBarIcon: icon('chatbubbles', 'chatbubbles-outline') }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('person-circle', 'person-circle-outline') }} />
     </Tabs>
   );
 }

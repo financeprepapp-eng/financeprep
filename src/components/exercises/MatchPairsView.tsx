@@ -4,7 +4,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, tap } from '@/components/ui';
 import type { MatchPairs } from '@/content';
 import { shuffle } from '@/lib/shuffle';
-import { colors, radius, spacing } from '@/theme';
+import { spacing } from '@/theme';
+
+import { pressedTile, tileBase, tileState, tileText, type TileState } from './tile';
 
 import type { ExerciseProps } from './types';
 
@@ -38,6 +40,7 @@ export function MatchPairsView({ exercise, locked, onChange }: ExerciseProps<Mat
     const done = matched.includes(idx);
     const sel = side === 'l' ? selLeft === idx : selRight === idx;
     const isWrong = wrong && (side === 'l' ? wrong[0] === idx : wrong[1] === idx);
+    const state: TileState = isWrong ? 'wrong' : done ? 'done' : sel ? 'selected' : 'idle';
     return (
       <Pressable
         key={`${side}${idx}`}
@@ -52,8 +55,8 @@ export function MatchPairsView({ exercise, locked, onChange }: ExerciseProps<Mat
             tryMatch(selLeft, idx);
           }
         }}
-        style={[styles.cell, sel && styles.sel, done && styles.done, isWrong && styles.wrong]}>
-        <Text variant="small" color={done ? colors.success : colors.text}>
+        style={({ pressed }) => [styles.cell, tileState[state], pressed && pressedTile]}>
+        <Text variant="small" color={tileText[state]} style={styles.cellText}>
           {exercise.pairs[idx][side === 'l' ? 0 : 1]}
         </Text>
       </Pressable>
@@ -71,17 +74,6 @@ export function MatchPairsView({ exercise, locked, onChange }: ExerciseProps<Mat
 const styles = StyleSheet.create({
   cols: { flexDirection: 'row', gap: spacing.md },
   col: { flex: 1, gap: spacing.md },
-  cell: {
-    minHeight: 64,
-    justifyContent: 'center',
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  sel: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  done: { borderColor: colors.success, backgroundColor: colors.successSoft, opacity: 0.7 },
-  wrong: { borderColor: colors.danger, backgroundColor: colors.dangerSoft },
+  cell: { ...tileBase, minHeight: 68, justifyContent: 'center', padding: spacing.md },
+  cellText: { textAlign: 'center', fontWeight: '600' },
 });
