@@ -18,6 +18,19 @@ jobs:
       - run: npm run typecheck
       - run: npm run validate-content
       - run: npm test
+      # Scan dependencies: fail on high/critical advisories in shipped (non-dev) packages.
+      - run: npm audit --omit=dev --audit-level=high
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Purge Git secrets: fail if a key or token is ever committed (whole history).
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   database:
     runs-on: ubuntu-latest
