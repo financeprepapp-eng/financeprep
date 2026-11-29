@@ -2,12 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, Card, Screen, Text, tap } from '@/components/ui';
+import { Button, Card, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
 import { PATHS } from '@/content';
 import { useAuth } from '@/lib/auth';
 import { usePremium } from '@/lib/premium';
 import { useProgress } from '@/store/progress';
-import { colors, pathColors, radius, spacing } from '@/theme';
+import { colors, pathColors, radius, spacing, tint } from '@/theme';
 
 const PERSONA: Record<string, string> = {
   ib: 'Bank VP: accounting, valuation, M&A and fit questions',
@@ -24,10 +24,15 @@ export default function Interview() {
   return (
     <Screen edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text variant="title">AI recruiter</Text>
-        <Text color={colors.textMuted}>
-          Practice a real interview by chat. You get a score and tips at the end.
-        </Text>
+        <View style={styles.hero}>
+          <IconBadge name="sparkles" color={colors.navySoft} size={52} />
+          <View style={styles.flex}>
+            <Text variant="title">AI recruiter</Text>
+            <Text variant="small" color={colors.textMuted}>
+              Practice a real interview by chat. You get a score and tips at the end.
+            </Text>
+          </View>
+        </View>
 
         {!session ? (
           <Card style={styles.card}>
@@ -53,17 +58,17 @@ export default function Interview() {
                   tap();
                   router.push({ pathname: '/interview/[path]', params: { path: p.id } });
                 }}
-                style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}>
-                <View style={[styles.icon, { backgroundColor: pathColors[p.id] }]}>
-                  <Ionicons name="chatbubbles" size={22} color={colors.white} />
-                </View>
+                style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+                <IconBadge name={p.icon.replace('-outline', '') as IconName} color={pathColors[p.id]} size={48} />
                 <View style={styles.rowText}>
                   <Text variant="h3">{p.title}</Text>
                   <Text variant="small" color={colors.textMuted}>
                     {PERSONA[p.id]}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={22} color={colors.textMuted} />
+                <View style={[styles.go, { backgroundColor: tint(pathColors[p.id], 0.88) }]}>
+                  <Ionicons name="chevron-forward" size={18} color={pathColors[p.id]} />
+                </View>
               </Pressable>
             ))}
           </>
@@ -77,16 +82,21 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 64 },
   card: { gap: spacing.sm },
   notice: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoft },
+  flex: { flex: 1 },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1,
+    borderRadius: radius.xl,
+    borderWidth: 2,
+    borderBottomWidth: 5,
     borderColor: colors.border,
+    borderBottomColor: colors.borderStrong,
     backgroundColor: colors.surface,
   },
-  icon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  pressed: { borderBottomWidth: 2, marginTop: 3 },
+  go: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, gap: 2 },
 });

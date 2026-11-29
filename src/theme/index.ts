@@ -1,44 +1,89 @@
 // Design tokens. Light mode first (see vault 03-Design). Professional, not cartoonish.
+// Duolingo-like feel: chunky 3D buttons and tiles (a darker "lip" under each surface),
+// soft shadows, rounded shapes, one bold accent per career path.
+import { Platform, type ViewStyle } from 'react-native';
+
 export const colors = {
-  bg: '#F7F8FA',
+  bg: '#F4F6FB',
   surface: '#FFFFFF',
-  surfaceAlt: '#EEF1F5',
-  border: '#DDE2EA',
-  text: '#0F1B2D',
-  textMuted: '#5B6778',
-  primary: '#1B4DFF',
-  primaryDark: '#1239C4',
-  primarySoft: '#E5ECFF',
-  success: '#12A150',
-  successSoft: '#E3F6EA',
-  danger: '#D93636',
-  dangerSoft: '#FCE8E8',
+  surfaceAlt: '#EDF0F6',
+  border: '#E1E6EF',
+  borderStrong: '#CDD4E0',
+  text: '#0D1B2E',
+  textMuted: '#5E6B7E',
+  textSubtle: '#8C97A8',
+  primary: '#2456F5',
+  primaryDark: '#163CC0',
+  primarySoft: '#E6EDFF',
+  navy: '#0F1F3D',
+  navySoft: '#1C2F55',
+  success: '#16A34A',
+  successDark: '#0F7A37',
+  successSoft: '#E4F7EA',
+  danger: '#E03E3E',
+  dangerDark: '#B02828',
+  dangerSoft: '#FDECEC',
   warning: '#F5A524',
+  warningSoft: '#FFF4DE',
   streak: '#FF7A1A',
+  streakSoft: '#FFEEDF',
   xp: '#7C4DFF',
-  locked: '#B8C0CC',
+  xpSoft: '#EFE9FF',
+  gold: '#F2B705',
+  locked: '#B5BECB',
   white: '#FFFFFF',
 } as const;
 
 // One accent color per career path.
 export const pathColors: Record<string, string> = {
   foundations: '#0EA5A4',
-  ib: '#1B4DFF',
+  ib: '#2456F5',
   pe: '#7C4DFF',
   quant: '#E8590C',
   'quant-trader': '#E8590C',
   'quant-researcher': '#C2255C',
 };
 
+/** Mixes a hex color with black (amount > 0) or white (amount < 0). */
+export function shade(hex: string, amount = 0.22): string {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const target = amount > 0 ? 0 : 255;
+  const a = Math.abs(amount);
+  const mix = (c: number) => Math.round(c + (target - c) * a);
+  const r = mix((n >> 16) & 255);
+  const g = mix((n >> 8) & 255);
+  const b = mix(n & 255);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+}
+
+/** Very light tint of a color, for soft backgrounds. */
+export const tint = (hex: string, amount = 0.88) => shade(hex, -amount);
+
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
 
 export const type = {
-  title: { fontSize: 28, fontWeight: '800' as const, lineHeight: 34 },
-  h2: { fontSize: 22, fontWeight: '700' as const, lineHeight: 28 },
+  display: { fontSize: 34, fontWeight: '900' as const, lineHeight: 40, letterSpacing: -0.5 },
+  title: { fontSize: 28, fontWeight: '800' as const, lineHeight: 34, letterSpacing: -0.3 },
+  h2: { fontSize: 22, fontWeight: '800' as const, lineHeight: 28, letterSpacing: -0.2 },
   h3: { fontSize: 18, fontWeight: '700' as const, lineHeight: 24 },
-  body: { fontSize: 16, fontWeight: '400' as const, lineHeight: 22 },
-  bodyBold: { fontSize: 16, fontWeight: '600' as const, lineHeight: 22 },
-  small: { fontSize: 14, fontWeight: '400' as const, lineHeight: 20 },
-  caption: { fontSize: 12, fontWeight: '600' as const, lineHeight: 16 },
+  body: { fontSize: 16, fontWeight: '400' as const, lineHeight: 23 },
+  bodyBold: { fontSize: 16, fontWeight: '700' as const, lineHeight: 22 },
+  small: { fontSize: 14, fontWeight: '500' as const, lineHeight: 20 },
+  caption: { fontSize: 12, fontWeight: '700' as const, lineHeight: 16 },
+  overline: { fontSize: 12, fontWeight: '800' as const, lineHeight: 16, letterSpacing: 1.2 },
 };
+
+/** Soft elevation. Uses boxShadow on web, shadow props on iOS, elevation on Android. */
+export function shadow(level: 1 | 2 | 3 = 1, color = '#0D1B2E'): ViewStyle {
+  const y = level * 2;
+  const blur = level * 6;
+  const opacity = 0.05 + level * 0.025;
+  if (Platform.OS === 'android') return { elevation: level * 2, shadowColor: color };
+  return {
+    shadowColor: color,
+    shadowOffset: { width: 0, height: y },
+    shadowOpacity: opacity,
+    shadowRadius: blur,
+  };
+}

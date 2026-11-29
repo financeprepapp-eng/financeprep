@@ -3,11 +3,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, Screen, Text, tap } from '@/components/ui';
+import { Button, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
 import { PATHS, type PathId } from '@/content';
 import { useAuth } from '@/lib/auth';
 import { useProgress } from '@/store/progress';
-import { colors, pathColors, radius, spacing } from '@/theme';
+import { colors, pathColors, radius, shade, spacing, tint } from '@/theme';
 
 export default function Onboarding() {
   const { session } = useAuth();
@@ -28,6 +28,9 @@ export default function Onboarding() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
+        <Text variant="overline" color={colors.primary}>
+          STEP 1 OF 2
+        </Text>
         <Text variant="title">Which career are you aiming for?</Text>
         <Text color={colors.textMuted}>Pick one or more. You can change this later.</Text>
         <View style={styles.list}>
@@ -40,10 +43,12 @@ export default function Onboarding() {
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: on }}
                 onPress={() => toggle(p.id)}
-                style={[styles.option, on && { borderColor: c, backgroundColor: colors.surface }]}>
-                <View style={[styles.icon, { backgroundColor: c }]}>
-                  <Ionicons name={p.icon as keyof typeof Ionicons.glyphMap} size={26} color={colors.white} />
-                </View>
+                style={({ pressed }) => [
+                  styles.option,
+                  on && { borderColor: c, borderBottomColor: shade(c), backgroundColor: tint(c, 0.92) },
+                  pressed && styles.pressed,
+                ]}>
+                <IconBadge name={p.icon as IconName} color={c} size={52} />
                 <View style={styles.optionText}>
                   <Text variant="h3">{p.title}</Text>
                   <Text variant="small" color={colors.textMuted}>
@@ -80,13 +85,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.lg,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: 2,
+    borderBottomWidth: 5,
     borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderBottomColor: colors.borderStrong,
+    backgroundColor: colors.surface,
   },
-  icon: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  pressed: { borderBottomWidth: 2, marginTop: 3 },
   optionText: { flex: 1, gap: 2 },
   branches: { marginTop: spacing.xs },
-  footer: { padding: spacing.xl, paddingTop: spacing.sm },
+  footer: { padding: spacing.xl, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
 });

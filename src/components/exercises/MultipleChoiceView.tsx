@@ -1,11 +1,15 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, tap } from '@/components/ui';
 import type { MultipleChoice } from '@/content';
-import { colors, radius, spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
+import { pressedTile, tileBase, tileState, tileText, type TileState } from './tile';
 import type { ExerciseProps } from './types';
+
+const LETTERS = 'ABCDEFGH';
 
 export function MultipleChoiceView({ exercise, locked, onChange }: ExerciseProps<MultipleChoice>) {
   const [picked, setPicked] = useState<number | null>(null);
@@ -14,8 +18,10 @@ export function MultipleChoiceView({ exercise, locked, onChange }: ExerciseProps
     <View style={styles.list}>
       {exercise.options.map((opt, i) => {
         const selected = picked === i;
-        const showRight = locked && i === exercise.answer;
-        const showWrong = locked && selected && i !== exercise.answer;
+        const state: TileState =
+          locked && i === exercise.answer ? 'right' : locked && selected ? 'wrong' : selected ? 'selected' : 'idle';
+        const badgeColor =
+          state === 'idle' ? colors.textMuted : state === 'selected' ? colors.primary : state === 'right' ? colors.success : colors.danger;
         return (
           <Pressable
             key={i}
@@ -27,13 +33,19 @@ export function MultipleChoiceView({ exercise, locked, onChange }: ExerciseProps
               setPicked(i);
               onChange({ canCheck: true, correct: i === exercise.answer });
             }}
-            style={[
-              styles.option,
-              selected && styles.selected,
-              showRight && styles.right,
-              showWrong && styles.wrong,
-            ]}>
-            <Text>{opt}</Text>
+            style={({ pressed }) => [styles.option, tileState[state], pressed && pressedTile]}>
+            <View style={[styles.badge, { borderColor: state === 'idle' ? colors.border : badgeColor, backgroundColor: state === 'idle' ? colors.surface : badgeColor }]}>
+              {state === 'right' || state === 'wrong' ? (
+                <Ionicons name={state === 'right' ? 'checkmark' : 'close'} size={16} color={colors.white} />
+              ) : (
+                <Text variant="caption" color={state === 'idle' ? colors.textMuted : colors.white}>
+                  {LETTERS[i]}
+                </Text>
+              )}
+            </View>
+            <Text style={styles.text} color={tileText[state]}>
+              {opt}
+            </Text>
           </Pressable>
         );
       })}
@@ -43,15 +55,14 @@ export function MultipleChoiceView({ exercise, locked, onChange }: ExerciseProps
 
 const styles = StyleSheet.create({
   list: { gap: spacing.md },
-  option: {
-    padding: spacing.lg,
-    borderRadius: radius.lg,
+  option: { ...tileBase, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  badge: {
+    width: 30,
+    height: 30,
+    borderRadius: 9,
     borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  right: { borderColor: colors.success, backgroundColor: colors.successSoft },
-  wrong: { borderColor: colors.danger, backgroundColor: colors.dangerSoft },
+  text: { flex: 1 },
 });
