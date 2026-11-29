@@ -65,4 +65,23 @@ do $$ begin
   if exists (select 1 from public.lesson_progress where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'progress not deleted'; end if;
 end $$;
 
+
+-- Field tampering: out-of-range values are rejected even on the own row.
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  begin
+    insert into public.lesson_progress (user_id, lesson_id, score, xp)
+      values ('22222222-2222-2222-2222-222222222222', 'f1-l2', 1, 100000);
+    raise exception 'B wrote absurd lesson xp';
+  exception when check_violation then null;
+  end;
+  begin
+    update public.profiles set paths = '{hacker}' where id = '22222222-2222-2222-2222-222222222222';
+    raise exception 'B wrote an unknown path';
+  exception when check_violation then null;
+  end;
+end $$;
+reset role;
+
 select 'RLS tests passed' as result;
