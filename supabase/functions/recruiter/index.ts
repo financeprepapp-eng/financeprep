@@ -28,10 +28,18 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 }
 
-type Body =
+type Body = (
   | { action: 'start'; path: PathId }
   | { action: 'reply'; sessionId: string; message: string }
-  | { action: 'finish'; sessionId: string };
+  | { action: 'finish'; sessionId: string }
+) & { language?: string };
+
+// App languages the recruiter may speak. Anything else falls back to English.
+const LANGUAGES = new Set(['English', 'German', 'French', 'Italian', 'Spanish', 'Portuguese', 'Russian', 'Simplified Chinese']);
+
+function languageNote(language: string) {
+  return `Conduct the whole interview in ${language}, including all feedback text. Keep standard finance terms (EBITDA, LBO, DCF, IRR) in their usual form.`;
+}
 
 type Usage = Anthropic.Beta.BetaUsage;
 
@@ -55,6 +63,7 @@ async function callModel(
   userId: string,
   feature: string,
   path: PathId,
+  language: string,
   messages: Anthropic.Beta.BetaMessageParam[],
   extra: Partial<Anthropic.Beta.MessageCreateParamsNonStreaming> = {}
 ) {
@@ -65,7 +74,14 @@ async function callModel(
     fallbacks: 'default',
     // Caches the persona and the growing transcript between turns.
     cache_control: { type: 'ephemeral' },
-    system: PERSONAS[path].prompt,
+    // Persona first so its cache prefix is shared across languages.
+    system:
+      language === 'English'
+        ? PERSONAS[path].prompt
+        : [
+            { type: 'text', text: PERSONAS[path].prompt },
+            { type: 'text', text: languageNote(language) },
+          ],
     messages,
     output_config: { effort: 'low' },
     ...extra,
@@ -99,10 +115,10 @@ async function isPremium(userId: string) {
   return !!data?.is_premium && (!data.premium_until || new Date(data.premium_until) > new Date());
 }
 
-async function finish(userId: string, session: { id: string; path: PathId }) {
+async function finish(userId: string, session: { id: string; path: PathId }, language: string) {
   const messages = await history(session.id);
   messages.push({ role: 'user', content: FEEDBACK_INSTRUCTIONS });
-  const text = await callModel(userId, 'recruiter_feedback', session.path, messages, {
+  const text = await callModel(userId, 'recruiter_feedback', session.path, language, messages, {
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: FEEDBACK_SCHEMA } },
   });
   const feedback = JSON.parse(text);
@@ -134,6 +150,8 @@ Deno.serve(async (req) => {
     return json({ error: 'Invalid JSON' }, 400);
   }
 
+  const language = body.language && LANGUAGES.has(body.language) ? body.language : 'English';
+
   try {
     if (body.action === 'start') {
       if (!(body.path in PERSONAS)) return json({ error: 'Unknown path' }, 400);
@@ -156,7 +174,7 @@ Deno.serve(async (req) => {
         .select('id, path')
         .single();
       if (error) throw error;
-      const reply = await callModel(user.id, 'recruiter', body.path, await history(session.id));
+      const reply = await callModel(user.id, 'recruiter', body.path, language, await history(session.id));
       await admin.from('interview_messages').insert({ session_id: session.id, user_id: user.id, role: 'assistant', content: reply });
       return json({ sessionId: session.id, reply, turnsLeft: MAX_USER_TURNS });
     }
@@ -170,7 +188,7 @@ Deno.serve(async (req) => {
     if (session.status !== 'active') return json({ error: 'This interview is finished.' }, 409);
 
     if (body.action === 'finish') {
-      return json({ feedback: await finish(user.id, session) });
+      return json({ feedback: await finish(user.id, session, language) });
     }
 
     if (body.action === 'reply') {
@@ -184,9 +202,9 @@ Deno.serve(async (req) => {
         .eq('role', 'user');
       const turns = count ?? 0;
       if (turns >= MAX_USER_TURNS) {
-        return json({ feedback: await finish(user.id, session) });
+        return json({ feedback: await finish(user.id, session, language) });
       }
-      const reply = await callModel(user.id, 'recruiter', session.path, await history(session.id));
+      const reply = await callModel(user.id, 'recruiter', session.path, language, await history(session.id));
       await admin.from('interview_messages').insert({ session_id: session.id, user_id: user.id, role: 'assistant', content: reply });
       return json({ reply, turnsLeft: MAX_USER_TURNS - turns });
     }

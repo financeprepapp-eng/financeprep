@@ -1,4 +1,5 @@
 import type { Exercise } from '@/content';
+import type { MessageKey } from '@/i18n';
 
 import { MatchPairsView } from './MatchPairsView';
 import { MultipleChoiceView } from './MultipleChoiceView';
@@ -8,11 +9,11 @@ import type { AnswerState } from './types';
 
 export type { AnswerState };
 
-export const exerciseHint: Record<Exercise['type'], string> = {
-  mc: 'Choose the right answer',
-  number: 'Type the number',
-  match: 'Match the pairs',
-  order: 'Put the steps in order',
+export const exerciseHint: Record<Exercise['type'], MessageKey> = {
+  mc: 'lesson.hint.mc',
+  number: 'lesson.hint.number',
+  match: 'lesson.hint.match',
+  order: 'lesson.hint.order',
 };
 
 export function ExerciseView({

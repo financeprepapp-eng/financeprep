@@ -7,6 +7,7 @@ import { LessonNode, type NodeState } from '@/components/LessonNode';
 import { StatsBar } from '@/components/StatsBar';
 import { Button, Chip, FadeIn, IconBadge, ProgressBar, Screen, Text, tap, type IconName } from '@/components/ui';
 import { getPath, isUnlocked, nextLesson, pathProgress, sectionsFor, type Section } from '@/content';
+import { useLocale, useT } from '@/i18n';
 import { useProgress } from '@/store/progress';
 import { colors, pathColors, radius, shade, shadow, spacing } from '@/theme';
 
@@ -18,20 +19,22 @@ export default function Learn() {
   const activePath = useProgress((s) => s.activePath) ?? paths[0];
   const setActivePath = useProgress((s) => s.setActivePath);
   const completed = useProgress((s) => s.completed);
+  const t = useT();
+  const locale = useLocale();
 
   const done = useMemo(() => (id: string) => !!completed[id], [completed]);
-  const sections = useMemo(() => (activePath ? sectionsFor(activePath) : null), [activePath]);
+  const sections = useMemo(() => (activePath ? sectionsFor(activePath, locale) : null), [activePath, locale]);
 
   if (!activePath || !sections) {
     return (
       <Screen style={styles.empty}>
-        <Text variant="h2">Pick a path to start</Text>
-        <Button title="Choose path" onPress={() => router.push('/onboarding')} />
+        <Text variant="h2">{t('learn.pickPath')}</Text>
+        <Button title={t('learn.choosePath')} onPress={() => router.push('/onboarding')} />
       </Screen>
     );
   }
 
-  const path = getPath(activePath);
+  const path = getPath(activePath, locale);
   const next = nextLesson(activePath, done);
   const progress = pathProgress(activePath, done);
 
@@ -65,7 +68,7 @@ export default function Learn() {
                   }}
                   style={[styles.pathTab, on && { backgroundColor: pathColors[p], borderBottomColor: shade(pathColors[p]) }]}>
                   <Text variant="caption" color={on ? colors.white : colors.textMuted}>
-                    {getPath(p).short}
+                    {getPath(p, locale).short}
                   </Text>
                 </Pressable>
               );
@@ -85,7 +88,7 @@ export default function Learn() {
               </View>
               <View style={styles.flex}>
                 <Text variant="overline" color="rgba(255,255,255,0.8)">
-                  YOUR PATH
+                  {t('learn.yourPath')}
                 </Text>
                 <Text variant="h2" color={colors.white}>
                   {path.title}
@@ -97,11 +100,11 @@ export default function Learn() {
             </View>
             <ProgressBar value={pct} color={colors.white} trackColor="rgba(255,255,255,0.25)" height={12} />
             <Text variant="small" color="rgba(255,255,255,0.9)">
-              {progress.done} of {progress.total} lessons done
+              {t('learn.lessonsDone', { done: progress.done, total: progress.total })}
             </Text>
             {next && (
               <Button
-                title={progress.done === 0 ? 'Start learning' : 'Continue'}
+                title={progress.done === 0 ? t('learn.start') : t('common.continue')}
                 icon="play"
                 kind="secondary"
                 color={shade(accent, 0.1)}
@@ -113,7 +116,7 @@ export default function Learn() {
         </FadeIn>
 
         {sections.trunk.map((section) => (
-          <SectionView key={section.key} section={section} stateOf={stateOf} onOpen={open} />
+          <SectionView key={section.key} section={section} pathTitle={path.title} stateOf={stateOf} onOpen={open} />
         ))}
 
         {sections.branches.length > 0 && (
@@ -121,9 +124,9 @@ export default function Learn() {
             <View style={styles.forkHeader}>
               <IconBadge name="git-branch" color={colors.navySoft} size={40} />
               <View style={styles.flex}>
-                <Text variant="h3">Choose your role</Text>
+                <Text variant="h3">{t('learn.chooseRole')}</Text>
                 <Text variant="small" color={colors.textMuted}>
-                  Finish the core to unlock both branches. You can do one or both.
+                  {t('learn.chooseRoleHint')}
                 </Text>
               </View>
             </View>
@@ -146,23 +149,29 @@ function SectionView({
   stateOf,
   onOpen,
   compact,
+  pathTitle,
 }: {
   section: Section;
+  pathTitle?: string;
   stateOf: (s: Section, id: string) => NodeState;
   onOpen: (id: string) => void;
   compact?: boolean;
 }) {
+  const t = useT();
   const color = pathColors[section.colorKey] ?? colors.primary;
+  const title =
+    section.kind === 'foundations' ? t('learn.foundations') : section.kind === 'core' ? t('learn.core', { path: pathTitle ?? '' }) : section.title;
+  const subtitle = section.kind === 'foundations' ? t('learn.foundationsSub') : section.subtitle;
   let i = 0;
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
         <View style={[styles.sectionDot, { backgroundColor: color }]} />
         <View style={styles.flex}>
-          <Text variant={compact ? 'bodyBold' : 'h3'}>{section.title}</Text>
-          {section.subtitle && (
+          <Text variant={compact ? 'bodyBold' : 'h3'}>{title}</Text>
+          {subtitle && (
             <Text variant="small" color={colors.textMuted}>
-              {section.subtitle}
+              {subtitle}
             </Text>
           )}
         </View>
@@ -174,7 +183,7 @@ function SectionView({
             <View style={[styles.unitBanner, compact && styles.unitBannerCompact, { backgroundColor: color, borderBottomColor: shade(color, 0.28) }]}>
               <View style={styles.flex}>
                 <Text variant="overline" color="rgba(255,255,255,0.8)">
-                  UNIT {u + 1} · {unitDone}/{unit.lessons.length}
+                  {t('learn.unit', { n: u + 1, done: unitDone, total: unit.lessons.length })}
                 </Text>
                 <Text variant={compact ? 'bodyBold' : 'h3'} color={colors.white}>
                   {unit.title}
@@ -189,12 +198,12 @@ function SectionView({
                 <View style={styles.draftTag}>
                   <Ionicons name="construct" size={12} color={colors.white} />
                   <Text variant="caption" color={colors.white}>
-                    Draft
+                    {t('common.draft')}
                   </Text>
                 </View>
               )}
             </View>
-            {unit.draft && compact && <Chip label="Draft" icon="construct" color={colors.warning} />}
+            {unit.draft && compact && <Chip label={t('common.draft')} icon="construct" color={colors.warning} />}
             <View style={styles.trail}>
               {unit.lessons.map((lesson) => {
                 const offset = compact ? 0 : ZIGZAG[i++ % ZIGZAG.length];
@@ -216,7 +225,7 @@ function SectionView({
       })}
       {section.units.length === 0 && (
         <Text variant="small" color={colors.textMuted} style={styles.centerText}>
-          Coming soon
+          {t('common.comingSoon')}
         </Text>
       )}
     </View>

@@ -3,23 +3,26 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Card, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
-import { PATHS } from '@/content';
+import { getPaths, type PathId } from '@/content';
+import { useLocale, useT, type MessageKey } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { usePremium } from '@/lib/premium';
 import { useProgress } from '@/store/progress';
 import { colors, pathColors, radius, spacing, tint } from '@/theme';
 
-const PERSONA: Record<string, string> = {
-  ib: 'Bank VP: accounting, valuation, M&A and fit questions',
-  pe: 'Fund principal: LBOs, a paper LBO and deal judgment',
-  quant: 'Trading firm quant: probability, mental math, market making',
+const PERSONA: Record<PathId, MessageKey> = {
+  ib: 'interview.persona.ib',
+  pe: 'interview.persona.pe',
+  quant: 'interview.persona.quant',
 };
 
 export default function Interview() {
   const { session } = useAuth();
+  const t = useT();
+  const locale = useLocale();
   const premium = usePremium();
   const myPaths = useProgress((s) => s.paths);
-  const ordered = [...PATHS].sort((a, b) => Number(myPaths.includes(b.id)) - Number(myPaths.includes(a.id)));
+  const ordered = [...getPaths(locale)].sort((a, b) => Number(myPaths.includes(b.id)) - Number(myPaths.includes(a.id)));
 
   return (
     <Screen edges={['top']}>
@@ -27,28 +30,28 @@ export default function Interview() {
         <View style={styles.hero}>
           <IconBadge name="sparkles" color={colors.navySoft} size={52} />
           <View style={styles.flex}>
-            <Text variant="title">AI recruiter</Text>
+            <Text variant="title">{t('interview.title')}</Text>
             <Text variant="small" color={colors.textMuted}>
-              Practice a real interview by chat. You get a score and tips at the end.
+              {t('interview.subtitle')}
             </Text>
           </View>
         </View>
 
         {!session ? (
           <Card style={styles.card}>
-            <Text variant="h3">Sign in to start</Text>
-            <Text color={colors.textMuted}>Mock interviews need a free account.</Text>
-            <Button title="Create account" onPress={() => router.push('/sign-up')} />
+            <Text variant="h3">{t('interview.signInTitle')}</Text>
+            <Text color={colors.textMuted}>{t('interview.signInText')}</Text>
+            <Button title={t('common.createAccount')} onPress={() => router.push('/sign-up')} />
           </Card>
         ) : (
           <>
             {!premium.active && (
               <Card style={[styles.card, styles.notice]}>
-                <Text variant="bodyBold">Free plan: 1 interview per month</Text>
+                <Text variant="bodyBold">{t('interview.freePlan')}</Text>
                 <Text variant="small" color={colors.textMuted}>
-                  Premium gives you up to 20 interviews a month.
+                  {t('interview.premiumHint')}
                 </Text>
-                <Button title="See Premium" kind="secondary" onPress={() => router.push('/paywall')} />
+                <Button title={t('common.seePremium')} kind="secondary" onPress={() => router.push('/paywall')} />
               </Card>
             )}
             {ordered.map((p) => (
@@ -63,7 +66,7 @@ export default function Interview() {
                 <View style={styles.rowText}>
                   <Text variant="h3">{p.title}</Text>
                   <Text variant="small" color={colors.textMuted}>
-                    {PERSONA[p.id]}
+                    {t(PERSONA[p.id])}
                   </Text>
                 </View>
                 <View style={[styles.go, { backgroundColor: tint(pathColors[p.id], 0.88) }]}>

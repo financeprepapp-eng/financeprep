@@ -2,6 +2,8 @@ import type { Session } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
+import { t } from '@/i18n';
+
 import { supabase } from './supabase';
 
 type AuthState = { session: Session | null; loading: boolean };
@@ -65,6 +67,6 @@ export async function resetPassword(email: string) {
 /** Permanently deletes the account and all server data, then signs out. */
 export async function deleteAccount() {
   const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
-  if (error) throw new Error('Could not delete your account. Try again later.');
+  if (error) throw new Error(t('profile.deleteFailed'));
   await supabase.auth.signOut();
 }

@@ -1,30 +1,89 @@
+import type { Locale } from '../i18n/locales';
+
+import { translateContent } from './i18n';
 import { FOUNDATION_UNIT_IDS, PATHS } from './paths';
-import type { Lesson, Path, PathId, Unit } from './types';
+import type { Exercise, Lesson, Path, PathId, Unit } from './types';
 import { UNITS } from './units';
 
 export * from './types';
-export { FOUNDATION_UNIT_IDS, PATHS };
+export { FOUNDATION_UNIT_IDS, translateContent };
 
-const unitById = new Map(UNITS.map((u) => [u.id, u]));
-const lessonIndex = new Map<string, { lesson: Lesson; unit: Unit }>();
-for (const unit of UNITS) for (const lesson of unit.lessons) lessonIndex.set(lesson.id, { lesson, unit });
+// Content is stored in English. Every accessor takes a locale and returns translated copies.
+// Ids, answers and the order of options never change between languages.
 
-export function getPath(id: PathId): Path {
-  const p = PATHS.find((x) => x.id === id);
+function localizeExercise(e: Exercise, tr: (s: string) => string): Exercise {
+  const base = { ...e, prompt: tr(e.prompt), explanation: tr(e.explanation) };
+  switch (e.type) {
+    case 'mc':
+      return { ...base, type: 'mc', options: e.options.map(tr), answer: e.answer };
+    case 'number':
+      return { ...base, type: 'number', answer: e.answer, unit: e.unit && tr(e.unit) };
+    case 'match':
+      return { ...base, type: 'match', pairs: e.pairs.map(([a, b]) => [tr(a), tr(b)] as [string, string]) };
+    case 'order':
+      return { ...base, type: 'order', steps: e.steps.map(tr) };
+  }
+}
+
+function localizeUnit(u: Unit, tr: (s: string) => string): Unit {
+  return {
+    ...u,
+    title: tr(u.title),
+    description: tr(u.description),
+    lessons: u.lessons.map((l) => ({ ...l, title: tr(l.title), exercises: l.exercises.map((e) => localizeExercise(e, tr)) })),
+  };
+}
+
+function localizePath(p: Path, tr: (s: string) => string): Path {
+  return {
+    ...p,
+    title: tr(p.title),
+    subtitle: tr(p.subtitle),
+    branches: p.branches?.map((b) => ({ ...b, title: tr(b.title), subtitle: tr(b.subtitle) })),
+  };
+}
+
+type Catalog = {
+  paths: Path[];
+  unitById: Map<string, Unit>;
+  lessonIndex: Map<string, { lesson: Lesson; unit: Unit }>;
+};
+
+const catalogs = new Map<Locale, Catalog>();
+
+function catalog(locale: Locale): Catalog {
+  let c = catalogs.get(locale);
+  if (c) return c;
+  const tr = (s: string) => translateContent(s, locale);
+  const units = UNITS.map((u) => localizeUnit(u, tr));
+  const lessonIndex = new Map<string, { lesson: Lesson; unit: Unit }>();
+  for (const unit of units) for (const lesson of unit.lessons) lessonIndex.set(lesson.id, { lesson, unit });
+  c = { paths: PATHS.map((p) => localizePath(p, tr)), unitById: new Map(units.map((u) => [u.id, u])), lessonIndex };
+  catalogs.set(locale, c);
+  return c;
+}
+
+export function getPaths(locale: Locale = 'en'): Path[] {
+  return catalog(locale).paths;
+}
+
+export function getPath(id: PathId, locale: Locale = 'en'): Path {
+  const p = catalog(locale).paths.find((x) => x.id === id);
   if (!p) throw new Error(`Unknown path ${id}`);
   return p;
 }
 
-export function getUnit(id: string): Unit | undefined {
-  return unitById.get(id);
+export function getUnit(id: string, locale: Locale = 'en'): Unit | undefined {
+  return catalog(locale).unitById.get(id);
 }
 
-export function getLesson(id: string) {
-  return lessonIndex.get(id);
+export function getLesson(id: string, locale: Locale = 'en') {
+  return catalog(locale).lessonIndex.get(id);
 }
 
 export type Section = {
   key: string;
+  kind: 'foundations' | 'core' | 'path' | 'branch';
   title: string;
   subtitle?: string;
   colorKey: string;
@@ -33,40 +92,47 @@ export type Section = {
   requires: string[];
 };
 
-function units(ids: string[]): Unit[] {
-  return ids.map((id) => unitById.get(id)).filter((u): u is Unit => !!u);
+function units(ids: string[], locale: Locale): Unit[] {
+  const byId = catalog(locale).unitById;
+  return ids.map((id) => byId.get(id)).filter((u): u is Unit => !!u);
 }
 
 function lessonIds(us: Unit[]): string[] {
   return us.flatMap((u) => u.lessons.map((l) => l.id));
 }
 
-/** The path screen, top to bottom: foundations, path core, then branches side by side. */
-export function sectionsFor(pathId: PathId): { trunk: Section[]; branches: Section[] } {
-  const path = getPath(pathId);
+/**
+ * The path screen, top to bottom: foundations, path core, then branches side by side.
+ * Section titles for foundations and the core are UI text, so the screen sets them (see `kind`).
+ */
+export function sectionsFor(pathId: PathId, locale: Locale = 'en'): { trunk: Section[]; branches: Section[] } {
+  const path = getPath(pathId, locale);
   const foundations: Section = {
     key: 'foundations',
+    kind: 'foundations',
     title: 'Foundations',
     subtitle: 'Shared by all paths',
     colorKey: 'foundations',
-    units: units(FOUNDATION_UNIT_IDS),
+    units: units(FOUNDATION_UNIT_IDS, locale),
     requires: [],
   };
   const core: Section = {
     key: path.id,
+    kind: path.branches ? 'core' : 'path',
     title: path.branches ? `${path.title} core` : path.title,
     subtitle: path.subtitle,
     colorKey: path.id,
-    units: units(path.unitIds),
+    units: units(path.unitIds, locale),
     requires: lessonIds(foundations.units),
   };
   const trunkLessons = [...core.requires, ...lessonIds(core.units)];
   const branches: Section[] = (path.branches ?? []).map((b) => ({
     key: b.id,
+    kind: 'branch' as const,
     title: b.title,
     subtitle: b.subtitle,
     colorKey: b.id,
-    units: units(b.unitIds),
+    units: units(b.unitIds, locale),
     requires: trunkLessons,
   }));
   return { trunk: [foundations, core], branches };

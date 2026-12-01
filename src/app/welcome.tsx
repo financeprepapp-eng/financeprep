@@ -3,15 +3,17 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, FadeIn, PopIn, Screen, Text, type IconName } from '@/components/ui';
+import { useT, type MessageKey } from '@/i18n';
 import { colors, pathColors, radius, shade, shadow, spacing } from '@/theme';
 
-const FEATURES: { icon: IconName; color: string; text: string }[] = [
-  { icon: 'flash', color: colors.xp, text: '5-minute lessons with instant feedback' },
-  { icon: 'flame', color: colors.streak, text: 'Streaks and XP keep you on track' },
-  { icon: 'chatbubbles', color: pathColors.ib, text: 'Mock interviews with an AI recruiter' },
+const FEATURES: { icon: IconName; color: string; text: MessageKey }[] = [
+  { icon: 'flash', color: colors.xp, text: 'welcome.feature1' },
+  { icon: 'flame', color: colors.streak, text: 'welcome.feature2' },
+  { icon: 'chatbubbles', color: pathColors.ib, text: 'welcome.feature3' },
 ];
 
 export default function Welcome() {
+  const t = useT();
   return (
     <Screen style={styles.screen}>
       <View style={styles.hero}>
@@ -27,7 +29,7 @@ export default function Welcome() {
             FinancePrep
           </Text>
           <Text color={colors.textMuted} style={styles.center}>
-            Learn high finance in five minutes a day. From the basics to your first interview.
+            {t('welcome.tagline')}
           </Text>
         </FadeIn>
         <View style={styles.features}>
@@ -37,15 +39,15 @@ export default function Welcome() {
                 <Ionicons name={f.icon} size={18} color={colors.white} />
               </View>
               <Text variant="small" style={styles.flex}>
-                {f.text}
+                {t(f.text)}
               </Text>
             </FadeIn>
           ))}
         </View>
       </View>
       <FadeIn delay={550} style={styles.actions}>
-        <Button title="Get started" onPress={() => router.push('/onboarding')} />
-        <Button title="I already have an account" kind="ghost" onPress={() => router.push('/sign-in')} />
+        <Button title={t('welcome.start')} onPress={() => router.push('/onboarding')} />
+        <Button title={t('common.haveAccount')} kind="ghost" onPress={() => router.push('/sign-in')} />
       </FadeIn>
     </Screen>
   );

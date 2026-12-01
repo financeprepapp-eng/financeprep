@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AuthForm } from '@/components/AuthForm';
 import { Button, Screen, Text } from '@/components/ui';
+import { useT } from '@/i18n';
 import { signIn } from '@/lib/auth';
 import { pullProgress } from '@/lib/sync';
 import { supabase } from '@/lib/supabase';
@@ -10,14 +11,15 @@ import { useProgress } from '@/store/progress';
 import { colors, spacing } from '@/theme';
 
 export default function SignIn() {
+  const t = useT();
   return (
     <Screen style={styles.screen}>
       <View style={styles.header}>
-        <Text variant="title">Welcome back</Text>
-        <Text color={colors.textMuted}>Sign in to continue where you left off.</Text>
+        <Text variant="title">{t('auth.welcomeBack')}</Text>
+        <Text color={colors.textMuted}>{t('auth.signInText')}</Text>
       </View>
       <AuthForm
-        submitLabel="Sign in"
+        submitLabel={t('common.signIn')}
         onSubmit={async (email, password) => {
           await signIn(email, password);
           const { data } = await supabase.auth.getUser();
@@ -25,8 +27,8 @@ export default function SignIn() {
           useProgress.getState().setGuest(false);
           router.replace(useProgress.getState().onboarded ? '/learn' : '/onboarding');
         }}>
-        <Button title="Forgot password?" kind="ghost" onPress={() => router.push('/forgot-password')} />
-        <Button title="Back" kind="ghost" color={colors.textMuted} onPress={() => router.back()} />
+        <Button title={t('auth.forgot')} kind="ghost" onPress={() => router.push('/forgot-password')} />
+        <Button title={t('common.back')} kind="ghost" color={colors.textMuted} onPress={() => router.back()} />
       </AuthForm>
     </Screen>
   );

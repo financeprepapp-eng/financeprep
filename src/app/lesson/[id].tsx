@@ -7,6 +7,7 @@ import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from 'rea
 import { ExerciseView, exerciseHint, type AnswerState } from '@/components/exercises';
 import { Button, Chip, FadeIn, PopIn, ProgressBar, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
 import { getLesson, type Exercise } from '@/content';
+import { useLocale, useT, type MessageKey } from '@/i18n';
 import { useProgress, type Streak } from '@/store/progress';
 import { colors, radius, shade, shadow, spacing } from '@/theme';
 
@@ -26,7 +27,9 @@ function buzz(ok: boolean) {
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const found = getLesson(id);
+  const t = useT();
+  const locale = useLocale();
+  const found = getLesson(id, locale);
   const completeLesson = useProgress((s) => s.completeLesson);
 
   // Wrong answers go back into the queue until answered right, like Duolingo.
@@ -43,8 +46,8 @@ export default function LessonScreen() {
   if (!found) {
     return (
       <Screen style={styles.center}>
-        <Text>Lesson not found.</Text>
-        <Button title="Back" onPress={() => router.back()} />
+        <Text>{t('lesson.notFound')}</Text>
+        <Button title={t('common.back')} onPress={() => router.back()} />
       </Screen>
     );
   }
@@ -88,7 +91,7 @@ export default function LessonScreen() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Pressable accessibilityLabel="Close lesson" onPress={() => router.back()} hitSlop={12} style={styles.close}>
+        <Pressable accessibilityLabel={t('lesson.close')} onPress={() => router.back()} hitSlop={12} style={styles.close}>
           <Ionicons name="close" size={24} color={colors.textMuted} />
         </Pressable>
         <View style={styles.bar}>
@@ -110,12 +113,12 @@ export default function LessonScreen() {
         <FadeIn key={`${exercise.id}-${pos}-head`} style={styles.head}>
           <View style={styles.hintRow}>
             <Chip
-              label={exerciseHint[exercise.type]}
+              label={t(exerciseHint[exercise.type])}
               icon={HINT_ICON[exercise.type]}
               color={colors.primary}
             />
             {firstTryWrong.current.has(exercise.id) && !checked && (
-              <Chip label="Try again" icon="refresh" color={colors.streak} />
+              <Chip label={t('lesson.tryAgain')} icon="refresh" color={colors.streak} />
             )}
           </View>
           <Text variant="h2">{exercise.prompt}</Text>
@@ -132,18 +135,20 @@ export default function LessonScreen() {
         <Feedback correct={answer.correct} explanation={exercise.explanation} onNext={next} />
       ) : (
         <View style={styles.footer}>
-          <Button title="Check" disabled={!answer.canCheck} onPress={check} />
+          <Button title={t('lesson.check')} disabled={!answer.canCheck} onPress={check} />
         </View>
       )}
     </Screen>
   );
 }
 
-const PRAISE = ['Correct!', 'Nicely done!', 'Great work!', 'Spot on!', 'Exactly right!'];
+const PRAISE: MessageKey[] = ['lesson.praise1', 'lesson.praise2', 'lesson.praise3', 'lesson.praise4', 'lesson.praise5'];
 
 function Feedback({ correct, explanation, onNext }: { correct: boolean; explanation: string; onNext: () => void }) {
+  const t = useT();
   const slide = useRef(new Animated.Value(0)).current;
-  const title = useMemo(() => (correct ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'Not quite'), [correct]);
+  const titleKey = useMemo(() => (correct ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'lesson.notQuite'), [correct]);
+  const title = t(titleKey);
   useEffect(() => {
     Animated.spring(slide, { toValue: 1, friction: 8, tension: 70, useNativeDriver: nativeDriver }).start();
   }, [slide]);
@@ -170,12 +175,13 @@ function Feedback({ correct, explanation, onNext }: { correct: boolean; explanat
       <Text variant="small" color={fg}>
         {explanation}
       </Text>
-      <Button title="Continue" kind={correct ? 'success' : 'danger'} onPress={onNext} />
+      <Button title={t('common.continue')} kind={correct ? 'success' : 'danger'} onPress={onNext} />
     </Animated.View>
   );
 }
 
 function Complete({ result, title }: { result: Result; title: string }) {
+  const t = useT();
   const perfect = result.score >= 1;
   return (
     <Screen style={styles.complete}>
@@ -189,7 +195,7 @@ function Complete({ result, title }: { result: Result; title: string }) {
         </PopIn>
         <FadeIn delay={200} style={styles.completeText}>
           <Text variant="display" style={styles.centerText}>
-            {perfect ? 'Perfect lesson!' : 'Lesson complete!'}
+            {perfect ? t('lesson.perfect') : t('lesson.complete')}
           </Text>
           <Text color={colors.textMuted} style={styles.centerText}>
             {title}
@@ -197,13 +203,13 @@ function Complete({ result, title }: { result: Result; title: string }) {
         </FadeIn>
         <View style={styles.statsRow}>
           <FadeIn delay={350} style={styles.flex}>
-            <Stat icon="flash" color={colors.xp} label="XP EARNED" value={`+${result.xp}`} />
+            <Stat icon="flash" color={colors.xp} label={t('lesson.xpEarned')} value={`+${result.xp}`} />
           </FadeIn>
           <FadeIn delay={450} style={styles.flex}>
-            <Stat icon="locate" color={colors.success} label="ACCURACY" value={`${Math.round(result.score * 100)}%`} />
+            <Stat icon="locate" color={colors.success} label={t('lesson.accuracy')} value={`${Math.round(result.score * 100)}%`} />
           </FadeIn>
           <FadeIn delay={550} style={styles.flex}>
-            <Stat icon="flame" color={colors.streak} label="STREAK" value={`${result.streak.current}`} />
+            <Stat icon="flame" color={colors.streak} label={t('lesson.streak')} value={`${result.streak.current}`} />
           </FadeIn>
         </View>
         {result.firstToday && (
@@ -211,12 +217,12 @@ function Complete({ result, title }: { result: Result; title: string }) {
             <Chip
               icon="flame"
               color={colors.streak}
-              label={result.streak.current === 1 ? 'Streak started!' : `${result.streak.current} days in a row!`}
+              label={result.streak.current === 1 ? t('lesson.streakStarted') : t('lesson.daysInRow', { n: result.streak.current })}
             />
           </FadeIn>
         )}
       </View>
-      <Button title="Continue" onPress={() => router.back()} />
+      <Button title={t('common.continue')} onPress={() => router.back()} />
     </Screen>
   );
 }
