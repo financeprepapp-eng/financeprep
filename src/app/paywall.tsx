@@ -6,18 +6,20 @@ import type { PurchasesPackage } from 'react-native-purchases';
 
 import { Button, Screen, Text, tap } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { useT, type MessageKey } from '@/i18n';
 import { buy, getPackages, purchasesAvailable, restore } from '@/lib/purchases';
 import { colors, radius, spacing } from '@/theme';
 
-const BENEFITS: { icon: keyof typeof Ionicons.glyphMap; text: string }[] = [
-  { icon: 'chatbubbles', text: 'Up to 20 AI mock interviews a month' },
-  { icon: 'git-branch', text: 'All paths and Quant branches' },
-  { icon: 'sparkles', text: 'Detailed feedback after every interview' },
-  { icon: 'heart', text: 'Support new lessons every month' },
+const BENEFITS: { icon: keyof typeof Ionicons.glyphMap; text: MessageKey }[] = [
+  { icon: 'chatbubbles', text: 'paywall.benefit1' },
+  { icon: 'git-branch', text: 'paywall.benefit2' },
+  { icon: 'sparkles', text: 'paywall.benefit3' },
+  { icon: 'heart', text: 'paywall.benefit4' },
 ];
 
 export default function Paywall() {
   const { session } = useAuth();
+  const t = useT();
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [loading, setLoading] = useState(purchasesAvailable);
@@ -35,7 +37,7 @@ export default function Paywall() {
         // Preselect the annual plan when there is one.
         setSelected((p.find((x) => x.packageType === 'ANNUAL') ?? p[0])?.identifier ?? null);
       })
-      .catch(() => setMessage('Could not load plans. Try again later.'))
+      .catch(() => setMessage(t('paywall.loadFailed')))
       .finally(() => setLoading(false));
   }, [session]);
 
@@ -46,11 +48,11 @@ export default function Paywall() {
     setMessage(null);
     try {
       if (await buy(pkg)) {
-        setMessage('Welcome to Premium!');
+        setMessage(t('paywall.welcome'));
         setTimeout(() => router.back(), 800);
       }
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Purchase failed');
+      setMessage(e instanceof Error ? e.message : t('paywall.purchaseFailed'));
     } finally {
       setBusy(false);
     }
@@ -60,9 +62,9 @@ export default function Paywall() {
     setBusy(true);
     setMessage(null);
     try {
-      setMessage((await restore()) ? 'Premium restored.' : 'No active subscription found.');
+      setMessage((await restore()) ? t('paywall.restored') : t('paywall.noSubscription'));
     } catch {
-      setMessage('Restore failed. Try again later.');
+      setMessage(t('paywall.restoreFailed'));
     } finally {
       setBusy(false);
     }
@@ -71,7 +73,7 @@ export default function Paywall() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Pressable accessibilityLabel="Close" onPress={() => router.back()} hitSlop={12}>
+        <Pressable accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
         </Pressable>
       </View>
@@ -80,17 +82,17 @@ export default function Paywall() {
           <Ionicons name="diamond" size={36} color={colors.white} />
         </View>
         <Text variant="title" style={styles.center}>
-          FinancePrep Premium
+          {t('paywall.title')}
         </Text>
         <Text color={colors.textMuted} style={styles.center}>
-          Get interview-ready faster.
+          {t('paywall.subtitle')}
         </Text>
 
         <View style={styles.benefits}>
           {BENEFITS.map((b) => (
             <View key={b.text} style={styles.benefit}>
               <Ionicons name={b.icon} size={22} color={colors.primary} />
-              <Text style={styles.flex}>{b.text}</Text>
+              <Text style={styles.flex}>{t(b.text)}</Text>
             </View>
           ))}
         </View>
@@ -98,13 +100,13 @@ export default function Paywall() {
         {!session ? (
           <View style={styles.block}>
             <Text color={colors.textMuted} style={styles.center}>
-              Create a free account first, so your subscription is linked to you.
+              {t('paywall.needAccount')}
             </Text>
-            <Button title="Create account" onPress={() => router.replace('/sign-up')} />
+            <Button title={t('common.createAccount')} onPress={() => router.replace('/sign-up')} />
           </View>
         ) : !purchasesAvailable ? (
           <Text color={colors.textMuted} style={styles.center}>
-            Subscriptions are not available in this build yet.
+            {t('paywall.unavailable')}
           </Text>
         ) : loading ? (
           <ActivityIndicator color={colors.primary} />
@@ -126,7 +128,7 @@ export default function Paywall() {
                     <Text variant="bodyBold">{p.product.title}</Text>
                     {p.packageType === 'ANNUAL' && (
                       <Text variant="caption" color={colors.success}>
-                        Best value
+                        {t('paywall.bestValue')}
                       </Text>
                     )}
                   </View>
@@ -136,13 +138,13 @@ export default function Paywall() {
             })}
             {packages.length === 0 && (
               <Text color={colors.textMuted} style={styles.center}>
-                No plans available right now.
+                {t('paywall.noPlans')}
               </Text>
             )}
-            <Button title="Subscribe" onPress={purchase} loading={busy} disabled={!selected} />
-            <Button title="Restore purchases" kind="ghost" onPress={doRestore} disabled={busy} />
+            <Button title={t('paywall.subscribe')} onPress={purchase} loading={busy} disabled={!selected} />
+            <Button title={t('paywall.restore')} kind="ghost" onPress={doRestore} disabled={busy} />
             <Text variant="caption" color={colors.textMuted} style={styles.center}>
-              Renews automatically. Cancel anytime in your store settings.
+              {t('paywall.renews')}
             </Text>
           </View>
         )}

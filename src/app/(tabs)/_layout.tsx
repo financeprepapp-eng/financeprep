@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
+import { useT } from '@/i18n';
 import { colors } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -14,6 +15,7 @@ const icon =
   );
 
 export default function TabsLayout() {
+  const t = useT();
   return (
     <Tabs
       screenOptions={{
@@ -23,9 +25,9 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 1 },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
       }}>
-      <Tabs.Screen name="learn" options={{ title: 'Learn', tabBarIcon: icon('school', 'school-outline') }} />
-      <Tabs.Screen name="interview" options={{ title: 'Interview', tabBarIcon: icon('chatbubbles', 'chatbubbles-outline') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('person-circle', 'person-circle-outline') }} />
+      <Tabs.Screen name="learn" options={{ title: t('tabs.learn'), tabBarIcon: icon('school', 'school-outline') }} />
+      <Tabs.Screen name="interview" options={{ title: t('tabs.interview'), tabBarIcon: icon('chatbubbles', 'chatbubbles-outline') }} />
+      <Tabs.Screen name="profile" options={{ title: t('tabs.profile'), tabBarIcon: icon('person-circle', 'person-circle-outline') }} />
     </Tabs>
   );
 }

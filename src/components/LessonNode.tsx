@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, nativeDriver, tap } from '@/components/ui';
+import { useT } from '@/i18n';
 import { colors, shade, shadow, tint } from '@/theme';
 
 export type NodeState = 'done' | 'current' | 'open' | 'locked';
@@ -23,6 +24,7 @@ export function LessonNode({
   offset?: number;
   onPress: () => void;
 }) {
+  const t = useT();
   const current = state === 'current';
   const locked = state === 'locked';
   const face = locked ? colors.surfaceAlt : state === 'open' ? colors.surface : color;
@@ -64,7 +66,7 @@ export function LessonNode({
             { borderColor: tint(color, 0.7), transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] },
           ]}>
           <Text variant="overline" color={color}>
-            START
+            {t('node.start')}
           </Text>
           <View style={[styles.bubbleTail, { borderTopColor: colors.surface }]} />
         </Animated.View>
@@ -87,7 +89,7 @@ export function LessonNode({
         {current && <View pointerEvents="none" style={[styles.ring, { width: halo, height: halo, borderRadius: halo / 2, borderColor: tint(color, 0.75) }]} />}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${label}, ${state}`}
+          accessibilityLabel={`${label}, ${t(`node.${state}`)}`}
           disabled={locked}
           onPress={() => {
             tap();

@@ -3,18 +3,20 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { Button, Screen, Text } from '@/components/ui';
+import { t as tr, useT } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { useProgress } from '@/store/progress';
 import { colors, spacing } from '@/theme';
 
 /** Landing route for email links (sign-up confirmation and password reset). */
 export default function AuthCallback() {
+  const t = useT();
   const params = useLocalSearchParams<{ code?: string; next?: string; error_description?: string }>();
   const [error, setError] = useState<string | null>(params.error_description ?? null);
 
   useEffect(() => {
     if (!params.code) {
-      if (!params.error_description) setError('This link is invalid or has expired.');
+      if (!params.error_description) setError(tr('auth.linkInvalid'));
       return;
     }
     supabase.auth.exchangeCodeForSession(params.code).then(({ error: e }) => {
@@ -31,9 +33,9 @@ export default function AuthCallback() {
     <Screen style={styles.screen}>
       {error ? (
         <>
-          <Text variant="h2">Link not valid</Text>
+          <Text variant="h2">{t('auth.linkInvalidTitle')}</Text>
           <Text color={colors.textMuted}>{error}</Text>
-          <Button title="Back to sign in" onPress={() => router.replace('/sign-in')} />
+          <Button title={t('auth.backToSignIn')} onPress={() => router.replace('/sign-in')} />
         </>
       ) : (
         <ActivityIndicator color={colors.primary} />

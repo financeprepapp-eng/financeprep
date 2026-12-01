@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Button, Screen, Text } from '@/components/ui';
+import { useT } from '@/i18n';
 import { updatePassword, useAuth } from '@/lib/auth';
 import { colors, radius, spacing } from '@/theme';
 
 export default function ResetPassword() {
   const { session } = useAuth();
+  const t = useT();
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +21,7 @@ export default function ResetPassword() {
       await updatePassword(password);
       router.replace('/');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong');
+      setError(e instanceof Error ? e.message : t('common.somethingWrong'));
     } finally {
       setBusy(false);
     }
@@ -28,12 +30,12 @@ export default function ResetPassword() {
   return (
     <Screen style={styles.screen}>
       <View style={styles.header}>
-        <Text variant="title">Set a new password</Text>
-        {!session && <Text color={colors.danger}>Open the reset link from your email first.</Text>}
+        <Text variant="title">{t('auth.newPasswordTitle')}</Text>
+        {!session && <Text color={colors.danger}>{t('auth.openLinkFirst')}</Text>}
       </View>
       <TextInput
         style={styles.input}
-        placeholder="New password (min. 8 characters)"
+        placeholder={t('auth.newPassword')}
         placeholderTextColor={colors.textMuted}
         secureTextEntry
         autoComplete="new-password"
@@ -45,7 +47,7 @@ export default function ResetPassword() {
           {error}
         </Text>
       )}
-      <Button title="Save password" loading={busy} disabled={!session || password.length < 8} onPress={save} />
+      <Button title={t('auth.savePassword')} loading={busy} disabled={!session || password.length < 8} onPress={save} />
     </Screen>
   );
 }

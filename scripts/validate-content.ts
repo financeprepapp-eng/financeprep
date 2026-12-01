@@ -1,5 +1,6 @@
 // Checks lesson content for structural mistakes. Run: npm run validate-content
 import { FOUNDATION_UNIT_IDS, PATHS } from '../src/content/paths';
+import { CONTENT_TRANSLATIONS } from '../src/content/i18n';
 import { UNITS } from '../src/content/units';
 
 const errors: string[] = [];
@@ -42,6 +43,38 @@ for (const p of PATHS) {
   for (const id of p.unitIds) if (!unitIds.has(id)) errors.push(`${p.id}: missing unit ${id}`);
   for (const b of p.branches ?? []) for (const id of b.unitIds) if (!unitIds.has(id)) errors.push(`${b.id}: missing unit ${id}`);
 }
+
+// Translations: every English text should have one, and numbers must survive translation.
+const texts = new Set<string>();
+for (const u of UNITS) {
+  [u.title, u.description].forEach((t) => texts.add(t));
+  for (const l of u.lessons) {
+    texts.add(l.title);
+    for (const e of l.exercises) {
+      [e.prompt, e.explanation].forEach((t) => texts.add(t));
+      if (e.type === 'mc') e.options.forEach((t) => texts.add(t));
+      if (e.type === 'match') e.pairs.flat().forEach((t) => texts.add(t));
+      if (e.type === 'order') e.steps.forEach((t) => texts.add(t));
+      if (e.type === 'number' && e.unit) texts.add(e.unit);
+    }
+  }
+}
+for (const p of PATHS) {
+  [p.title, p.subtitle].forEach((t) => texts.add(t));
+  for (const b of p.branches ?? []) [b.title, b.subtitle].forEach((t) => texts.add(t));
+}
+const numbers = (s: string) => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).sort().join(' ');
+const coverage: string[] = [];
+for (const [locale, map] of Object.entries(CONTENT_TRANSLATIONS)) {
+  // Texts that stay the same in every language (symbols, formulas, acronyms) need no entry.
+  const missing = [...texts].filter((t) => !(t in map) && /[a-z]{3}/i.test(t) && !/^[A-Z0-9 /&()+−×=.,-]+$/.test(t));
+  const stale = Object.keys(map).filter((k) => !texts.has(k));
+  for (const [en, tr] of Object.entries(map)) {
+    if (texts.has(en) && numbers(en) !== numbers(tr)) errors.push(`${locale}: numbers differ in "${en}"`);
+  }
+  coverage.push(`${locale} ${texts.size - missing.length}/${texts.size}${stale.length ? `, ${stale.length} unused` : ''}`);
+}
+console.log(`Translations: ${coverage.join(' · ')}`);
 
 const lessons = UNITS.reduce((n, u) => n + u.lessons.length, 0);
 console.log(`${UNITS.length} units, ${lessons} lessons, ${exercises} exercises`);

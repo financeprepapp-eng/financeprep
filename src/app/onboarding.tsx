@@ -4,13 +4,16 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
-import { PATHS, type PathId } from '@/content';
+import { getPaths, type PathId } from '@/content';
+import { useLocale, useT } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { useProgress } from '@/store/progress';
 import { colors, pathColors, radius, shade, spacing, tint } from '@/theme';
 
 export default function Onboarding() {
   const { session } = useAuth();
+  const t = useT();
+  const locale = useLocale();
   const current = useProgress((s) => s.paths);
   const choosePaths = useProgress((s) => s.choosePaths);
   const [picked, setPicked] = useState<PathId[]>(current);
@@ -29,12 +32,12 @@ export default function Onboarding() {
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="overline" color={colors.primary}>
-          STEP 1 OF 2
+          {t('onboarding.step')}
         </Text>
-        <Text variant="title">Which career are you aiming for?</Text>
-        <Text color={colors.textMuted}>Pick one or more. You can change this later.</Text>
+        <Text variant="title">{t('onboarding.title')}</Text>
+        <Text color={colors.textMuted}>{t('onboarding.subtitle')}</Text>
         <View style={styles.list}>
-          {PATHS.map((p) => {
+          {getPaths(locale).map((p) => {
             const on = picked.includes(p.id);
             const c = pathColors[p.id];
             return (
@@ -56,7 +59,7 @@ export default function Onboarding() {
                   </Text>
                   {p.branches && (
                     <Text variant="caption" color={c} style={styles.branches}>
-                      Branches: {p.branches.map((b) => b.title).join(', ')}
+                      {t('onboarding.branches', { list: p.branches.map((b) => b.title).join(', ') })}
                     </Text>
                   )}
                 </View>
@@ -71,7 +74,7 @@ export default function Onboarding() {
         </View>
       </ScrollView>
       <View style={styles.footer}>
-        <Button title="Continue" disabled={picked.length === 0} onPress={next} />
+        <Button title={t('common.continue')} disabled={picked.length === 0} onPress={next} />
       </View>
     </Screen>
   );

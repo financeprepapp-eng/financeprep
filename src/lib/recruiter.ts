@@ -1,6 +1,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
 
 import type { PathId } from '@/content/types';
+import { LOCALE_ENGLISH_NAMES, t, type Locale } from '@/i18n';
 
 import { supabase } from './supabase';
 
@@ -33,13 +34,17 @@ async function call(body: Record<string, unknown>): Promise<RecruiterResponse> {
   if (error) {
     if (error instanceof FunctionsHttpError) {
       const payload = await error.context.json().catch(() => ({}));
-      throw new RecruiterError(payload.error ?? 'Something went wrong', payload.code);
+      throw new RecruiterError(payload.error ?? t('common.somethingWrong'), payload.code);
     }
-    throw new RecruiterError('Could not reach the interviewer. Check your connection.');
+    throw new RecruiterError(t('chat.unreachable'));
   }
   return data ?? {};
 }
 
-export const startInterview = (path: PathId) => call({ action: 'start', path });
-export const sendAnswer = (sessionId: string, message: string) => call({ action: 'reply', sessionId, message });
-export const finishInterview = (sessionId: string) => call({ action: 'finish', sessionId });
+// The recruiter speaks the app language. Sent on every call, so switching language mid-interview works too.
+const lang = (locale: Locale) => LOCALE_ENGLISH_NAMES[locale];
+
+export const startInterview = (path: PathId, locale: Locale) => call({ action: 'start', path, language: lang(locale) });
+export const sendAnswer = (sessionId: string, message: string, locale: Locale) =>
+  call({ action: 'reply', sessionId, message, language: lang(locale) });
+export const finishInterview = (sessionId: string, locale: Locale) => call({ action: 'finish', sessionId, language: lang(locale) });

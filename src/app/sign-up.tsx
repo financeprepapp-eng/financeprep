@@ -3,32 +3,34 @@ import { StyleSheet, View } from 'react-native';
 
 import { AuthForm } from '@/components/AuthForm';
 import { Button, Screen, Text } from '@/components/ui';
+import { useT } from '@/i18n';
 import { signUp } from '@/lib/auth';
 import { useProgress } from '@/store/progress';
 import { colors, spacing } from '@/theme';
 
 export default function SignUp() {
+  const t = useT();
   const setGuest = useProgress((s) => s.setGuest);
 
   return (
     <Screen style={styles.screen}>
       <View style={styles.header}>
-        <Text variant="title">Save your progress</Text>
+        <Text variant="title">{t('auth.saveProgress')}</Text>
         <Text color={colors.textMuted}>
-          Create a free account to keep your streak on every device and to use the AI recruiter.
+          {t('auth.signUpText')}
         </Text>
       </View>
       <AuthForm
-        submitLabel="Create account"
+        submitLabel={t('common.createAccount')}
         onSubmit={async (email, password) => {
           const needsConfirm = await signUp(email, password);
-          if (needsConfirm) return 'Check your inbox to confirm your email, then sign in.';
+          if (needsConfirm) return t('auth.confirmEmail');
           setGuest(false);
           router.replace('/learn');
         }}>
-        <Button title="I already have an account" kind="ghost" onPress={() => router.push('/sign-in')} />
+        <Button title={t('common.haveAccount')} kind="ghost" onPress={() => router.push('/sign-in')} />
         <Button
-          title="Continue without account"
+          title={t('auth.continueGuest')}
           kind="ghost"
           color={colors.textMuted}
           onPress={() => {

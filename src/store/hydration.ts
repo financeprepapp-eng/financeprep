@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
 
+import { useLocaleStore } from '@/i18n';
+
 import { useProgress } from './progress';
 
 export function useHydrated() {
-  const [hydrated, setHydrated] = useState(useProgress.persist.hasHydrated());
+  const stores = [useProgress.persist, useLocaleStore.persist];
+  const all = () => stores.every((s) => s.hasHydrated());
+  const [hydrated, setHydrated] = useState(all);
   useEffect(() => {
-    const unsub = useProgress.persist.onFinishHydration(() => setHydrated(true));
-    setHydrated(useProgress.persist.hasHydrated());
-    return unsub;
+    const unsubs = stores.map((s) => s.onFinishHydration(() => setHydrated(all())));
+    setHydrated(all());
+    return () => unsubs.forEach((u) => u());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return hydrated;
 }

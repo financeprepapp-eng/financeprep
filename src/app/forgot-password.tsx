@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Button, Screen, Text } from '@/components/ui';
+import { useT } from '@/i18n';
 import { resetPassword } from '@/lib/auth';
 import { colors, radius, spacing } from '@/theme';
 
 export default function ForgotPassword() {
+  const t = useT();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
@@ -16,9 +18,9 @@ export default function ForgotPassword() {
     setMessage(null);
     try {
       await resetPassword(email);
-      setMessage({ text: 'If an account exists, we sent you a reset link.', error: false });
+      setMessage({ text: t('auth.resetSent'), error: false });
     } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : 'Something went wrong', error: true });
+      setMessage({ text: e instanceof Error ? e.message : t('common.somethingWrong'), error: true });
     } finally {
       setBusy(false);
     }
@@ -27,12 +29,12 @@ export default function ForgotPassword() {
   return (
     <Screen style={styles.screen}>
       <View style={styles.header}>
-        <Text variant="title">Reset password</Text>
-        <Text color={colors.textMuted}>We will email you a link to set a new password.</Text>
+        <Text variant="title">{t('auth.resetTitle')}</Text>
+        <Text color={colors.textMuted}>{t('auth.resetText')}</Text>
       </View>
       <TextInput
         style={styles.input}
-        placeholder="Email"
+        placeholder={t('common.email')}
         placeholderTextColor={colors.textMuted}
         autoCapitalize="none"
         autoComplete="email"
@@ -45,8 +47,8 @@ export default function ForgotPassword() {
           {message.text}
         </Text>
       )}
-      <Button title="Send link" loading={busy} disabled={!email.includes('@')} onPress={send} />
-      <Button title="Back" kind="ghost" onPress={() => router.back()} />
+      <Button title={t('auth.sendLink')} loading={busy} disabled={!email.includes('@')} onPress={send} />
+      <Button title={t('common.back')} kind="ghost" onPress={() => router.back()} />
     </Screen>
   );
 }

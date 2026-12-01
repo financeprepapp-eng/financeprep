@@ -15,6 +15,7 @@ import {
 
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { getPath, type PathId } from '@/content';
+import { useLocale, useT } from '@/i18n';
 import { finishInterview, RecruiterError, sendAnswer, startInterview, type Feedback } from '@/lib/recruiter';
 import { colors, pathColors, radius, spacing } from '@/theme';
 
@@ -22,6 +23,8 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 
 export default function InterviewChat() {
   const { path } = useLocalSearchParams<{ path: PathId }>();
+  const t = useT();
+  const locale = useLocale();
   const color = pathColors[path] ?? colors.primary;
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -34,13 +37,13 @@ export default function InterviewChat() {
   const started = useRef(false);
 
   const fail = (e: unknown) => {
-    setError(e instanceof RecruiterError ? { text: e.message, code: e.code } : { text: 'Something went wrong' });
+    setError(e instanceof RecruiterError ? { text: e.code === 'limit' ? t('chat.limit') : e.message, code: e.code } : { text: t('common.somethingWrong') });
   };
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    startInterview(path)
+    startInterview(path, locale)
       .then((r) => {
         setSessionId(r.sessionId ?? null);
         if (r.reply) setMessages([{ role: 'assistant', content: r.reply }]);
@@ -48,7 +51,7 @@ export default function InterviewChat() {
       })
       .catch(fail)
       .finally(() => setBusy(false));
-  }, [path]);
+  }, [path, locale]);
 
   const send = async () => {
     const text = input.trim();
@@ -58,7 +61,7 @@ export default function InterviewChat() {
     setMessages((m) => [...m, { role: 'user', content: text }]);
     setBusy(true);
     try {
-      const r = await sendAnswer(sessionId, text);
+      const r = await sendAnswer(sessionId, text, locale);
       if (r.feedback) setFeedback(r.feedback);
       if (r.reply) setMessages((m) => [...m, { role: 'assistant', content: r.reply! }]);
       if (r.turnsLeft !== undefined) setTurnsLeft(r.turnsLeft);
@@ -74,7 +77,7 @@ export default function InterviewChat() {
     setBusy(true);
     setError(null);
     try {
-      const r = await finishInterview(sessionId);
+      const r = await finishInterview(sessionId, locale);
       if (r.feedback) setFeedback(r.feedback);
     } catch (e) {
       fail(e);
@@ -88,19 +91,19 @@ export default function InterviewChat() {
   return (
     <Screen>
       <View style={styles.header}>
-        <Pressable accessibilityLabel="Close" onPress={() => router.back()} hitSlop={12}>
+        <Pressable accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
         </Pressable>
         <View style={styles.headerText}>
-          <Text variant="bodyBold">{getPath(path).title} interview</Text>
+          <Text variant="bodyBold">{t('chat.title', { path: getPath(path, locale).title })}</Text>
           {turnsLeft !== null && (
             <Text variant="caption" color={colors.textMuted}>
-              {turnsLeft} answers left
+              {t('chat.answersLeft', { n: turnsLeft })}
             </Text>
           )}
         </View>
         {sessionId && messages.length > 1 && (
-          <Button title="End" kind="ghost" color={color} onPress={end} disabled={busy} style={styles.endBtn} />
+          <Button title={t('chat.end')} kind="ghost" color={color} onPress={end} disabled={busy} style={styles.endBtn} />
         )}
       </View>
 
@@ -127,7 +130,7 @@ export default function InterviewChat() {
           {error && (
             <Card style={styles.error}>
               <Text color={colors.danger}>{error.text}</Text>
-              {error.code === 'limit' && <Button title="See Premium" onPress={() => router.push('/paywall')} />}
+              {error.code === 'limit' && <Button title={t('common.seePremium')} onPress={() => router.push('/paywall')} />}
             </Card>
           )}
         </ScrollView>
@@ -137,14 +140,14 @@ export default function InterviewChat() {
             style={styles.input}
             value={input}
             onChangeText={setInput}
-            placeholder="Your answer"
+            placeholder={t('common.yourAnswer')}
             placeholderTextColor={colors.textMuted}
             multiline
             maxLength={2000}
             editable={!!sessionId && !busy}
           />
           <Pressable
-            accessibilityLabel="Send"
+            accessibilityLabel={t('chat.send')}
             onPress={send}
             disabled={!input.trim() || busy || !sessionId}
             style={[styles.send, { backgroundColor: color, opacity: !input.trim() || busy ? 0.4 : 1 }]}>
@@ -157,23 +160,24 @@ export default function InterviewChat() {
 }
 
 function FeedbackView({ feedback, color }: { feedback: Feedback; color: string }) {
+  const t = useT();
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.feedback}>
-        <Text variant="title">Your feedback</Text>
+        <Text variant="title">{t('chat.feedback')}</Text>
         <View style={[styles.score, { borderColor: color }]}>
           <Text variant="title" color={color}>
             {feedback.score}
           </Text>
           <Text variant="caption" color={colors.textMuted}>
-            out of 100
+            {t('chat.outOf')}
           </Text>
         </View>
         <Text>{feedback.summary}</Text>
-        <Section title="What went well" items={feedback.strengths} icon="checkmark-circle" color={colors.success} />
-        <Section title="What to improve" items={feedback.improvements} icon="arrow-up-circle" color={colors.warning} />
-        <Section title="Lessons to review" items={feedback.recommended_topics} icon="book" color={color} />
-        <Button title="Done" onPress={() => router.back()} />
+        <Section title={t('chat.wentWell')} items={feedback.strengths} icon="checkmark-circle" color={colors.success} />
+        <Section title={t('chat.improve')} items={feedback.improvements} icon="arrow-up-circle" color={colors.warning} />
+        <Section title={t('chat.review')} items={feedback.recommended_topics} icon="book" color={color} />
+        <Button title={t('common.done')} onPress={() => router.back()} />
       </ScrollView>
     </Screen>
   );

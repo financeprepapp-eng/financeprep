@@ -54,6 +54,18 @@ describe('number grading', () => {
     assert.equal(parseNumber('abc'), null);
     assert.equal(parseNumber(''), null);
   });
+
+  it('parses comma decimals for languages that use them', () => {
+    assert.equal(parseNumber('1,5', true), 1.5);
+    assert.equal(parseNumber('12,68 %', true), 12.68);
+    assert.equal(parseNumber('1.100', true), 1100);
+    assert.equal(parseNumber('1.100,5', true), 1100.5);
+    assert.equal(parseNumber('1,100.5', true), 1100.5);
+    assert.equal(parseNumber('1.5', true), 1.5);
+    assert.equal(parseNumber('1 210', true), 1210);
+    assert.equal(parseNumber("1'210", true), 1210);
+    assert.equal(parseNumber('1,5'), 15);
+  });
   it('respects tolerance', () => {
     assert.equal(isNumberCorrect({ answer: 0.1667, tolerance: 0.005 }, 0.167), true);
     assert.equal(isNumberCorrect({ answer: 0.1667, tolerance: 0.005 }, 0.2), false);
