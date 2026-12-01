@@ -1,6 +1,7 @@
 // Checks lesson content for structural mistakes. Run: npm run validate-content
 import { FOUNDATION_UNIT_IDS, PATHS } from '../src/content/paths';
 import { CONTENT_TRANSLATIONS } from '../src/content/i18n';
+import { PLACEMENT } from '../src/content/placement';
 import { UNITS } from '../src/content/units';
 
 const errors: string[] = [];
@@ -59,11 +60,16 @@ for (const u of UNITS) {
     }
   }
 }
+for (const e of PLACEMENT) {
+  [e.prompt, e.explanation, ...e.options].forEach((t) => texts.add(t));
+  if (e.answer < 0 || e.answer >= e.options.length) errors.push(`${e.id}: answer index out of range`);
+}
 for (const p of PATHS) {
   [p.title, p.subtitle].forEach((t) => texts.add(t));
   for (const b of p.branches ?? []) [b.title, b.subtitle].forEach((t) => texts.add(t));
 }
-const numbers = (s: string) => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).sort().join(' ');
+// Decimal and thousands separators differ by language (3.5 vs 3,5), so they are compared as one.
+const numbers = (s: string) => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, '.')).sort().join(' ');
 const coverage: string[] = [];
 for (const [locale, map] of Object.entries(CONTENT_TRANSLATIONS)) {
   // Texts that stay the same in every language (symbols, formulas, acronyms) need no entry.

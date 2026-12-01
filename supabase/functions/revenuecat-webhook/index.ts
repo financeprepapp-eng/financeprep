@@ -6,6 +6,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const ENTITLEMENT = 'premium';
+// One-time 4-week IB sprint (keep in sync with src/config/offer.ts). It has no store expiry,
+// so access ends SPRINT_DAYS after the purchase.
+const SPRINT_PRODUCT = 'financeprep_ib_sprint_4w';
+const SPRINT_DAYS = 28;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Events that mean the user has (or keeps) access until expiration_at_ms.
@@ -19,7 +23,11 @@ type RcEvent = {
   aliases?: string[];
   entitlement_ids?: string[] | null;
   expiration_at_ms?: number | null;
+  purchased_at_ms?: number | null;
+  product_id?: string | null;
 };
+
+type Update = { is_premium: boolean; premium_until: string | null; plan?: string | null; sprint_started_at?: string | null };
 
 Deno.serve(async (req) => {
   const expected = Deno.env.get('REVENUECAT_WEBHOOK_AUTH');
@@ -41,12 +49,25 @@ Deno.serve(async (req) => {
 
   if (event.entitlement_ids && !event.entitlement_ids.includes(ENTITLEMENT)) return new Response('ok (other entitlement)');
 
-  let update: { is_premium: boolean; premium_until: string | null } | null = null;
-  if (ACTIVE.has(event.type)) {
+  let update: Update | null = null;
+  const sprint = (event.product_id ?? '').toLowerCase() === SPRINT_PRODUCT;
+  if (sprint && event.type === 'NON_RENEWING_PURCHASE') {
+    const start = event.purchased_at_ms ?? Date.now();
+    update = {
+      is_premium: true,
+      premium_until: new Date(start + SPRINT_DAYS * 86_400_000).toISOString(),
+      plan: 'sprint',
+      sprint_started_at: new Date(start).toISOString(),
+    };
+  } else if (sprint && ENDED.has(event.type)) {
+    update = { is_premium: false, premium_until: null, plan: null };
+  } else if (sprint) {
+    return new Response('ok (sprint event ignored)');
+  } else if (ACTIVE.has(event.type)) {
     const until = event.expiration_at_ms ? new Date(event.expiration_at_ms).toISOString() : null;
-    update = { is_premium: true, premium_until: until };
+    update = { is_premium: true, premium_until: until, plan: 'subscription' };
   } else if (ENDED.has(event.type)) {
-    update = { is_premium: false, premium_until: null };
+    update = { is_premium: false, premium_until: null, plan: null };
   }
   if (!update) return new Response('ok (ignored)');
 

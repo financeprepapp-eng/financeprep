@@ -1,5 +1,5 @@
 // Pure progress rules, kept free of React Native imports so they can be unit tested.
-import type { PathId } from '../content/types';
+import type { BranchId, PathId } from '../content/types';
 import { dayKey, daysBetween } from '../lib/date';
 
 export type LessonResult = {
@@ -12,6 +12,32 @@ export type LessonResult = {
 export type Streak = { current: number; longest: number; lastDay: string | null };
 
 export const DAILY_GOAL_XP = 30;
+
+/** About 15 XP per lesson, so the daily goal follows the lessons per day picked in onboarding. */
+export function dailyGoalXp(lessonsPerDay: number | null | undefined): number {
+  return lessonsPerDay ? lessonsPerDay * 15 : DAILY_GOAL_XP;
+}
+
+export type Goal = 'interview' | 'switch' | 'study' | 'curious';
+export type Level = 'beginner' | 'basics' | 'advanced';
+
+/** Learning plan picked in onboarding. */
+export type Plan = {
+  goal: Goal | null;
+  level: Level | null;
+  branch: BranchId | null;
+  /** 1, 2 or 3 lessons per day. */
+  dailyLessons: number;
+  /** Daily reminder time "HH:MM", or null for none. */
+  reminder: string | null;
+  /** True when placement showed the shared foundations can be skipped. */
+  skipFoundations: boolean;
+};
+
+/** Placement: anyone above beginner with at least 2 of 3 right skips the foundations. */
+export function placementSkips(level: Level | null, correct: number): boolean {
+  return level !== null && level !== 'beginner' && correct >= 2;
+}
 
 /** XP for a finished lesson: 10 base + up to 5 for accuracy. Replays give half. */
 export function xpFor(score: number, replay: boolean): number {

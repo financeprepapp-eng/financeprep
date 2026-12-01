@@ -105,7 +105,16 @@ function lessonIds(us: Unit[]): string[] {
  * The path screen, top to bottom: foundations, path core, then branches side by side.
  * Section titles for foundations and the core are UI text, so the screen sets them (see `kind`).
  */
-export function sectionsFor(pathId: PathId, locale: Locale = 'en'): { trunk: Section[]; branches: Section[] } {
+export type PathOptions = {
+  /** Placement passed: the path core does not wait for the foundations. */
+  skipFoundations?: boolean;
+};
+
+export function sectionsFor(
+  pathId: PathId,
+  locale: Locale = 'en',
+  opts: PathOptions = {}
+): { trunk: Section[]; branches: Section[] } {
   const path = getPath(pathId, locale);
   const foundations: Section = {
     key: 'foundations',
@@ -123,7 +132,7 @@ export function sectionsFor(pathId: PathId, locale: Locale = 'en'): { trunk: Sec
     subtitle: path.subtitle,
     colorKey: path.id,
     units: units(path.unitIds, locale),
-    requires: lessonIds(foundations.units),
+    requires: opts.skipFoundations ? [] : lessonIds(foundations.units),
   };
   const trunkLessons = [...core.requires, ...lessonIds(core.units)];
   const branches: Section[] = (path.branches ?? []).map((b) => ({
@@ -150,16 +159,28 @@ export function isUnlocked(section: Section, lessonId: string, done: (id: string
 }
 
 /** Next lesson to do in a path, or null when everything is done. */
-export function nextLesson(pathId: PathId, done: (id: string) => boolean): string | null {
-  const { trunk, branches } = sectionsFor(pathId);
+export function nextLesson(pathId: PathId, done: (id: string) => boolean, opts: PathOptions = {}): string | null {
+  const { trunk, branches } = sectionsFor(pathId, 'en', opts);
+  // With foundations skipped, start at the path core rather than the first foundations lesson.
+  if (opts.skipFoundations) {
+    for (const s of [trunk[1], ...branches, trunk[0]]) {
+      for (const id of lessonIds(s.units)) if (!done(id) && isUnlocked(s, id, done)) return id;
+    }
+    return null;
+  }
   for (const s of [...trunk, ...branches]) {
     for (const id of lessonIds(s.units)) if (!done(id) && isUnlocked(s, id, done)) return id;
   }
   return null;
 }
 
-export function pathProgress(pathId: PathId, done: (id: string) => boolean) {
-  const { trunk, branches } = sectionsFor(pathId);
+/** First lesson of a path for a new learner: foundations, or the path core when skipped. */
+export function firstLesson(pathId: PathId, opts: PathOptions = {}): string {
+  return nextLesson(pathId, () => false, opts) ?? 'f1-l1';
+}
+
+export function pathProgress(pathId: PathId, done: (id: string) => boolean, opts: PathOptions = {}) {
+  const { trunk, branches } = sectionsFor(pathId, 'en', opts);
   const all = [...trunk, ...branches].flatMap((s) => lessonIds(s.units));
   const n = all.filter(done).length;
   return { done: n, total: all.length };

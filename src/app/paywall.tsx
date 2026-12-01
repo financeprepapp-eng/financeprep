@@ -1,27 +1,61 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { PurchasesPackage } from 'react-native-purchases';
 
 import { Button, Screen, Text, tap } from '@/components/ui';
+import { OFFER, sprintMode } from '@/config/offer';
 import { useAuth } from '@/lib/auth';
 import { useT, type MessageKey } from '@/i18n';
-import { buy, getPackages, purchasesAvailable, restore } from '@/lib/purchases';
-import { colors, radius, spacing } from '@/theme';
+import { buy, getPackages, purchasesAvailable, restore, sprintPackage, tierOf, type Tier } from '@/lib/purchases';
+import { colors, radius, spacing, tint } from '@/theme';
 
-const BENEFITS: { icon: keyof typeof Ionicons.glyphMap; text: MessageKey }[] = [
-  { icon: 'chatbubbles', text: 'paywall.benefit1' },
-  { icon: 'git-branch', text: 'paywall.benefit2' },
-  { icon: 'sparkles', text: 'paywall.benefit3' },
-  { icon: 'heart', text: 'paywall.benefit4' },
+type Icon = keyof typeof Ionicons.glyphMap;
+
+// Two offers, picked in config/offer.ts. Active: one 4-week IB sprint (one-time).
+// Kept for later: Free / Plus / Pro, decided 2026-12-01. Prices come from the store (RevenueCat), never from here.
+const TIERS: { id: Tier; name: MessageKey; color: string; perks: { icon: Icon; text: MessageKey }[] }[] = [
+  {
+    id: 'plus',
+    name: 'paywall.plus',
+    color: colors.primary,
+    perks: [
+      { icon: 'infinite', text: 'paywall.perk.unlimited' },
+      // Ads are postponed (config/offer), so "no ads" is only a perk when ads exist.
+      ...(OFFER.ads ? [{ icon: 'eye-off' as Icon, text: 'paywall.perk.noAds' as MessageKey }] : []),
+      { icon: 'git-branch', text: 'paywall.perk.allPaths' },
+    ],
+  },
+  {
+    id: 'pro',
+    name: 'paywall.pro',
+    color: colors.xp,
+    perks: [
+      { icon: 'checkmark-done', text: 'paywall.perk.everythingPlus' },
+      { icon: 'chatbubbles', text: 'paywall.perk.recruiter' },
+      { icon: 'sparkles', text: 'paywall.perk.feedback' },
+    ],
+  },
 ];
 
 export default function Paywall() {
+  return sprintMode ? <SprintPaywall /> : <TiersPaywall />;
+}
+
+const SPRINT_PERKS: { icon: Icon; text: MessageKey }[] = [
+  { icon: 'map', text: 'sprint.perk.plan' },
+  { icon: 'refresh', text: 'sprint.perk.path' },
+  { icon: 'chatbubbles', text: 'sprint.perk.mocks' },
+  { icon: 'stats-chart', text: 'sprint.perk.report' },
+];
+
+function SprintPaywall() {
   const { session } = useAuth();
   const t = useT();
-  const [packages, setPackages] = useState<PurchasesPackage[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const onboarding = from === 'onboarding';
+  const [pkg, setPkg] = useState<PurchasesPackage | null>(null);
   const [loading, setLoading] = useState(purchasesAvailable);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -32,24 +66,21 @@ export default function Paywall() {
       return;
     }
     getPackages()
-      .then((p) => {
-        setPackages(p);
-        // Preselect the annual plan when there is one.
-        setSelected((p.find((x) => x.packageType === 'ANNUAL') ?? p[0])?.identifier ?? null);
-      })
+      .then((p) => setPkg(sprintPackage(p) ?? null))
       .catch(() => setMessage(t('paywall.loadFailed')))
       .finally(() => setLoading(false));
   }, [session]);
 
+  const close = () => (onboarding || from === 'limit' || !router.canGoBack() ? router.replace('/learn') : router.back());
+
   const purchase = async () => {
-    const pkg = packages.find((p) => p.identifier === selected);
     if (!pkg) return;
     setBusy(true);
     setMessage(null);
     try {
       if (await buy(pkg)) {
-        setMessage(t('paywall.welcome'));
-        setTimeout(() => router.back(), 800);
+        setMessage(t('sprint.welcome'));
+        setTimeout(close, 800);
       }
     } catch (e) {
       setMessage(e instanceof Error ? e.message : t('paywall.purchaseFailed'));
@@ -73,7 +104,164 @@ export default function Paywall() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Pressable accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}>
+        <Pressable accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
+          <Ionicons name="close" size={28} color={colors.textMuted} />
+        </Pressable>
+      </View>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.badge}>
+          <Ionicons name="rocket" size={36} color={colors.white} />
+        </View>
+        {from === 'limit' && (
+          <Text variant="bodyBold" color={colors.primary} style={styles.center}>
+            {t('sprint.freeUsed')}
+          </Text>
+        )}
+        <Text variant="title" style={styles.center}>
+          {t('sprint.title')}
+        </Text>
+        <Text color={colors.textMuted} style={styles.center}>
+          {t('sprint.subtitle')}
+        </Text>
+        <View style={[styles.tier, { borderColor: colors.primary, backgroundColor: tint(colors.primary, 0.92) }]}>
+          {SPRINT_PERKS.map((b) => (
+            <View key={b.text} style={styles.benefit}>
+              <Ionicons name={b.icon} size={18} color={colors.primary} />
+              <Text variant="small" style={styles.flex}>
+                {t(b.text)}
+              </Text>
+            </View>
+          ))}
+        </View>
+        <Text variant="caption" color={colors.textMuted} style={styles.center}>
+          {t('sprint.free')}
+        </Text>
+
+        {!session ? (
+          <View style={styles.block}>
+            <Text color={colors.textMuted} style={styles.center}>
+              {t('sprint.needAccount')}
+            </Text>
+            <Button
+              title={t('common.createAccount')}
+              onPress={() => router.replace({ pathname: '/sign-up', params: onboarding ? { from: 'onboarding' } : {} })}
+            />
+          </View>
+        ) : loading ? (
+          <ActivityIndicator color={colors.primary} />
+        ) : (
+          <View style={styles.block}>
+            {pkg ? (
+              <View style={[styles.plan, styles.planOn]}>
+                <Text variant="bodyBold" style={styles.flex}>
+                  {t('sprint.title')}
+                </Text>
+                {/* Price always comes from the store (test: CHF 49 once). */}
+                <Text variant="bodyBold">{pkg.product.priceString}</Text>
+              </View>
+            ) : (
+              <Text color={colors.textMuted} style={styles.center}>
+                {t('paywall.priceSoon')}
+              </Text>
+            )}
+            <Button title={t('sprint.buy')} onPress={purchase} loading={busy} disabled={!pkg} />
+            {purchasesAvailable && <Button title={t('paywall.restore')} kind="ghost" onPress={doRestore} disabled={busy} />}
+            <Text variant="caption" color={colors.textMuted} style={styles.center}>
+              {t('sprint.oneTime')}
+            </Text>
+          </View>
+        )}
+        {(onboarding || from === 'limit') && (
+          <Button title={t('paywall.continueFree')} kind="ghost" color={colors.textMuted} onPress={close} />
+        )}
+        {message && (
+          <Text variant="bodyBold" style={styles.center}>
+            {message}
+          </Text>
+        )}
+      </ScrollView>
+    </Screen>
+  );
+}
+
+/** Annual plan first when the annual plan is switched on, else the first package. */
+function preferred(list: PurchasesPackage[]) {
+  return (OFFER.annualPlan ? list.find((x) => x.packageType === 'ANNUAL') : undefined) ?? list.find((x) => x.packageType !== 'ANNUAL') ?? list[0];
+}
+
+function TiersPaywall() {
+  const { session } = useAuth();
+  const t = useT();
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const onboarding = from === 'onboarding';
+  const [tier, setTier] = useState<Tier>('pro');
+  const [packages, setPackages] = useState<PurchasesPackage[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [loading, setLoading] = useState(purchasesAvailable);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!purchasesAvailable || !session) {
+      setLoading(false);
+      return;
+    }
+    getPackages()
+      .then((p) => {
+        setPackages(p);
+        const pro = p.filter((x) => tierOf(x) === 'pro');
+        setSelected(preferred(pro)?.identifier ?? null);
+      })
+      .catch(() => setMessage(t('paywall.loadFailed')))
+      .finally(() => setLoading(false));
+  }, [session]);
+
+  const purchase = async () => {
+    const pkg = packages.find((p) => p.identifier === selected);
+    if (!pkg) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      if (await buy(pkg)) {
+        setMessage(t('paywall.welcome'));
+        setTimeout(close, 800);
+      }
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : t('paywall.purchaseFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Onboarding has no screen underneath, so leaving goes to the learn tab.
+  const close = () => (onboarding || !router.canGoBack() ? router.replace('/learn') : router.back());
+
+  const pickTier = (id: Tier) => {
+    tap();
+    setTier(id);
+    const list = packages.filter((x) => tierOf(x) === id);
+    setSelected(preferred(list)?.identifier ?? null);
+  };
+
+  // The annual plan is postponed (config/offer).
+  const tierPackages = packages.filter((p) => tierOf(p) === tier && (OFFER.annualPlan || p.packageType !== 'ANNUAL'));
+
+  const doRestore = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      setMessage((await restore()) ? t('paywall.restored') : t('paywall.noSubscription'));
+    } catch {
+      setMessage(t('paywall.restoreFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Screen>
+      <View style={styles.top}>
+        <Pressable accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
         </Pressable>
       </View>
@@ -88,13 +276,36 @@ export default function Paywall() {
           {t('paywall.subtitle')}
         </Text>
 
-        <View style={styles.benefits}>
-          {BENEFITS.map((b) => (
-            <View key={b.text} style={styles.benefit}>
-              <Ionicons name={b.icon} size={22} color={colors.primary} />
-              <Text style={styles.flex}>{t(b.text)}</Text>
-            </View>
-          ))}
+        <View style={styles.tiers}>
+          {TIERS.map((tr) => {
+            const on = tr.id === tier;
+            return (
+              <Pressable
+                key={tr.id}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                onPress={() => pickTier(tr.id)}
+                style={[styles.tier, on && { borderColor: tr.color, backgroundColor: tint(tr.color, 0.92) }]}>
+                <View style={styles.tierHead}>
+                  <Text variant="h3" color={tr.color}>
+                    {t(tr.name)}
+                  </Text>
+                  <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={22} color={on ? tr.color : colors.locked} />
+                </View>
+                {tr.perks.map((b) => (
+                  <View key={b.text} style={styles.benefit}>
+                    <Ionicons name={b.icon} size={18} color={tr.color} />
+                    <Text variant="small" style={styles.flex}>
+                      {t(b.text)}
+                    </Text>
+                  </View>
+                ))}
+              </Pressable>
+            );
+          })}
+          <Text variant="caption" color={colors.textMuted} style={styles.center}>
+            {t('paywall.freeNote')}
+          </Text>
         </View>
 
         {!session ? (
@@ -102,17 +313,20 @@ export default function Paywall() {
             <Text color={colors.textMuted} style={styles.center}>
               {t('paywall.needAccount')}
             </Text>
-            <Button title={t('common.createAccount')} onPress={() => router.replace('/sign-up')} />
+            <Button
+              title={t('common.createAccount')}
+              onPress={() => router.replace({ pathname: '/sign-up', params: onboarding ? { from: 'onboarding' } : {} })}
+            />
           </View>
         ) : !purchasesAvailable ? (
           <Text color={colors.textMuted} style={styles.center}>
-            {t('paywall.unavailable')}
+            {t('paywall.priceSoon')}
           </Text>
         ) : loading ? (
           <ActivityIndicator color={colors.primary} />
         ) : (
           <View style={styles.block}>
-            {packages.map((p) => {
+            {tierPackages.map((p) => {
               const on = p.identifier === selected;
               return (
                 <Pressable
@@ -136,9 +350,9 @@ export default function Paywall() {
                 </Pressable>
               );
             })}
-            {packages.length === 0 && (
+            {tierPackages.length === 0 && (
               <Text color={colors.textMuted} style={styles.center}>
-                {t('paywall.noPlans')}
+                {t('paywall.priceSoon')}
               </Text>
             )}
             <Button title={t('paywall.subscribe')} onPress={purchase} loading={busy} disabled={!selected} />
@@ -147,6 +361,9 @@ export default function Paywall() {
               {t('paywall.renews')}
             </Text>
           </View>
+        )}
+        {onboarding && (
+          <Button title={t('paywall.continueFree')} kind="ghost" color={colors.textMuted} onPress={close} />
         )}
         {message && (
           <Text variant="bodyBold" style={styles.center}>
@@ -172,8 +389,18 @@ const styles = StyleSheet.create({
   },
   center: { textAlign: 'center' },
   flex: { flex: 1 },
-  benefits: { gap: spacing.md, marginVertical: spacing.md },
-  benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  tiers: { gap: spacing.md },
+  tier: {
+    gap: spacing.sm,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    borderBottomWidth: 5,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  tierHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   block: { gap: spacing.md },
   plan: {
     flexDirection: 'row',

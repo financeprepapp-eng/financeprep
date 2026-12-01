@@ -4,7 +4,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-import { FEEDBACK_INSTRUCTIONS, FEEDBACK_SCHEMA, PERSONAS, type PathId } from './personas.ts';
+import { FEEDBACK_INSTRUCTIONS, FEEDBACK_SCHEMA, mockNote, PERSONAS, RUBRIC, type PathId } from './personas.ts';
 
 // Model choice per the project plan: Sonnet for the recruiter.
 const MODEL = 'claude-sonnet-5-5';
@@ -14,6 +14,11 @@ const PRICE = { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 };
 // Limits. Tune with real usage data.
 const MAX_USER_TURNS = 8;
 const MAX_MESSAGE_CHARS = 2000;
+// Offer (keep in sync with src/config/offer.ts). Sprint: one-time purchase with 5 mocks.
+// Free users get FREE_MOCKS in total. Subscriptions (tiers, switched off) get a monthly cap.
+const OFFER_MODE: 'sprint' | 'tiers' = 'sprint';
+const SPRINT_MOCKS = 5;
+const FREE_MOCKS = 1;
 const SESSIONS_PER_MONTH = { free: 1, premium: 20 };
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
@@ -43,7 +48,7 @@ function languageNote(language: string) {
 
 type Usage = Anthropic.Beta.BetaUsage;
 
-async function logUsage(userId: string, feature: string, usage: Usage) {
+async function logUsage(userId: string, feature: string, usage: Usage, sessionId: string) {
   const input = usage.input_tokens ?? 0;
   const output = usage.output_tokens ?? 0;
   const cw = usage.cache_creation_input_tokens ?? 0;
@@ -56,13 +61,15 @@ async function logUsage(userId: string, feature: string, usage: Usage) {
     input_tokens: input + cw + cr,
     output_tokens: output,
     cost_usd: cost,
+    // Links the call to its mock, so cost per mock includes retries (view mock_costs).
+    session_id: sessionId,
   });
 }
 
 async function callModel(
   userId: string,
   feature: string,
-  path: PathId,
+  session: { id: string; path: PathId; mock_number: number | null },
   language: string,
   messages: Anthropic.Beta.BetaMessageParam[],
   extra: Partial<Anthropic.Beta.MessageCreateParamsNonStreaming> = {}
@@ -74,19 +81,18 @@ async function callModel(
     fallbacks: 'default',
     // Caches the persona and the growing transcript between turns.
     cache_control: { type: 'ephemeral' },
-    // Persona first so its cache prefix is shared across languages.
-    system:
-      language === 'English'
-        ? PERSONAS[path].prompt
-        : [
-            { type: 'text', text: PERSONAS[path].prompt },
-            { type: 'text', text: languageNote(language) },
-          ],
+    // Persona first so its cache prefix is shared across mocks and languages.
+    system: [
+      { type: 'text' as const, text: PERSONAS[session.path].prompt },
+      ...[mockNote(session.path, session.mock_number ?? 1), language === 'English' ? null : languageNote(language)]
+        .filter((x): x is string => !!x)
+        .map((text) => ({ type: 'text' as const, text })),
+    ],
     messages,
     output_config: { effort: 'low' },
     ...extra,
   });
-  await logUsage(userId, feature, response.usage);
+  await logUsage(userId, feature, response.usage, session.id);
   if (response.stop_reason === 'refusal') throw new Error('The interviewer could not answer that. Try rephrasing.');
   const text = response.content
     .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')
@@ -110,19 +116,51 @@ async function history(sessionId: string): Promise<Anthropic.Beta.BetaMessagePar
   ];
 }
 
-async function isPremium(userId: string) {
-  const { data } = await admin.from('profiles').select('is_premium, premium_until').eq('id', userId).maybeSingle();
-  return !!data?.is_premium && (!data.premium_until || new Date(data.premium_until) > new Date());
+async function access(userId: string) {
+  const { data } = await admin
+    .from('profiles')
+    .select('is_premium, premium_until, plan, sprint_started_at')
+    .eq('id', userId)
+    .maybeSingle();
+  const premium = !!data?.is_premium && (!data.premium_until || new Date(data.premium_until) > new Date());
+  return { premium, plan: data?.plan as string | null, sprintStartedAt: data?.sprint_started_at as string | null };
 }
 
-async function finish(userId: string, session: { id: string; path: PathId }, language: string) {
+/** How many mocks the user may still start, and since when they are counted. */
+async function mocksLeft(userId: string) {
+  const a = await access(userId);
+  let since: string | null = null;
+  let limit: number;
+  if (OFFER_MODE === 'sprint' && a.premium && a.plan === 'sprint') {
+    since = a.sprintStartedAt;
+    limit = SPRINT_MOCKS;
+  } else if (OFFER_MODE === 'sprint' && !a.premium) {
+    limit = FREE_MOCKS; // lifetime
+  } else {
+    const monthStart = new Date();
+    monthStart.setUTCDate(1);
+    monthStart.setUTCHours(0, 0, 0, 0);
+    since = monthStart.toISOString();
+    limit = a.premium ? SESSIONS_PER_MONTH.premium : SESSIONS_PER_MONTH.free;
+  }
+  let q = admin.from('interview_sessions').select('id', { count: 'exact', head: true }).eq('user_id', userId);
+  if (since) q = q.gte('created_at', since);
+  const { count } = await q;
+  return { left: limit - (count ?? 0), premium: a.premium };
+}
+
+type Session = { id: string; path: PathId; mock_number: number | null };
+
+async function finish(userId: string, session: Session, language: string) {
   const messages = await history(session.id);
   messages.push({ role: 'user', content: FEEDBACK_INSTRUCTIONS });
-  const text = await callModel(userId, 'recruiter_feedback', session.path, language, messages, {
+  const text = await callModel(userId, 'recruiter_feedback', session, language, messages, {
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: FEEDBACK_SCHEMA } },
   });
   const feedback = JSON.parse(text);
   const score = Math.max(0, Math.min(100, Math.round(feedback.score)));
+  const rubric = Object.fromEntries(RUBRIC.map((k) => [k, Math.max(1, Math.min(5, Math.round(feedback.rubric?.[k] ?? 1)))]));
+  feedback.rubric = rubric;
   await admin
     .from('interview_sessions')
     .update({ status: 'finished', score, feedback, ended_at: new Date().toISOString() })
@@ -155,33 +193,30 @@ Deno.serve(async (req) => {
   try {
     if (body.action === 'start') {
       if (!(body.path in PERSONAS)) return json({ error: 'Unknown path' }, 400);
-      const premium = await isPremium(user.id);
-      const monthStart = new Date();
-      monthStart.setUTCDate(1);
-      monthStart.setUTCHours(0, 0, 0, 0);
-      const { count } = await admin
+      const { left, premium } = await mocksLeft(user.id);
+      if (left <= 0) {
+        return json({ error: premium ? 'All mock interviews of your plan are used.' : 'Free mock interview used.', code: 'limit', premium }, 402);
+      }
+      // Mock number per path decides the question set (first and last mock use different questions).
+      const { count: before } = await admin
         .from('interview_sessions')
         .select('id', { count: 'exact', head: true })
         .eq('user_id', user.id)
-        .gte('created_at', monthStart.toISOString());
-      const limit = premium ? SESSIONS_PER_MONTH.premium : SESSIONS_PER_MONTH.free;
-      if ((count ?? 0) >= limit) {
-        return json({ error: premium ? 'Monthly interview limit reached.' : 'Free interview used this month.', code: 'limit', premium }, 402);
-      }
+        .eq('path', body.path);
       const { data: session, error } = await admin
         .from('interview_sessions')
-        .insert({ user_id: user.id, path: body.path })
-        .select('id, path')
+        .insert({ user_id: user.id, path: body.path, mock_number: (before ?? 0) + 1 })
+        .select('id, path, mock_number')
         .single();
       if (error) throw error;
-      const reply = await callModel(user.id, 'recruiter', body.path, language, await history(session.id));
+      const reply = await callModel(user.id, 'recruiter', session, language, await history(session.id));
       await admin.from('interview_messages').insert({ session_id: session.id, user_id: user.id, role: 'assistant', content: reply });
-      return json({ sessionId: session.id, reply, turnsLeft: MAX_USER_TURNS });
+      return json({ sessionId: session.id, reply, turnsLeft: MAX_USER_TURNS, mocksLeft: left - 1 });
     }
 
     const { data: session } = await admin
       .from('interview_sessions')
-      .select('id, path, status, user_id')
+      .select('id, path, status, user_id, mock_number')
       .eq('id', body.sessionId)
       .maybeSingle();
     if (!session || session.user_id !== user.id) return json({ error: 'Session not found' }, 404);
@@ -204,7 +239,7 @@ Deno.serve(async (req) => {
       if (turns >= MAX_USER_TURNS) {
         return json({ feedback: await finish(user.id, session, language) });
       }
-      const reply = await callModel(user.id, 'recruiter', session.path, language, await history(session.id));
+      const reply = await callModel(user.id, 'recruiter', session, language, await history(session.id));
       await admin.from('interview_messages').insert({ session_id: session.id, user_id: user.id, role: 'assistant', content: reply });
       return json({ reply, turnsLeft: MAX_USER_TURNS - turns });
     }

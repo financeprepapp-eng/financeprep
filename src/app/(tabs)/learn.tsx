@@ -8,7 +8,8 @@ import { StatsBar } from '@/components/StatsBar';
 import { Button, Chip, FadeIn, IconBadge, ProgressBar, Screen, Text, tap, type IconName } from '@/components/ui';
 import { getPath, isUnlocked, nextLesson, pathProgress, sectionsFor, type Section } from '@/content';
 import { useLocale, useT } from '@/i18n';
-import { useProgress } from '@/store/progress';
+import { dayKey } from '@/lib/date';
+import { dueMistakes, planDay, useProgress } from '@/store/progress';
 import { colors, pathColors, radius, shade, shadow, spacing } from '@/theme';
 
 // Zigzag offsets so the path snakes like a trail.
@@ -19,24 +20,32 @@ export default function Learn() {
   const activePath = useProgress((s) => s.activePath) ?? paths[0];
   const setActivePath = useProgress((s) => s.setActivePath);
   const completed = useProgress((s) => s.completed);
+  const skipFoundations = useProgress((s) => s.plan.skipFoundations);
+  const mistakes = useProgress((s) => s.mistakes);
+  const startedOn = useProgress((s) => s.planStartedOn);
+  const due = useMemo(() => dueMistakes(mistakes ?? {}, dayKey(), 99).length, [mistakes]);
+  const day = planDay(startedOn ?? null, dayKey());
   const t = useT();
   const locale = useLocale();
 
   const done = useMemo(() => (id: string) => !!completed[id], [completed]);
-  const sections = useMemo(() => (activePath ? sectionsFor(activePath, locale) : null), [activePath, locale]);
+  const sections = useMemo(
+    () => (activePath ? sectionsFor(activePath, locale, { skipFoundations }) : null),
+    [activePath, locale, skipFoundations]
+  );
 
   if (!activePath || !sections) {
     return (
       <Screen style={styles.empty}>
         <Text variant="h2">{t('learn.pickPath')}</Text>
-        <Button title={t('learn.choosePath')} onPress={() => router.push('/onboarding')} />
+        <Button title={t('learn.choosePath')} onPress={() => router.push('/choose-paths')} />
       </Screen>
     );
   }
 
   const path = getPath(activePath, locale);
-  const next = nextLesson(activePath, done);
-  const progress = pathProgress(activePath, done);
+  const next = nextLesson(activePath, done, { skipFoundations });
+  const progress = pathProgress(activePath, done, { skipFoundations });
 
   const stateOf = (section: Section, lessonId: string): NodeState => {
     if (done(lessonId)) return 'done';
@@ -114,6 +123,35 @@ export default function Learn() {
             )}
           </View>
         </FadeIn>
+
+        {due > 0 && (
+          <FadeIn delay={80}>
+            <View style={styles.review}>
+              <IconBadge name="refresh" color={colors.streak} size={44} />
+              <View style={styles.flex}>
+                <Text variant="h3">{t('learn.review.title')}</Text>
+                <Text variant="small" color={colors.textMuted}>
+                  {t('learn.review.sub', { n: due })}
+                </Text>
+              </View>
+              <Button
+                title={t('learn.review.start')}
+                kind="secondary"
+                color={colors.streak}
+                onPress={() => open('review')}
+                style={styles.reviewBtn}
+              />
+            </View>
+          </FadeIn>
+        )}
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/report')} style={styles.reportLink}>
+          <Ionicons name="stats-chart" size={18} color={colors.primary} />
+          <Text variant="bodyBold" color={colors.primary} style={styles.flex}>
+            {day ? `${t('learn.planDay', { n: day })} · ${t('report.title')}` : t('report.open')}
+          </Text>
+          <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+        </Pressable>
 
         {sections.trunk.map((section) => (
           <SectionView key={section.key} section={section} pathTitle={path.title} stateOf={stateOf} onOpen={open} />
@@ -233,6 +271,20 @@ function SectionView({
 }
 
 const styles = StyleSheet.create({
+  review: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius.xl,
+    borderWidth: 2,
+    borderBottomWidth: 5,
+    borderColor: colors.border,
+    borderBottomColor: colors.borderStrong,
+    backgroundColor: colors.surface,
+  },
+  reviewBtn: { minHeight: 40, paddingHorizontal: spacing.md },
+  reportLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm },
   empty: { alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.xl },
   flex: { flex: 1 },
   header: {

@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { StatPill } from '@/components/ui';
 import { dayKey } from '@/lib/date';
-import { DAILY_GOAL_XP, useProgress, visibleStreak } from '@/store/progress';
+import { lessonsToday, useProgress, visibleStreak } from '@/store/progress';
 import { useT } from '@/i18n';
 import { colors, spacing } from '@/theme';
 
@@ -10,8 +10,10 @@ export function StatsBar() {
   const t = useT();
   const streak = useProgress((s) => visibleStreak(s.streak));
   const xp = useProgress((s) => s.xp);
-  const today = useProgress((s) => s.dailyXp[dayKey()] ?? 0);
-  const goalDone = today >= DAILY_GOAL_XP;
+  // The daily goal counts finished lessons (review sessions included), matching the plan.
+  const today = useProgress((s) => lessonsToday(s.lessonsDone ?? {}, s.completed, dayKey(), (iso) => dayKey(new Date(iso))));
+  const goal = useProgress((s) => s.plan.dailyLessons || 1);
+  const goalDone = today >= goal;
 
   return (
     <View style={styles.row}>
@@ -21,8 +23,8 @@ export function StatsBar() {
         icon={goalDone ? 'trophy' : 'trophy-outline'}
         color={colors.warning}
         active={goalDone}
-        value={`${Math.min(today, DAILY_GOAL_XP)}/${DAILY_GOAL_XP}`}
-        label={t('stats.goal', { today, goal: DAILY_GOAL_XP })}
+        value={`${Math.min(today, goal)}/${goal}`}
+        label={t('stats.lessonGoal', { today, goal })}
       />
     </View>
   );

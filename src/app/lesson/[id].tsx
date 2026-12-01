@@ -6,9 +6,12 @@ import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from 'rea
 
 import { ExerciseView, exerciseHint, type AnswerState } from '@/components/exercises';
 import { Button, Chip, FadeIn, PopIn, ProgressBar, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
-import { getLesson, type Exercise } from '@/content';
-import { useLocale, useT, type MessageKey } from '@/i18n';
-import { useProgress, type Streak } from '@/store/progress';
+import { OFFER, sprintMode } from '@/config/offer';
+import { getLesson, type Exercise, type Lesson } from '@/content';
+import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
+import { dayKey } from '@/lib/date';
+import { usePremium } from '@/lib/premium';
+import { dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
 import { colors, radius, shade, shadow, spacing } from '@/theme';
 
 const HINT_ICON: Record<Exercise['type'], IconName> = {
@@ -20,17 +23,44 @@ const HINT_ICON: Record<Exercise['type'], IconName> = {
 
 type Result = { xp: number; score: number; streak: Streak; firstToday: boolean };
 
+/** Id of the daily review session: the missed exercises that are due today. */
+const REVIEW = 'review';
+
+function reviewLesson(mistakes: Mistakes, locale: Locale, title: string): Lesson {
+  const exercises = dueMistakes(mistakes, dayKey())
+    .map((id) => getLesson(lessonOf(id), locale)?.lesson.exercises.find((e) => e.id === id))
+    .filter((e): e is Exercise => !!e);
+  return { id: REVIEW, title, exercises };
+}
+
 function buzz(ok: boolean) {
   if (Platform.OS === 'web') return;
   Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {});
 }
 
 export default function LessonScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, onboarding } = useLocalSearchParams<{ id: string; onboarding?: string }>();
   const t = useT();
   const locale = useLocale();
-  const found = getLesson(id, locale);
+  const isReview = id === REVIEW;
+  // The review set is fixed when the session opens, so answering does not reshuffle it.
+  const [found] = useState(() =>
+    isReview ? { lesson: reviewLesson(useProgress.getState().mistakes, locale, t('lesson.reviewTitle')) } : getLesson(id, locale)
+  );
   const completeLesson = useProgress((s) => s.completeLesson);
+  const completeReview = useProgress((s) => s.completeReview);
+  const recordAnswer = useProgress((s) => s.recordAnswer);
+  const completedCount = useProgress((s) => Object.keys(s.completed).length);
+  const alreadyDone = useProgress((s) => !!s.completed[id]);
+  const premium = usePremium();
+
+  // Sprint offer: free users get OFFER.freeLessons lessons. The first lesson in onboarding
+  // and the review queue are always free.
+  const blocked =
+    sprintMode && !isReview && onboarding !== '1' && !alreadyDone && !premium.loading && !premium.active && completedCount >= OFFER.freeLessons;
+  useEffect(() => {
+    if (blocked) router.replace({ pathname: '/paywall', params: { from: 'limit' } });
+  }, [blocked]);
 
   // Wrong answers go back into the queue until answered right, like Duolingo.
   const [queue, setQueue] = useState<Exercise[]>(() => found?.lesson.exercises ?? []);
@@ -43,7 +73,16 @@ export default function LessonScreen() {
   const [combo, setCombo] = useState(0);
   const shake = useRef(new Animated.Value(0)).current;
 
-  if (!found) {
+  if (isReview && found && found.lesson.exercises.length === 0) {
+    return (
+      <Screen style={styles.center}>
+        <Text>{t('lesson.reviewEmpty')}</Text>
+        <Button title={t('common.back')} onPress={() => router.back()} />
+      </Screen>
+    );
+  }
+
+  if (!found || blocked) {
     return (
       <Screen style={styles.center}>
         <Text>{t('lesson.notFound')}</Text>
@@ -55,11 +94,14 @@ export default function LessonScreen() {
   const total = found.lesson.exercises.length;
   const exercise = queue[pos];
 
-  if (result) return <Complete result={result} title={found.lesson.title} />;
+  if (result) return <Complete result={result} title={found.lesson.title} onboarding={onboarding === '1'} />;
 
   const check = () => {
     setChecked(true);
     buzz(answer.correct);
+    // Feed the mistake queue. A right answer only counts if it was right the first time.
+    if (!answer.correct) recordAnswer(exercise.id, lessonOf(exercise.id), false);
+    else if (!firstTryWrong.current.has(exercise.id)) recordAnswer(exercise.id, lessonOf(exercise.id), true);
     if (answer.correct) {
       doneCount.current += 1;
       setCombo((c) => c + 1);
@@ -79,7 +121,7 @@ export default function LessonScreen() {
   const next = () => {
     if (pos + 1 >= queue.length) {
       const score = (total - firstTryWrong.current.size) / total;
-      const r = completeLesson(found.lesson.id, score);
+      const r = isReview ? completeReview(score) : completeLesson(found.lesson.id, score);
       setResult({ ...r, score });
       return;
     }
@@ -91,7 +133,9 @@ export default function LessonScreen() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Pressable accessibilityLabel={t('lesson.close')} onPress={() => router.back()} hitSlop={12} style={styles.close}>
+        <Pressable
+          accessibilityLabel={t('lesson.close')}
+          onPress={() => (onboarding === '1' ? router.replace('/learn') : router.back())} hitSlop={12} style={styles.close}>
           <Ionicons name="close" size={24} color={colors.textMuted} />
         </Pressable>
         <View style={styles.bar}>
@@ -180,8 +224,13 @@ function Feedback({ correct, explanation, onNext }: { correct: boolean; explanat
   );
 }
 
-function Complete({ result, title }: { result: Result; title: string }) {
+function Complete({ result, title, onboarding }: { result: Result; title: string; onboarding: boolean }) {
   const t = useT();
+  // After the first lesson in onboarding: reminder, then account (guests) and the paywall.
+  const done = () => {
+    if (!onboarding) return router.back();
+    router.replace({ pathname: '/reminder', params: { xp: String(result.xp) } });
+  };
   const perfect = result.score >= 1;
   return (
     <Screen style={styles.complete}>
@@ -222,7 +271,7 @@ function Complete({ result, title }: { result: Result; title: string }) {
           </FadeIn>
         )}
       </View>
-      <Button title={t('common.continue')} onPress={() => router.back()} />
+      <Button title={t('common.continue')} onPress={done} />
     </Screen>
   );
 }

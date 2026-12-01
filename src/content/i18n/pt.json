@@ -2141,5 +2141,15 @@
  "10 parameters": "10 parâmetros",
  "50 parameters": "50 parâmetros",
  "A strategy has an annual Sharpe of 1.0 over 4 years. Roughly what is the t-statistic of its mean return?": "Uma estratégia tem Sharpe anual de 1.0 ao longo de 4 anos. Qual é aproximadamente a estatística t do seu retorno médio?",
- "t ≈ Sharpe × √years = 1.0 × √4 = 2.": "t ≈ Sharpe × √anos = 1.0 × √4 = 2."
+ "t ≈ Sharpe × √years = 1.0 × √4 = 2.": "t ≈ Sharpe × √anos = 1.0 × √4 = 2.",
+ "Equity value is $100m, debt $40m and cash $10m. What is the enterprise value?": "Valor do equity $100 mi, dívida $40 mi e caixa $10 mi. Qual é o enterprise value?",
+ "$90m": "$90 mi",
+ "$130m": "$130 mi",
+ "$150m": "$150 mi",
+ "EV = equity value + debt − cash = 100 + 40 − 10 = $130m.": "EV = valor do equity + dívida − caixa = 100 + 40 − 10 = $130 mi.",
+ "Which financial statement shows cash flow from operations?": "Qual demonstração mostra o fluxo de caixa operacional?",
+ "The cash flow statement splits cash into operating, investing and financing activities.": "A demonstração dos fluxos de caixa separa atividades operacionais, de investimento e de financiamento.",
+ "You roll a fair die once. What is the expected value?": "Você lança um dado justo uma vez. Qual é o valor esperado?",
+ "3.5": "3,5",
+ "EV = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5.": "Valor esperado = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3,5."
 }

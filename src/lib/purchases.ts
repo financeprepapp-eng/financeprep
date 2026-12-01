@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 
+import { entitlementActive, isSprintProduct } from './sprint';
+
 /** RevenueCat entitlement id that unlocks premium. Must match the RevenueCat dashboard. */
 export const ENTITLEMENT = 'premium';
 
@@ -38,7 +40,26 @@ export async function configurePurchases(userId: string | null) {
 }
 
 export function hasPremium(info: CustomerInfo | null) {
-  return !!info?.entitlements.active[ENTITLEMENT];
+  return entitlementActive(info?.entitlements.active[ENTITLEMENT]);
+}
+
+/** The one-time 4-week sprint package of the current offering, if the store has it. */
+export function sprintPackage(pkgs: PurchasesPackage[]): PurchasesPackage | undefined {
+  return pkgs.find((p) => isSprintProduct(p.product.identifier));
+}
+
+/** Paid tiers (decided 2026-12-01, switched off for the sprint offer, see config/offer). */
+export type Tier = 'plus' | 'pro';
+
+/**
+ * Tier of a store package, read from its product id (e.g. "financeprep_plus_monthly").
+ * Prices always come from the store, never from the app.
+ */
+export function tierOf(pkg: PurchasesPackage): Tier | null {
+  const id = pkg.product.identifier.toLowerCase();
+  if (/(^|[._-])pro([._-]|$)/.test(id)) return 'pro';
+  if (/(^|[._-])plus([._-]|$)/.test(id)) return 'plus';
+  return null;
 }
 
 export async function getPackages(): Promise<PurchasesPackage[]> {
