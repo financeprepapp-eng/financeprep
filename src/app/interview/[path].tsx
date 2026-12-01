@@ -16,7 +16,8 @@ import {
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { getPath, type PathId } from '@/content';
 import { useLocale, useT } from '@/i18n';
-import { finishInterview, RecruiterError, sendAnswer, startInterview, type Feedback } from '@/lib/recruiter';
+import { finishInterview, RecruiterError, RUBRIC, sendAnswer, startInterview, type Feedback } from '@/lib/recruiter';
+import { RubricBars } from '@/components/RubricBars';
 import { colors, pathColors, radius, spacing } from '@/theme';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
@@ -174,9 +175,16 @@ function FeedbackView({ feedback, color }: { feedback: Feedback; color: string }
           </Text>
         </View>
         <Text>{feedback.summary}</Text>
+        {feedback.rubric && (
+          <Card style={styles.section}>
+            <Text variant="h3">{t('chat.rubric')}</Text>
+            <RubricBars rows={RUBRIC.map((k) => ({ key: k, values: [feedback.rubric![k]] }))} color={color} />
+          </Card>
+        )}
         <Section title={t('chat.wentWell')} items={feedback.strengths} icon="checkmark-circle" color={colors.success} />
         <Section title={t('chat.improve')} items={feedback.improvements} icon="arrow-up-circle" color={colors.warning} />
         <Section title={t('chat.review')} items={feedback.recommended_topics} icon="book" color={color} />
+        <Button title={t('report.open')} kind="secondary" onPress={() => router.replace('/report')} />
         <Button title={t('common.done')} onPress={() => router.back()} />
       </ScrollView>
     </Screen>

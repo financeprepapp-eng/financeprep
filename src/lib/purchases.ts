@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 
+import { entitlementActive, isSprintProduct } from './sprint';
+
 /** RevenueCat entitlement id that unlocks premium. Must match the RevenueCat dashboard. */
 export const ENTITLEMENT = 'premium';
 
@@ -38,10 +40,15 @@ export async function configurePurchases(userId: string | null) {
 }
 
 export function hasPremium(info: CustomerInfo | null) {
-  return !!info?.entitlements.active[ENTITLEMENT];
+  return entitlementActive(info?.entitlements.active[ENTITLEMENT]);
 }
 
-/** Paid tiers (decided 2026-12-01). Free: 3 lessons a day with ads. */
+/** The one-time 4-week sprint package of the current offering, if the store has it. */
+export function sprintPackage(pkgs: PurchasesPackage[]): PurchasesPackage | undefined {
+  return pkgs.find((p) => isSprintProduct(p.product.identifier));
+}
+
+/** Paid tiers (decided 2026-12-01, switched off for the sprint offer, see config/offer). */
 export type Tier = 'plus' | 'pro';
 
 /**

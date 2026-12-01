@@ -6,8 +6,13 @@ import type { PathId } from '@/content/types';
 import { dayKey } from '@/lib/date';
 
 import { mergeProgress, nextStreak, xpFor, type LessonResult, type Plan, type RemoteProgress, type Streak } from './logic';
+import { lessonOf, recordHit, recordMiss, type Mistakes } from './practice';
 
 export * from './logic';
+export * from './practice';
+
+/** Result of the onboarding diagnostic. */
+export type Diagnostic = { path: PathId; correct: number; total: number; weak: string[]; takenOn: string };
 
 type State = {
   onboarded: boolean;
@@ -19,6 +24,13 @@ type State = {
   xp: number;
   dailyXp: Record<string, number>;
   streak: Streak;
+  /** Lessons finished per day (YYYY-MM-DD), for the lesson goal. */
+  lessonsDone: Record<string, number>;
+  /** Missed exercises waiting in the review queue. */
+  mistakes: Mistakes;
+  diagnostic: Diagnostic | null;
+  /** Day the 14-day practice plan started. */
+  planStartedOn: string | null;
   /** Bumped on each local change, used to know what to sync. */
   updatedAt: string | null;
 
@@ -28,6 +40,11 @@ type State = {
   /** Saves the onboarding plan and picks its path, which marks onboarding done. */
   savePlan: (path: PathId, plan: Plan) => void;
   completeLesson: (lessonId: string, score: number) => { xp: number; streak: Streak; firstToday: boolean };
+  /** Feeds the mistake queue: a miss adds the exercise, a hit moves it along. */
+  recordAnswer: (exerciseId: string, lessonId: string, correct: boolean) => void;
+  /** A finished review session: XP and the lesson goal, but no lesson marked done. */
+  completeReview: (score: number) => { xp: number; streak: Streak; firstToday: boolean };
+  saveDiagnostic: (d: Diagnostic, missedExerciseIds: string[]) => void;
   mergeRemote: (r: RemoteProgress) => void;
   reset: () => void;
 };
@@ -49,6 +66,10 @@ const initial = {
   xp: 0,
   dailyXp: {} as Record<string, number>,
   streak: { current: 0, longest: 0, lastDay: null } as Streak,
+  lessonsDone: {} as Record<string, number>,
+  mistakes: {} as Mistakes,
+  diagnostic: null as Diagnostic | null,
+  planStartedOn: null as string | null,
   updatedAt: null as string | null,
 };
 
@@ -65,7 +86,36 @@ export const useProgress = create<State>()(
       setGuest: (guest) => set({ guest }),
 
       savePlan: (path, plan) =>
-        set({ plan, paths: [path], activePath: path, onboarded: true, updatedAt: new Date().toISOString() }),
+        set({ plan, paths: [path], activePath: path, onboarded: true, planStartedOn: dayKey(), updatedAt: new Date().toISOString() }),
+
+      saveDiagnostic: (d, missed) => {
+        // Every missed diagnostic question goes straight into the review queue.
+        const today = dayKey();
+        const mistakes = missed.reduce((m, id) => recordMiss(m, id, lessonOf(id), today), get().mistakes);
+        set({ diagnostic: d, mistakes, updatedAt: new Date().toISOString() });
+      },
+
+      recordAnswer: (exerciseId, lessonId, correct) => {
+        const s = get();
+        const today = dayKey();
+        set({ mistakes: correct ? recordHit(s.mistakes, exerciseId, today) : recordMiss(s.mistakes, exerciseId, lessonId, today) });
+      },
+
+      completeReview: (score) => {
+        const s = get();
+        const today = dayKey();
+        const xp = xpFor(score, false);
+        const firstToday = s.streak.lastDay !== today;
+        const streak = nextStreak(s.streak, today);
+        set({
+          xp: s.xp + xp,
+          dailyXp: { ...s.dailyXp, [today]: (s.dailyXp[today] ?? 0) + xp },
+          lessonsDone: { ...s.lessonsDone, [today]: (s.lessonsDone[today] ?? 0) + 1 },
+          streak,
+          updatedAt: new Date().toISOString(),
+        });
+        return { xp, streak, firstToday };
+      },
 
       completeLesson: (lessonId, score) => {
         const s = get();
@@ -85,6 +135,7 @@ export const useProgress = create<State>()(
           },
           xp: s.xp + xp,
           dailyXp: { ...s.dailyXp, [today]: (s.dailyXp[today] ?? 0) + xp },
+          lessonsDone: { ...s.lessonsDone, [today]: (s.lessonsDone[today] ?? 0) + 1 },
           streak,
           updatedAt: new Date().toISOString(),
         });
@@ -99,7 +150,19 @@ export const useProgress = create<State>()(
       name: 'financeprep-progress',
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ choosePaths, setActivePath, setGuest, savePlan, completeLesson, mergeRemote, reset, ...data }) => data,
+      partialize: ({
+        choosePaths,
+        setActivePath,
+        setGuest,
+        savePlan,
+        completeLesson,
+        recordAnswer,
+        completeReview,
+        saveDiagnostic,
+        mergeRemote,
+        reset,
+        ...data
+      }) => data,
     }
   )
 );

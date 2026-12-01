@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Card, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
 import { getPaths, type PathId } from '@/content';
 import { useLocale, useT, type MessageKey } from '@/i18n';
+import { sprintMode } from '@/config/offer';
 import { useAuth } from '@/lib/auth';
 import { usePremium } from '@/lib/premium';
 import { useProgress } from '@/store/progress';
@@ -47,11 +48,15 @@ export default function Interview() {
           <>
             {!premium.active && (
               <Card style={[styles.card, styles.notice]}>
-                <Text variant="bodyBold">{t('interview.freePlan')}</Text>
+                <Text variant="bodyBold">{sprintMode ? t('interview.sprintFree') : t('interview.freePlan')}</Text>
                 <Text variant="small" color={colors.textMuted}>
-                  {t('interview.premiumHint')}
+                  {sprintMode ? t('interview.sprintHint') : t('interview.premiumHint')}
                 </Text>
-                <Button title={t('common.seePremium')} kind="secondary" onPress={() => router.push('/paywall')} />
+                <Button
+                  title={sprintMode ? t('interview.seeSprint') : t('common.seePremium')}
+                  kind="secondary"
+                  onPress={() => router.push('/paywall')}
+                />
               </Card>
             )}
             {ordered.map((p) => (
