@@ -41,6 +41,20 @@ export function hasPremium(info: CustomerInfo | null) {
   return !!info?.entitlements.active[ENTITLEMENT];
 }
 
+/** Paid tiers (decided 2026-12-01). Free: 3 lessons a day with ads. */
+export type Tier = 'plus' | 'pro';
+
+/**
+ * Tier of a store package, read from its product id (e.g. "financeprep_plus_monthly").
+ * Prices always come from the store, never from the app.
+ */
+export function tierOf(pkg: PurchasesPackage): Tier | null {
+  const id = pkg.product.identifier.toLowerCase();
+  if (/(^|[._-])pro([._-]|$)/.test(id)) return 'pro';
+  if (/(^|[._-])plus([._-]|$)/.test(id)) return 'plus';
+  return null;
+}
+
 export async function getPackages(): Promise<PurchasesPackage[]> {
   if (!configured) return [];
   const offerings = await Purchases.getOfferings();

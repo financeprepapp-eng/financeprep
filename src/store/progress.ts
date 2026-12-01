@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { PathId } from '@/content/types';
 import { dayKey } from '@/lib/date';
 
-import { mergeProgress, nextStreak, xpFor, type LessonResult, type RemoteProgress, type Streak } from './logic';
+import { mergeProgress, nextStreak, xpFor, type LessonResult, type Plan, type RemoteProgress, type Streak } from './logic';
 
 export * from './logic';
 
@@ -14,6 +14,7 @@ type State = {
   paths: PathId[];
   activePath: PathId | null;
   guest: boolean;
+  plan: Plan;
   completed: Record<string, LessonResult>;
   xp: number;
   dailyXp: Record<string, number>;
@@ -24,6 +25,8 @@ type State = {
   choosePaths: (paths: PathId[]) => void;
   setActivePath: (p: PathId) => void;
   setGuest: (g: boolean) => void;
+  /** Saves the onboarding plan and picks its path, which marks onboarding done. */
+  savePlan: (path: PathId, plan: Plan) => void;
   completeLesson: (lessonId: string, score: number) => { xp: number; streak: Streak; firstToday: boolean };
   mergeRemote: (r: RemoteProgress) => void;
   reset: () => void;
@@ -34,6 +37,14 @@ const initial = {
   paths: [] as PathId[],
   activePath: null as PathId | null,
   guest: false,
+  plan: {
+    goal: null,
+    level: null,
+    branch: null,
+    dailyLessons: 2,
+    reminder: null,
+    skipFoundations: false,
+  } as Plan,
   completed: {} as Record<string, LessonResult>,
   xp: 0,
   dailyXp: {} as Record<string, number>,
@@ -52,6 +63,9 @@ export const useProgress = create<State>()(
       setActivePath: (p) => set({ activePath: p }),
 
       setGuest: (guest) => set({ guest }),
+
+      savePlan: (path, plan) =>
+        set({ plan, paths: [path], activePath: path, onboarded: true, updatedAt: new Date().toISOString() }),
 
       completeLesson: (lessonId, score) => {
         const s = get();
@@ -85,7 +99,7 @@ export const useProgress = create<State>()(
       name: 'financeprep-progress',
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ choosePaths, setActivePath, setGuest, completeLesson, mergeRemote, reset, ...data }) => data,
+      partialize: ({ choosePaths, setActivePath, setGuest, savePlan, completeLesson, mergeRemote, reset, ...data }) => data,
     }
   )
 );

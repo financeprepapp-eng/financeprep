@@ -8,6 +8,7 @@ import { ExerciseView, exerciseHint, type AnswerState } from '@/components/exerc
 import { Button, Chip, FadeIn, PopIn, ProgressBar, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
 import { getLesson, type Exercise } from '@/content';
 import { useLocale, useT, type MessageKey } from '@/i18n';
+import { useAuth } from '@/lib/auth';
 import { useProgress, type Streak } from '@/store/progress';
 import { colors, radius, shade, shadow, spacing } from '@/theme';
 
@@ -26,7 +27,7 @@ function buzz(ok: boolean) {
 }
 
 export default function LessonScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, onboarding } = useLocalSearchParams<{ id: string; onboarding?: string }>();
   const t = useT();
   const locale = useLocale();
   const found = getLesson(id, locale);
@@ -55,7 +56,7 @@ export default function LessonScreen() {
   const total = found.lesson.exercises.length;
   const exercise = queue[pos];
 
-  if (result) return <Complete result={result} title={found.lesson.title} />;
+  if (result) return <Complete result={result} title={found.lesson.title} onboarding={onboarding === '1'} />;
 
   const check = () => {
     setChecked(true);
@@ -91,7 +92,9 @@ export default function LessonScreen() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Pressable accessibilityLabel={t('lesson.close')} onPress={() => router.back()} hitSlop={12} style={styles.close}>
+        <Pressable
+          accessibilityLabel={t('lesson.close')}
+          onPress={() => (onboarding === '1' ? router.replace('/learn') : router.back())} hitSlop={12} style={styles.close}>
           <Ionicons name="close" size={24} color={colors.textMuted} />
         </Pressable>
         <View style={styles.bar}>
@@ -180,8 +183,15 @@ function Feedback({ correct, explanation, onNext }: { correct: boolean; explanat
   );
 }
 
-function Complete({ result, title }: { result: Result; title: string }) {
+function Complete({ result, title, onboarding }: { result: Result; title: string; onboarding: boolean }) {
   const t = useT();
+  const { session } = useAuth();
+  // After the first lesson in onboarding: save progress (account), then the paywall.
+  const done = () => {
+    if (!onboarding) return router.back();
+    if (session) router.replace({ pathname: '/paywall', params: { from: 'onboarding' } });
+    else router.replace({ pathname: '/sign-up', params: { from: 'onboarding', xp: String(result.xp) } });
+  };
   const perfect = result.score >= 1;
   return (
     <Screen style={styles.complete}>
@@ -222,7 +232,7 @@ function Complete({ result, title }: { result: Result; title: string }) {
           </FadeIn>
         )}
       </View>
-      <Button title={t('common.continue')} onPress={() => router.back()} />
+      <Button title={t('common.continue')} onPress={done} />
     </Screen>
   );
 }

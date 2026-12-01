@@ -975,5 +975,15 @@
  "Quant Trader": "Quant Trader",
  "Market making, expected value, options": "Маркет-мейкинг, матожидание, опционы",
  "Quant Researcher": "Quant Researcher",
- "Regression, time series, backtesting": "Регрессия, временные ряды, бэктестинг"
+ "Regression, time series, backtesting": "Регрессия, временные ряды, бэктестинг",
+ "Equity value is $100m, debt $40m and cash $10m. What is the enterprise value?": "Стоимость капитала $100 млн, долг $40 млн, денежные средства $10 млн. Чему равна стоимость компании (EV)?",
+ "$90m": "$90 млн",
+ "$130m": "$130 млн",
+ "$150m": "$150 млн",
+ "EV = equity value + debt − cash = 100 + 40 − 10 = $130m.": "EV = стоимость капитала + долг − денежные средства = 100 + 40 − 10 = $130 млн.",
+ "Which financial statement shows cash flow from operations?": "В какой отчётности показан операционный денежный поток?",
+ "The cash flow statement splits cash into operating, investing and financing activities.": "Отчёт о движении денежных средств делит потоки на операционные, инвестиционные и финансовые.",
+ "You roll a fair die once. What is the expected value?": "Вы один раз бросаете честный кубик. Чему равно матожидание?",
+ "3.5": "3,5",
+ "EV = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5.": "Матожидание = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3,5."
 }

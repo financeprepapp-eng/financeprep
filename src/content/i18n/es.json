@@ -975,5 +975,15 @@
  "Quant Trader": "Quant Trader",
  "Market making, expected value, options": "Market making, valor esperado, opciones",
  "Quant Researcher": "Quant Researcher",
- "Regression, time series, backtesting": "Regresión, series temporales, backtesting"
+ "Regression, time series, backtesting": "Regresión, series temporales, backtesting",
+ "Equity value is $100m, debt $40m and cash $10m. What is the enterprise value?": "Valor del capital $100 M, deuda $40 M y caja $10 M. ¿Cuál es el enterprise value?",
+ "$90m": "$90 M",
+ "$130m": "$130 M",
+ "$150m": "$150 M",
+ "EV = equity value + debt − cash = 100 + 40 − 10 = $130m.": "EV = valor del capital + deuda − caja = 100 + 40 − 10 = $130 M.",
+ "Which financial statement shows cash flow from operations?": "¿Qué estado financiero muestra el flujo de caja operativo?",
+ "The cash flow statement splits cash into operating, investing and financing activities.": "El estado de flujos de efectivo separa actividades de operación, inversión y financiación.",
+ "You roll a fair die once. What is the expected value?": "Lanzas un dado justo una vez. ¿Cuál es el valor esperado?",
+ "3.5": "3,5",
+ "EV = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5.": "Valor esperado = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3,5."
 }

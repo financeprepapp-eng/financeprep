@@ -65,7 +65,7 @@ export default function Profile() {
               <Text variant="bodyBold">{getPath(p, locale).title}</Text>
             </View>
           ))}
-          <Button title={t('profile.changePaths')} kind="secondary" onPress={() => router.push('/onboarding')} />
+          <Button title={t('profile.changePaths')} kind="secondary" onPress={() => router.push('/choose-paths')} />
         </Card>
 
         <LanguageCard />

@@ -19,24 +19,28 @@ export default function Learn() {
   const activePath = useProgress((s) => s.activePath) ?? paths[0];
   const setActivePath = useProgress((s) => s.setActivePath);
   const completed = useProgress((s) => s.completed);
+  const skipFoundations = useProgress((s) => s.plan.skipFoundations);
   const t = useT();
   const locale = useLocale();
 
   const done = useMemo(() => (id: string) => !!completed[id], [completed]);
-  const sections = useMemo(() => (activePath ? sectionsFor(activePath, locale) : null), [activePath, locale]);
+  const sections = useMemo(
+    () => (activePath ? sectionsFor(activePath, locale, { skipFoundations }) : null),
+    [activePath, locale, skipFoundations]
+  );
 
   if (!activePath || !sections) {
     return (
       <Screen style={styles.empty}>
         <Text variant="h2">{t('learn.pickPath')}</Text>
-        <Button title={t('learn.choosePath')} onPress={() => router.push('/onboarding')} />
+        <Button title={t('learn.choosePath')} onPress={() => router.push('/choose-paths')} />
       </Screen>
     );
   }
 
   const path = getPath(activePath, locale);
-  const next = nextLesson(activePath, done);
-  const progress = pathProgress(activePath, done);
+  const next = nextLesson(activePath, done, { skipFoundations });
+  const progress = pathProgress(activePath, done, { skipFoundations });
 
   const stateOf = (section: Section, lessonId: string): NodeState => {
     if (done(lessonId)) return 'done';
