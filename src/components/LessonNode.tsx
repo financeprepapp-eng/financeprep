@@ -4,7 +4,7 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, nativeDriver, tap } from '@/components/ui';
 import { useT } from '@/i18n';
-import { colors, shade, shadow, tint } from '@/theme';
+import { colors, shade, shadow, themed, tint } from '@/theme';
 
 export type NodeState = 'done' | 'current' | 'open' | 'locked';
 
@@ -124,14 +124,14 @@ export function LessonNode({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   wrap: { alignItems: 'center', gap: 4 },
   node: { alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', borderWidth: 3 },
   label: { textAlign: 'center' },
   bubble: {
     backgroundColor: colors.surface,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 5,
@@ -149,4 +149,4 @@ const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
   },
-});
+}));

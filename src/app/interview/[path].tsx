@@ -18,7 +18,7 @@ import { getPath, type PathId } from '@/content';
 import { useLocale, useT } from '@/i18n';
 import { finishInterview, RecruiterError, RUBRIC, sendAnswer, startInterview, type Feedback } from '@/lib/recruiter';
 import { RubricBars } from '@/components/RubricBars';
-import { colors, pathColors, radius, spacing } from '@/theme';
+import { colors, pathColors, radius, spacing, themed } from '@/theme';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
@@ -218,7 +218,7 @@ function Section({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   flex: { flex: 1 },
   header: {
     flexDirection: 'row',
@@ -263,4 +263,4 @@ const styles = StyleSheet.create({
   score: { alignSelf: 'center', alignItems: 'center', padding: spacing.lg, borderWidth: 4, borderRadius: 999, width: 140, height: 140, justifyContent: 'center' },
   section: { gap: spacing.sm },
   item: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-});
+}));

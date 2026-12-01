@@ -5,7 +5,7 @@ import { Text } from '@/components/ui';
 import type { NumberInput } from '@/content';
 import { useLocale, useT } from '@/i18n';
 import { isNumberCorrect, parseNumber } from '@/lib/grading';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themed } from '@/theme';
 
 import { tileBase, tileState, tileText } from './tile';
 
@@ -46,7 +46,7 @@ export function NumberInputView({ exercise, locked, onChange }: ExerciseProps<Nu
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   input: {
     ...tileBase,
@@ -57,4 +57,4 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
   },
-});
+}));

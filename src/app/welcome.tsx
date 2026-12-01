@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, FadeIn, PopIn, Screen, Text, type IconName } from '@/components/ui';
 import { useT, type MessageKey } from '@/i18n';
-import { colors, pathColors, radius, shade, shadow, spacing } from '@/theme';
+import { colors, pathColors, radius, shade, shadow, spacing, themed } from '@/theme';
 
 const FEATURES: { icon: IconName; color: string; text: MessageKey }[] = [
   { icon: 'flash', color: colors.xp, text: 'welcome.feature1' },
@@ -53,7 +53,7 @@ export default function Welcome() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   screen: { padding: spacing.xl, justifyContent: 'space-between' },
   flex: { flex: 1 },
   hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl },
@@ -71,8 +71,6 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 30,
     backgroundColor: colors.primary,
-    borderBottomWidth: 7,
-    borderBottomColor: shade(colors.primary),
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow(2, colors.primary),
@@ -91,4 +89,4 @@ const styles = StyleSheet.create({
   },
   featureIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   actions: { gap: spacing.sm },
-});
+}));

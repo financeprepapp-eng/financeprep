@@ -4,7 +4,7 @@ import { StatPill } from '@/components/ui';
 import { dayKey } from '@/lib/date';
 import { lessonsToday, useProgress, visibleStreak } from '@/store/progress';
 import { useT } from '@/i18n';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themed } from '@/theme';
 
 export function StatsBar() {
   const t = useT();
@@ -30,6 +30,6 @@ export function StatsBar() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
-});
+}));

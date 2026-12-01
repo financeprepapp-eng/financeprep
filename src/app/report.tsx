@@ -10,7 +10,7 @@ import { useLocale, useT } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { finishedMocks, RUBRIC, type MockSummary, type RubricKey } from '@/lib/recruiter';
 import { useProgress } from '@/store/progress';
-import { colors, pathColors, spacing } from '@/theme';
+import { colors, pathColors, spacing, themed } from '@/theme';
 
 // Progress report: diagnostic, lessons, mistake queue and mocks (first vs latest, same rubric).
 // Without finished mocks it shows a clearly marked sample, which is the free sample report.
@@ -131,11 +131,11 @@ export default function Report() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 64 },
   card: { gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-});
+}));
