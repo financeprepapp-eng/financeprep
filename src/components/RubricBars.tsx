@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { useT, type MessageKey } from '@/i18n';
 import type { RubricKey } from '@/lib/recruiter';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themed } from '@/theme';
 
 /** One row per rubric criterion. One value: a bar. Two values: first (muted) vs latest. */
 export function RubricBars({ rows, color }: { rows: { key: RubricKey; values: (number | null)[] }[]; color: string }) {
@@ -36,7 +36,7 @@ export function RubricBars({ rows, color }: { rows: { key: RubricKey; values: (n
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   list: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   label: { width: 120 },
@@ -44,4 +44,4 @@ const styles = StyleSheet.create({
   track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: 'hidden' },
   fill: { height: 8, borderRadius: radius.pill },
   value: { width: 44, textAlign: 'right' },
-});
+}));

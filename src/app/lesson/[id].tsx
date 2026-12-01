@@ -12,7 +12,7 @@ import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
 import { dayKey } from '@/lib/date';
 import { usePremium } from '@/lib/premium';
 import { dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
-import { colors, radius, shade, shadow, spacing } from '@/theme';
+import { colors, radius, shade, shadow, spacing, themed } from '@/theme';
 
 const HINT_ICON: Record<Exercise['type'], IconName> = {
   mc: 'list',
@@ -278,7 +278,7 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
 
 function Stat({ icon, color, label, value }: { icon: keyof typeof Ionicons.glyphMap; color: string; label: string; value: string }) {
   return (
-    <View style={[styles.stat, { backgroundColor: color, borderColor: color, borderBottomColor: shade(color) }]}>
+    <View style={[styles.stat, { backgroundColor: color, borderColor: color }]}>
       <Text variant="caption" color={colors.white} style={styles.statLabel}>
         {label}
       </Text>
@@ -292,7 +292,7 @@ function Stat({ icon, color, label, value }: { icon: keyof typeof Ionicons.glyph
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
   flex: { flex: 1 },
   centerText: { textAlign: 'center' },
@@ -337,13 +337,11 @@ const styles = StyleSheet.create({
     height: 110,
     borderRadius: 55,
     backgroundColor: colors.gold,
-    borderBottomWidth: 8,
-    borderBottomColor: shade(colors.gold, 0.25),
     alignItems: 'center',
     justifyContent: 'center',
   },
   statsRow: { flexDirection: 'row', gap: spacing.md, alignSelf: 'stretch' },
-  stat: { borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 5, overflow: 'hidden' },
+  stat: { borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
   statLabel: { textAlign: 'center', paddingVertical: 4 },
   statValue: {
     flexDirection: 'row',
@@ -355,4 +353,4 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: radius.lg - 2,
     borderBottomRightRadius: radius.lg - 2,
   },
-});
+}));

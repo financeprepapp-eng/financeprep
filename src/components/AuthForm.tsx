@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'rea
 
 import { Button, Text } from '@/components/ui';
 import { useT } from '@/i18n';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themed } from '@/theme';
 
 export function AuthForm({
   submitLabel,
@@ -70,7 +70,7 @@ export function AuthForm({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   form: { gap: spacing.md },
   input: {
     minHeight: 52,
@@ -83,4 +83,4 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   extra: { gap: spacing.sm },
-});
+}));

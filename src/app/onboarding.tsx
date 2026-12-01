@@ -10,7 +10,7 @@ import { useLocale, useT, type MessageKey } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { dayKey } from '@/lib/date';
 import { buildPlan, diagnosticSkips, useProgress, type Goal, type Level } from '@/store/progress';
-import { colors, pathColors, radius, shade, spacing, tint } from '@/theme';
+import { colors, pathColors, radius, shade, spacing, themed, tint } from '@/theme';
 
 // First-run flow (value before the paywall): goal, path, level, a short diagnostic that
 // explains every mistake, daily time, and the 14-day plan it generates. Then the first
@@ -426,7 +426,7 @@ function Option({
       onPress={onPress}
       style={({ pressed }) => [
         styles.option,
-        on && { borderColor: color, borderBottomColor: shade(color), backgroundColor: tint(color, 0.92) },
+        on && { borderColor: color, backgroundColor: tint(color, 0.92) },
         pressed && styles.pressed,
         style,
       ]}>
@@ -436,7 +436,7 @@ function Option({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
@@ -450,15 +450,13 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radius.lg,
-    borderWidth: 2,
-    borderBottomWidth: 5,
+    borderWidth: 1.5,
     borderColor: colors.border,
-    borderBottomColor: colors.borderStrong,
     backgroundColor: colors.surface,
   },
-  pressed: { borderBottomWidth: 2, marginTop: 3 },
+  pressed: { opacity: 0.8 },
   label: { flex: 1, gap: 2 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.borderStrong },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.borderStrong },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, width: 32 },
   bar: { width: 7, borderRadius: 3 },
   minutes: { width: 64, paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center' },
@@ -485,4 +483,4 @@ const styles = StyleSheet.create({
   planRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
   check: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' },
   footer: { padding: spacing.xl, paddingTop: spacing.md, gap: spacing.xs, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
-});
+}));

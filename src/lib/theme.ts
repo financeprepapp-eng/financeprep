@@ -1,0 +1,32 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useColorScheme } from 'react-native';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+import type { Scheme } from '@/theme';
+
+export type ThemeChoice = 'system' | Scheme;
+export const THEME_CHOICES: ThemeChoice[] = ['system', 'light', 'dark'];
+
+type ThemeState = {
+  choice: ThemeChoice;
+  setChoice: (c: ThemeChoice) => void;
+};
+
+export const useThemeStore = create<ThemeState>()(
+  persist(
+    (set) => ({
+      choice: 'system',
+      setChoice: (choice) => set({ choice }),
+    }),
+    { name: 'financeprep-theme', storage: createJSONStorage(() => AsyncStorage) }
+  )
+);
+
+/** The scheme to show: the user's choice, or the device setting for "system". */
+export function useResolvedScheme(): Scheme {
+  const choice = useThemeStore((s) => s.choice);
+  const device = useColorScheme();
+  if (choice !== 'system') return choice;
+  return device === 'dark' ? 'dark' : 'light';
+}
