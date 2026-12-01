@@ -24,6 +24,25 @@ export const QUANT_UNITS: Unit[] = [
         ),
         num('In how many ways can you arrange 5 different books on a shelf?', 120, '5! = 5 × 4 × 3 × 2 × 1 = 120.'),
         num('How many ways can you choose 2 people from 6?', 15, 'C(6,2) = 6 × 5 / 2 = 15.'),
+        num('You roll two fair dice. What is the probability that the sum is 7?', 0.1667, '6 of the 36 outcomes sum to 7: 6/36 = 1/6 ≈ 0.1667.', { tolerance: 0.002 }),
+        num('How many different 3-letter codes can you make from 26 letters if letters may repeat?', 17576, '26 × 26 × 26 = 17,576.'),
+        mc(
+          'You draw one card from a standard 52-card deck. What is the probability it is a heart or a king?',
+          ['16/52', '17/52', '13/52', '4/52'],
+          0,
+          '13 hearts + 4 kings − 1 king of hearts counted twice = 16. So 16/52 ≈ 0.31.'
+        ),
+        match(
+          'Match each counting rule to when you use it',
+          [
+            ['n!', 'Order all n different items'],
+            ['C(n, k)', 'Choose k from n when order does not matter'],
+            ['P(n, k)', 'Choose k from n when order matters'],
+            ['nᵏ', 'k picks from n options with repetition'],
+          ],
+          'Ask two questions: does order matter, and can items repeat?'
+        ),
+        num('How many ways can a gold, silver and bronze medal go to 8 runners?', 336, 'Order matters: P(8,3) = 8 × 7 × 6 = 336.'),
       ]),
       lesson('q1-l2', 'Conditional probability', [
         match(
@@ -54,6 +73,41 @@ export const QUANT_UNITS: Unit[] = [
           0,
           'That is the definition of independence.'
         ),
+        num(
+          'A bag has 3 red and 2 blue balls. You draw two without replacement. What is the probability both are red?',
+          0.3,
+          '3/5 × 2/4 = 6/20 = 0.3.',
+          { tolerance: 0.001 }
+        ),
+        num(
+          'P(A) = 0.5, P(B) = 0.4 and P(A and B) = 0.2. What is P(A | B)?',
+          0.5,
+          'P(A | B) = P(A and B) / P(B) = 0.2 / 0.4 = 0.5. Here A and B are independent.',
+          { tolerance: 0.001 }
+        ),
+        num(
+          'A family has two children. At least one is a boy. What is the probability both are boys?',
+          0.3333,
+          'Equally likely cases: BB, BG, GB (GG is ruled out). Only BB has two boys: 1/3.',
+          { tolerance: 0.002 }
+        ),
+        order(
+          'Put the steps of solving a Bayes problem in order',
+          ['Write down the prior P(A)', 'Find the likelihood P(B | A)', 'Find the total probability P(B)', 'Compute P(A | B) = P(B | A) × P(A) / P(B)'],
+          'Prior × likelihood, divided by how likely the evidence is overall.'
+        ),
+        mc(
+          'P(A or B) equals which formula?',
+          ['P(A) + P(B) − P(A and B)', 'P(A) + P(B)', 'P(A) × P(B)', '1 − P(A) × P(B)'],
+          0,
+          'Adding P(A) and P(B) counts the overlap twice, so subtract it once.'
+        ),
+        num(
+          '1% of people have a condition. A test catches 90% of cases and has a 9% false positive rate. You test positive. What is the probability you have it? (to 2 decimals)',
+          0.09,
+          'True positives 0.01 × 0.9 = 0.009. False positives 0.99 × 0.09 ≈ 0.089. P = 0.009 / 0.098 ≈ 0.09.',
+          { tolerance: 0.01 }
+        ),
       ]),
       lesson('q1-l3', 'Expected value', [
         num('What is the expected value of one roll of a fair die?', 3.5, '(1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5.', { tolerance: 0.001 }),
@@ -77,6 +131,39 @@ export const QUANT_UNITS: Unit[] = [
           ['Always, even if X and Y are dependent', 'Only if X and Y are independent', 'Only for normal distributions', 'Only for positive values'],
           0,
           'This makes many interview puzzles easy: split the count into simple indicator variables.'
+        ),
+        num(
+          'You roll a die and win the square of the number in dollars. What is the expected payout?',
+          15.17,
+          '(1 + 4 + 9 + 16 + 25 + 36) / 6 = 91 / 6 ≈ 15.17.',
+          { unit: '$', tolerance: 0.02 }
+        ),
+        num(
+          'A lottery ticket costs $2. It wins $100 with probability 1%. What is your expected profit per ticket?',
+          -1,
+          'EV = 0.01 × 100 − 2 = −1. You lose $1 per ticket on average.',
+          { unit: '$', tolerance: 0.001 }
+        ),
+        mc(
+          'You pick a random card from 1 to 10 and win that many dollars. What is a fair price to play?',
+          ['$5.50', '$5.00', '$10.00', '$6.00'],
+          0,
+          'E = (1 + 2 + … + 10) / 10 = 55 / 10 = 5.5.'
+        ),
+        num(
+          'On average, how many rolls of a fair die until you see a 6?',
+          6,
+          'Geometric distribution: 1 / p = 1 / (1/6) = 6.',
+          { tolerance: 0.001 }
+        ),
+        match(
+          'Match each random variable to its expected value',
+          [
+            ['One fair coin flip (1 for heads, 0 for tails)', '0.5'],
+            ['One fair die roll', '3.5'],
+            ['Number of heads in 10 fair flips', '5'],
+          ],
+          'For counts, multiply the number of trials by the probability: n × p.'
         ),
       ]),
     ],
@@ -111,6 +198,31 @@ export const QUANT_UNITS: Unit[] = [
           ],
           'Standard deviation is the square root of variance.'
         ),
+        num('What is the median of 3, 9, 1, 7, 5?', 5, 'Sort: 1, 3, 5, 7, 9. The middle value is 5.', { tolerance: 0.001 }),
+        num('Data with variance 16. What is the standard deviation?', 4, 'Standard deviation = √variance = √16 = 4.', { tolerance: 0.001 }),
+        mc(
+          'You add 10 to every number in a data set. What happens to the standard deviation?',
+          ['It stays the same', 'It rises by 10', 'It rises by 100', 'It doubles'],
+          0,
+          'Shifting all values moves the mean but not the spread.'
+        ),
+        num(
+          'You multiply every number in a data set by 3. The old standard deviation was 2. What is the new one?',
+          6,
+          'Scaling by 3 scales the standard deviation by 3: 2 × 3 = 6. The variance scales by 9.',
+          { tolerance: 0.001 }
+        ),
+        order(
+          'Put the steps to compute a standard deviation in order',
+          ['Compute the mean', 'Subtract the mean from each value', 'Square the differences and average them', 'Take the square root'],
+          'The average of squared differences is the variance. Its square root is the standard deviation.'
+        ),
+        mc(
+          'Incomes in a town have a long right tail (a few very rich people). How do the mean and median compare?',
+          ['Mean is above the median', 'Mean is below the median', 'They are equal', 'There is no way to tell'],
+          0,
+          'A few very large values pull the mean up, while the median stays in the middle.'
+        ),
       ]),
       lesson('q2-l2', 'Distributions', [
         mc(
@@ -142,6 +254,46 @@ export const QUANT_UNITS: Unit[] = [
           0,
           'That is why sample means and many test statistics are close to normal for large samples.'
         ),
+        mc(
+          'Which distribution counts the number of heads in 20 coin flips?',
+          ['Binomial', 'Normal', 'Uniform', 'Exponential'],
+          0,
+          'A fixed number of independent yes/no trials with the same probability is binomial.'
+        ),
+        num(
+          'X is binomial with n = 20 and p = 0.3. What is its variance?',
+          4.2,
+          'Var = n × p × (1 − p) = 20 × 0.3 × 0.7 = 4.2.',
+          { tolerance: 0.001 }
+        ),
+        match(
+          'Match each distribution to a typical use',
+          [
+            ['Poisson', 'Number of events in a fixed time, like orders per minute'],
+            ['Exponential', 'Waiting time until the next event'],
+            ['Uniform', 'Every value in a range is equally likely'],
+            ['Normal', 'Sums of many small independent effects'],
+          ],
+          'Knowing which distribution fits a story is half of many interview questions.'
+        ),
+        num(
+          'X is normal with mean 100 and standard deviation 15. What is the z-score of 130?',
+          2,
+          'z = (130 − 100) / 15 = 2.',
+          { tolerance: 0.001 }
+        ),
+        num(
+          'X is uniform on [0, 10]. What is P(X < 3)?',
+          0.3,
+          'For a uniform distribution, probability = length / total length = 3 / 10.',
+          { tolerance: 0.001 }
+        ),
+        mc(
+          'What is the standard deviation of the average of 100 independent draws, each with standard deviation 10?',
+          ['1', '10', '0.1', '100'],
+          0,
+          'The standard error is σ / √n = 10 / √100 = 1.'
+        ),
       ]),
       lesson('q2-l3', 'Vectors and matrices', [
         num('What is the dot product of (1, 2, 3) and (4, 5, 6)?', 32, '1×4 + 2×5 + 3×6 = 4 + 10 + 18 = 32.'),
@@ -158,6 +310,34 @@ export const QUANT_UNITS: Unit[] = [
           0,
           'A only stretches it. Eigenvectors of a covariance matrix are the principal components.'
         ),
+        num('What is the dot product of (1, 2) and (3, −1)?', 1, '1×3 + 2×(−1) = 3 − 2 = 1.'),
+        num('What is the length (norm) of the vector (3, 4)?', 5, '√(3² + 4²) = √25 = 5.', { tolerance: 0.001 }),
+        mc(
+          'The dot product of two non-zero vectors is 0. What does that mean?',
+          ['They are perpendicular (orthogonal)', 'They are parallel', 'One of them is longer', 'They are equal'],
+          0,
+          'a · b = |a| |b| cos θ. A zero dot product means cos θ = 0, so θ = 90°.'
+        ),
+        num(
+          'A = [[1, 2], [3, 4]] and v = (1, 1). What is the first entry of A × v?',
+          3,
+          'First row times v: 1 × 1 + 2 × 1 = 3. (The second entry is 3 + 4 = 7.)'
+        ),
+        match(
+          'Match each matrix term to its meaning',
+          [
+            ['Identity matrix', 'Leaves every vector unchanged'],
+            ['Transpose', 'Rows become columns'],
+            ['Inverse', 'Undoes the matrix: A × A⁻¹ = I'],
+            ['Trace', 'Sum of the diagonal entries'],
+          ],
+          'The trace also equals the sum of the eigenvalues, and the determinant equals their product.'
+        ),
+        num(
+          'A 2×2 matrix has eigenvalues 2 and 5. What is its determinant?',
+          10,
+          'The determinant is the product of the eigenvalues: 2 × 5 = 10.'
+        ),
       ]),
     ],
   },
@@ -173,6 +353,11 @@ export const QUANT_UNITS: Unit[] = [
         num('What is 99 × 99?', 9801, '(100 − 1)² = 10,000 − 200 + 1 = 9,801.'),
         num('What is 1/8 as a percent?', 12.5, '1/8 = 0.125 = 12.5%.', { unit: '%', tolerance: 0.01 }),
         num('What is 7³?', 343, '7 × 7 = 49, 49 × 7 = 343.'),
+        num('What is 48 × 52?', 2496, '(50 − 2)(50 + 2) = 2,500 − 4 = 2,496.'),
+        num('What is 3/16 as a decimal?', 0.1875, '1/16 = 0.0625, × 3 = 0.1875.', { tolerance: 0.0001 }),
+        num('What is 17²?', 289, '17² = 289. Learn squares up to 25 by heart.'),
+        num('What is 12.5% of 640?', 80, '12.5% = 1/8. 640 / 8 = 80.'),
+        num('What is 1,001 × 37?', 37037, '1,000 × 37 + 37 = 37,037.'),
       ]),
       lesson('q3-l2', 'Estimation', [
         num('Estimate √50 to two decimals.', 7.07, '√49 = 7, and √50 ≈ 7 + 1/14 ≈ 7.07.', { tolerance: 0.02 }),
@@ -190,6 +375,21 @@ export const QUANT_UNITS: Unit[] = [
           ],
           0,
           'Population → households → share with pianos → tunings per year → tunings per tuner. State assumptions out loud.'
+        ),
+        num('Estimate √2 to two decimals.', 1.41, '1.41² = 1.9881 and 1.42² = 2.0164, so √2 ≈ 1.41.', { tolerance: 0.01 }),
+        num('Estimate e (Euler’s number) to two decimals.', 2.72, 'e ≈ 2.718.', { tolerance: 0.01 }),
+        num('Estimate ln 2 to two decimals.', 0.69, 'ln 2 ≈ 0.693. It is why the rule of 70 (or 72) works.', { tolerance: 0.01 }),
+        mc(
+          'Roughly how many seconds are in a year?',
+          ['About 31.5 million', 'About 3 million', 'About 315 million', 'About 500,000'],
+          0,
+          '365 × 24 × 3,600 ≈ 31.5 million. A handy fact: about π × 10⁷.'
+        ),
+        num('Estimate 2¹⁰.', 1024, '2¹⁰ = 1,024, about one thousand. So 2²⁰ is about one million.'),
+        order(
+          'Order from smallest to largest',
+          ['e', 'π', '√10', '2²'],
+          '√10 ≈ 3.16, π ≈ 3.14, e ≈ 2.72, 2² = 4. So the order is e < π < √10 < 4.'
         ),
       ]),
       lesson('q3-l3', 'Brain teasers', [
@@ -212,6 +412,32 @@ export const QUANT_UNITS: Unit[] = [
           ['Yes, switching wins 2/3 of the time', 'No, it is 50/50', 'No, staying wins 2/3', 'It does not matter'],
           0,
           'Your first pick is right 1/3 of the time. The host’s choice gives information, so the other door wins 2/3.'
+        ),
+        num(
+          'A snail climbs 3 m up a 10 m wall each day and slides back 2 m each night. On which day does it reach the top?',
+          8,
+          'After 7 days and nights it is at 7 m. On day 8 it climbs 3 m and reaches 10 m before sliding back.'
+        ),
+        num(
+          'How many squares of any size are on a standard 8×8 chessboard?',
+          204,
+          '1² + 2² + … + 8² = 204.'
+        ),
+        mc(
+          'You have a 3-litre and a 5-litre jug and unlimited water. Can you measure exactly 4 litres?',
+          ['Yes', 'No', 'Only with a third jug', 'Only 1 litre is possible'],
+          0,
+          'Fill 5, pour into 3 (2 left). Empty 3, pour the 2 in. Fill 5, top up the 3 (needs 1). 4 litres remain in the 5.'
+        ),
+        num(
+          'A clock’s hands overlap at 12:00. How many times do they overlap in 12 hours (counting 12:00 once)?',
+          11,
+          'The minute hand laps the hour hand every 12/11 hours, so 11 times in 12 hours.'
+        ),
+        num(
+          'You have 8 balls, one slightly heavier. What is the minimum number of weighings on a balance to find it for sure?',
+          2,
+          'Split 3-3-2. Weigh 3 vs 3. Then weigh 1 vs 1 from the heavier group (or the pair of 2). Two weighings.'
         ),
       ]),
     ],
