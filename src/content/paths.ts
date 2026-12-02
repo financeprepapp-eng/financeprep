@@ -18,7 +18,7 @@ export const PATHS: Path[] = [
     short: 'PE',
     subtitle: 'Fund economics, LBOs and deal evaluation',
     icon: 'trending-up-outline',
-    unitIds: ['pe1', 'pe2', 'pe3'],
+    unitIds: ['pe1', 'pe2', 'pe3', 'pe4', 'pe5', 'pe6', 'pe7', 'pe8'],
   },
   {
     id: 'quant',

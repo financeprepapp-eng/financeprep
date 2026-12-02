@@ -3,7 +3,7 @@
 import { UNITS } from '../src/content/units';
 
 /** Units whose number exercises must all be recomputed. */
-const CHECKED_UNITS = ['ib4', 'ib5', 'ib6', 'ib7', 'ib8', 'ib9', 'ib10'];
+const CHECKED_UNITS = ['ib4', 'ib5', 'ib6', 'ib7', 'ib8', 'ib9', 'ib10', 'pe4', 'pe5', 'pe6', 'pe7', 'pe8'];
 
 const pv = (cf: number, r: number, t: number) => cf / (1 + r) ** t;
 const annuity = (r: number, n: number) => (1 - (1 + r) ** -n) / r;
@@ -176,6 +176,130 @@ const CHECKS: Record<string, number> = {
   'ib10-l3-e5': 80 * 10 + 40 * 6 - 10 * 8,
 };
 
+// Private equity: European waterfall with compounded pref, full catch-up, 20% carry.
+function waterfall(paidIn: number, back: number, years: number, pref = 0.08, carry = 0.2) {
+  let left = back;
+  const cap = Math.min(left, paidIn);
+  left -= cap;
+  const p = Math.min(left, paidIn * ((1 + pref) ** years - 1));
+  left -= p;
+  const catchUp = Math.min(left, (p * carry) / (1 - carry));
+  left -= catchUp;
+  return { pref: p, catchUp, rest: left, gp: catchUp + carry * left, lp: cap + p + (1 - carry) * left };
+}
+const wf = waterfall(100, 200, 5);
+const peLbo = { eq: 450 + 15 - 250, exit5: 50 * 1.06 ** 5 * 9 - 150 };
+const loan5 = 280 * 1.1 ** 5;
+const bbwa = 2 * (10 + 3 / 2) / (10 + 3 / 1.5);
+const PE_CHECKS: Record<string, number> = {
+  'pe4-l1-e1': wf.pref,
+  'pe4-l1-e2': 100 * 0.08 * 5,
+  'pe4-l1-e3': wf.catchUp,
+  'pe4-l1-e4': wf.rest,
+  'pe4-l1-e5': wf.gp,
+  'pe4-l1-e6': wf.lp,
+  'pe4-l1-e7': (30 * 0.25) / 0.75,
+  'pe4-l1-e8': waterfall(100, 150, 5).gp,
+  'pe4-l2-e1': 500 * 0.02 * 5 + 300 * 0.015 * 5,
+  'pe4-l2-e2': 4 * 0.8,
+  'pe4-l2-e3': (200 - 0.2 * (200 - 115)) / 115,
+  'pe4-l2-e4': 0.2 * (200 - 100) - 0.2 * (250 - 200),
+  'pe4-l2-e9': 600 * 0.2,
+  'pe4-l3-e1': (1000 * 0.1) / 0.6,
+  'pe4-l3-e2': pct(100 / (900 * 0.8 + 100)),
+  'pe4-l3-e4': 200 - 120,
+  'pe4-l3-e5': 90 / 120,
+  'pe4-l3-e6': 110 / 120,
+  'pe4-l3-e7': (90 + 110) / 120,
+  'pe5-l1-e1': pct(2 ** (1 / 4) - 1),
+  'pe5-l1-e2': pct(2 ** (1 / 7) - 1),
+  'pe5-l1-e4': pct(irr([0, -100, 0, 0, 0, 200])),
+  'pe5-l1-e7': pct(irr([-100, 60, 60])),
+  'pe5-l1-e8': 120 / 100,
+  'pe5-l1-e10': pct(((60 * 1.05 + 60) / 100) ** 0.5 - 1),
+  'pe5-l2-e1': 180 / ((100 * 150) / 100),
+  'pe5-l2-e2': pct((180 / 150) ** (1 / 5) - 1),
+  'pe5-l2-e4': 300 / (100 * (150 / 100) + 50 * (150 / 120)),
+  'pe5-l2-e5': ((60 * 150) / 125 + 90) / ((100 * 150) / 100),
+  'pe5-l2-e8': pct((1.8 - 0.4) / 1.8),
+  'pe5-l3-e3': 0.8 * (50 * 12 * 0.85 - 200),
+  'pe5-l3-e4': pct(1 - 12 / 14),
+  'pe5-l3-e5': ((15 * 12) / 14) * 52,
+  'pe5-l3-e8': 100 * 1.15,
+  'pe5-l3-e9': (100 + 500 - 40) / 400,
+  'pe6-l1-e1': peLbo.eq,
+  'pe6-l1-e2': 50 * 1.06 ** 5,
+  'pe6-l1-e3': 50 * 1.06 ** 5 * 9,
+  'pe6-l1-e4': peLbo.exit5,
+  'pe6-l1-e5': peLbo.exit5 / peLbo.eq,
+  'pe6-l1-e6': pct((peLbo.exit5 / peLbo.eq) ** (1 / 5) - 1),
+  'pe6-l1-e7': peLbo.exit5 / 200,
+  'pe6-l1-e9': pct(((50 * 1.06 ** 4 * 9 - 175) / peLbo.eq) ** (1 / 4) - 1),
+  'pe6-l2-e1': 300 - 30,
+  'pe6-l2-e2': loan5,
+  'pe6-l2-e3': 0.25 * (700 - loan5),
+  'pe6-l2-e4': (0.25 * (700 - loan5)) / 5,
+  'pe6-l2-e5': (loan5 + 0.75 * (700 - loan5)) / 295,
+  'pe6-l2-e7': 0.1 * (800 - 300),
+  'pe6-l2-e9': 50 * 0.2,
+  'pe6-l3-e2': 1000 * 0.3 * 0.9,
+  'pe6-l3-e4': 1000 / 1.15,
+  'pe6-l3-e5': (0.4 * 100) / 1.1 ** 2,
+  'pe6-l3-e7': 800 * 0.1,
+  'pe6-l3-e9': 12 - 3,
+  'pe7-l1-e1': 200 / 10,
+  'pe7-l1-e2': pct(5 / 20),
+  'pe7-l1-e3': pct(0.25 / 0.7),
+  'pe7-l1-e4': 5 / (0.25 / 0.7),
+  'pe7-l1-e5': 5 / (0.25 / 0.7) - 5,
+  'pe7-l1-e6': pct(10 ** (1 / 5) - 1),
+  'pe7-l1-e8': pct(3 / 15),
+  'pe7-l1-e9': 12 - 0.1 * 15,
+  'pe7-l1-e10': 12 / 6,
+  'pe7-l2-e1': Math.max(10, 0.25 * 30),
+  'pe7-l2-e2': Math.max(10, 0.25 * 60),
+  'pe7-l2-e3': 10 / 0.25,
+  'pe7-l2-e4': 10 + 0.25 * (30 - 10),
+  'pe7-l2-e5': 30 - (10 + 0.25 * (30 - 10)),
+  'pe7-l2-e6': bbwa,
+  'pe7-l2-e7': 1.5,
+  'pe7-l2-e8': 4 / bbwa,
+  'pe7-l3-e1': Math.min(8 / 10, 1.6),
+  'pe7-l3-e2': 1 / (8 / 10),
+  'pe7-l3-e3': Math.min(8 / 10, 1.6 * 0.8),
+  'pe7-l3-e4': 2 * (1 + 0.06 * 1.5),
+  'pe7-l3-e5': (2 * (1 + 0.06 * 1.5)) / (10 / 10),
+  'pe7-l3-e7': pct(0.8 * 0.75 * 0.8),
+  'pe7-l3-e8': pct(120 / (600 + 120)),
+  'pe7-l3-e10': (7 * 0 + 2 * 1 + 20) / 10,
+  'pe8-l1-e1': 100 * 0.85,
+  'pe8-l1-e2': 85 + 20,
+  'pe8-l1-e3': 100 / 85,
+  'pe8-l1-e4': pct((100 / 85) ** 0.5 - 1),
+  'pe8-l1-e5': 42.5 + 42.5 / 1.1,
+  'pe8-l1-e6': pct(120 / 1.15 ** 2 / 100),
+  'pe8-l1-e10': 1000 * 0.1,
+  'pe8-l2-e1': 4 + 6 + 2 / 3,
+  'pe8-l2-e2': pct(0.03 * 0.6),
+  'pe8-l2-e3': 10 - 1.8,
+  'pe8-l2-e4': 150 - 100,
+  'pe8-l2-e7': 30 / (150 * 0.1),
+  'pe8-l2-e8': 100 * 1.12 ** 2,
+  'pe8-l2-e10': 80 / 2 / 0.08,
+  'pe8-l3-e2': 240 / 300,
+  'pe8-l3-e3': 0.5 * 2.5 + 0.2 * 3.5 + 0.3 * 0.8,
+  'pe8-l3-e4': pct(35 / 140),
+  'pe8-l3-e7': 12 - 15,
+  'pe8-l3-e9': (200 + 90) / (20 + 15),
+};
+Object.assign(CHECKS, PE_CHECKS);
+
+// Facts stated in multiple-choice options, checked directly.
+const npv = (cfs: number[], r: number) => cfs.reduce((s, c, t) => s + pv(c, r, t), 0);
+const FACTS: [string, boolean][] = [
+  ['pe5-l1-e6: −100, +230, −132 has IRRs 10% and 20%', Math.abs(npv([-100, 230, -132], 0.1)) < 1e-9 && Math.abs(npv([-100, 230, -132], 0.2)) < 1e-9],
+];
+
 // Multiple-choice answers that state a number: the correct option must contain it (rounded).
 const MC_CHECKS: Record<string, { value: number; decimals: number }> = {
   'ib8-l2-e8': { value: pct(3 ** (1 / 5) - 1), decimals: 0 }, // "About 25%"
@@ -183,6 +307,10 @@ const MC_CHECKS: Record<string, { value: number; decimals: number }> = {
 
 const errors: string[] = [];
 let checked = 0;
+for (const [name, ok] of FACTS) {
+  if (!ok) errors.push(`fact failed: ${name}`);
+  checked++;
+}
 for (const u of UNITS) {
   if (!CHECKED_UNITS.includes(u.id)) continue;
   for (const l of u.lessons)
