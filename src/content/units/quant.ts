@@ -6,6 +6,7 @@ export const QUANT_UNITS: Unit[] = [
     id: 'q1',
     title: 'Probability and combinatorics',
     description: 'Counting, conditional probability, expected value',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('q1-l1', 'Counting and basic probability', [
@@ -172,6 +173,7 @@ export const QUANT_UNITS: Unit[] = [
     id: 'q2',
     title: 'Statistics and linear algebra',
     description: 'Moments, distributions, vectors and matrices',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('q2-l1', 'Describing data', [
@@ -345,6 +347,7 @@ export const QUANT_UNITS: Unit[] = [
     id: 'q3',
     title: 'Mental math and brain teasers',
     description: 'Fast arithmetic, estimation and classic puzzles',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('q3-l1', 'Mental math', [
@@ -449,6 +452,7 @@ export const QUANT_TRADER_UNITS: Unit[] = [
     id: 'qt1',
     title: 'Market making and EV games',
     description: 'Quoting, edge, inventory and betting games',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('qt1-l1', 'Bid, ask and edge', [
@@ -630,6 +634,7 @@ export const QUANT_TRADER_UNITS: Unit[] = [
     id: 'qt2',
     title: 'Options intuition and greeks',
     description: 'Payoffs, put-call parity and the greeks',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('qt2-l1', 'Payoffs', [
@@ -826,6 +831,7 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
     id: 'qr1',
     title: 'Regression and time series',
     description: 'OLS, interpretation, stationarity',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('qr1-l1', 'Linear regression', [
@@ -1016,6 +1022,7 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
     id: 'qr2',
     title: 'Signals and backtesting',
     description: 'Alpha, Sharpe ratio, biases and overfitting',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('qr2-l1', 'Signals', [

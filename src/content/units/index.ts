@@ -5,6 +5,11 @@ import { IB_ADVANCED_UNITS } from './ib-advanced';
 import { PE_UNITS } from './pe';
 import { PE_ADVANCED_UNITS } from './pe-advanced';
 import { QUANT_RESEARCHER_UNITS, QUANT_TRADER_UNITS, QUANT_UNITS } from './quant';
+import {
+  QUANT_ADVANCED_UNITS,
+  QUANT_RESEARCHER_ADVANCED_UNITS,
+  QUANT_TRADER_ADVANCED_UNITS,
+} from './quant-advanced';
 
 export const UNITS: Unit[] = [
   ...FOUNDATION_UNITS,
@@ -13,6 +18,9 @@ export const UNITS: Unit[] = [
   ...PE_UNITS,
   ...PE_ADVANCED_UNITS,
   ...QUANT_UNITS,
+  ...QUANT_ADVANCED_UNITS,
   ...QUANT_TRADER_UNITS,
+  ...QUANT_TRADER_ADVANCED_UNITS,
   ...QUANT_RESEARCHER_UNITS,
+  ...QUANT_RESEARCHER_ADVANCED_UNITS,
 ];

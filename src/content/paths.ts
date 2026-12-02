@@ -26,19 +26,19 @@ export const PATHS: Path[] = [
     short: 'Quant',
     subtitle: 'Probability, statistics and markets, then pick a role',
     icon: 'calculator-outline',
-    unitIds: ['q1', 'q2', 'q3'],
+    unitIds: ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'],
     branches: [
       {
         id: 'quant-trader',
         title: 'Quant Trader',
         subtitle: 'Market making, expected value, options',
-        unitIds: ['qt1', 'qt2'],
+        unitIds: ['qt1', 'qt2', 'qt3', 'qt4'],
       },
       {
         id: 'quant-researcher',
         title: 'Quant Researcher',
         subtitle: 'Regression, time series, backtesting',
-        unitIds: ['qr1', 'qr2'],
+        unitIds: ['qr1', 'qr2', 'qr3', 'qr4'],
       },
     ],
   },

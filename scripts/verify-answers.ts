@@ -3,7 +3,8 @@
 import { UNITS } from '../src/content/units';
 
 /** Units whose number exercises must all be recomputed. */
-const CHECKED_UNITS = ['ib4', 'ib5', 'ib6', 'ib7', 'ib8', 'ib9', 'ib10', 'pe4', 'pe5', 'pe6', 'pe7', 'pe8'];
+const CHECKED_UNITS = ['ib4', 'ib5', 'ib6', 'ib7', 'ib8', 'ib9', 'ib10', 'pe4', 'pe5', 'pe6', 'pe7', 'pe8',
+  'q4', 'q5', 'q6', 'qt3', 'qt4', 'qr3', 'qr4'];
 
 const pv = (cf: number, r: number, t: number) => cf / (1 + r) ** t;
 const annuity = (r: number, n: number) => (1 - (1 + r) ** -n) / r;
@@ -293,6 +294,209 @@ const PE_CHECKS: Record<string, number> = {
   'pe8-l3-e9': (200 + 90) / (20 + 15),
 };
 Object.assign(CHECKS, PE_CHECKS);
+
+// Quant helpers: normal distribution (Abramowitz-Stegun erf, error < 1.5e-7) and inverse by bisection.
+function erf(x: number): number {
+  const s = Math.sign(x);
+  const a = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * a);
+  const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
+  return s * y;
+}
+const Phi = (x: number) => 0.5 * (1 + erf(x / Math.SQRT2));
+const phi = (x: number) => Math.exp((-x * x) / 2) / Math.sqrt(2 * Math.PI);
+function invPhi(p: number): number {
+  let lo = -10;
+  let hi = 10;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (Phi(mid) < p) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+/** Optimal stopping value of a die with `faces` sides and `rolls` rolls. */
+function stopValue(faces: number, rolls: number): number {
+  let v = (faces + 1) / 2;
+  for (let r = 2; r <= rolls; r++) {
+    let s = 0;
+    for (let k = 1; k <= faces; k++) s += Math.max(k, v);
+    v = s / faces;
+  }
+  return v;
+}
+/** Probability a walk (up p) from i hits n before 0. */
+const gambler = (p: number, i: number, n: number) => (p === 0.5 ? i / n : (1 - ((1 - p) / p) ** i) / (1 - ((1 - p) / p) ** n));
+const bond3 = (y: number) => [1, 2, 3].reduce((s, t) => s + (t === 3 ? 105 : 5) / (1 + y) ** t, 0);
+const mac3 = [1, 2, 3].reduce((s, t) => s + (t * (t === 3 ? 105 : 5)) / 1.05 ** t, 0) / bond3(0.05);
+const mod3 = mac3 / 1.05;
+const df1 = 1 / 1.04;
+const df2 = (1 - 0.045 * df1) / 1.045;
+const risky = (0.97 * 100 + 0.03 * 40) / 1.04;
+const kellyGrowth = (f: number, mu: number, s2: number) => f * mu - 0.5 * f * f * s2;
+const dieVar = 35 / 12;
+let maxTwo = 0;
+for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) maxTwo += Math.max(a, b) / 36;
+let birthday = 1;
+for (let k = 0; k < 23; k++) birthday *= (365 - k) / 365;
+const gm = { up: 0.2 + 0.8 * 0.5, down: 0.8 * 0.5 };
+
+const QUANT_CHECKS: Record<string, number> = {
+  'q4-l1-e1': pct((0.02 * 0.9) / (0.02 * 0.9 + 0.98 * 0.05)),
+  'q4-l1-e2': pct(1 / 3),
+  'q4-l1-e3': pct(2 / 3),
+  'q4-l1-e4': pct(1 - (5 / 6) ** 4),
+  'q4-l1-e5': pct(1 - birthday),
+  'q4-l1-e7': pct(0.5 / (0.5 + 0.5 * 0.5)),
+  'q4-l1-e8': pct(0.5 / (0.5 + 0.5 * 0.25)),
+  'q4-l1-e9': pct((4 / 52) * (3 / 51)),
+  'q4-l1-e10': pct(1 / 6),
+  'q4-l2-e1': stopValue(8, 2),
+  'q4-l2-e2': stopValue(6, 3),
+  'q4-l2-e3': (5 + 1) / (2 + 1),
+  'q4-l2-e4': 2 ** 3 - 2,
+  'q4-l2-e5': 4,
+  'q4-l2-e6': [1, 2, 3, 4, 5, 6].reduce((s, k) => s + 6 / k, 0),
+  'q4-l2-e7': 10 * (1 / 10),
+  'q4-l2-e8': maxTwo,
+  'q4-l2-e10': 6 + 36,
+  'q4-l3-e1': pct(gambler(0.5, 3, 10)),
+  'q4-l3-e2': 3 * (10 - 3),
+  'q4-l3-e3': pct(gambler(0.6, 1, 3)),
+  'q4-l3-e4': pct(0.3 / (0.2 + 0.3)),
+  'q4-l3-e6': Math.sqrt(100),
+  'q4-l3-e7': pct(2 / 4),
+  'q4-l3-e9': 0.5 / 0.5,
+  'q5-l1-e1': bond3(0.05),
+  'q5-l1-e2': mac3,
+  'q5-l1-e3': mod3,
+  'q5-l1-e4': pct(-2.7232 * 0.01 + 0.5 * 10.21 * 0.01 ** 2),
+  'q5-l1-e5': bond3(0.06),
+  'q5-l1-e6': 10e6 * 2.7232 * 0.0001,
+  'q5-l1-e7': 10,
+  'q5-l1-e8': 0.6 * 2 + 0.4 * 7,
+  'q5-l2-e1': df1,
+  'q5-l2-e2': df2,
+  'q5-l2-e3': pct(df2 ** -0.5 - 1),
+  'q5-l2-e4': pct(df1 / df2 - 1),
+  'q5-l2-e5': pct((1 - df2) / (df1 + df2)),
+  'q5-l2-e6': 100 - 95.75,
+  'q5-l2-e7': 1e6 * 0.0001 * 0.25,
+  'q5-l2-e10': 100 * (0.04 - 0.035),
+  'q5-l3-e1': pct(0.012 / (1 - 0.4)),
+  'q5-l3-e2': pct(Math.exp(-0.02 * 5)),
+  'q5-l3-e4': 10_000 * 0.02 * 0.6,
+  'q5-l3-e5': risky,
+  'q5-l3-e6': pct(100 / risky - 1),
+  'q5-l3-e7': (100 - 70) / 15,
+  'q5-l3-e10': pct(1 - Math.exp(-0.02 * 5)),
+  'q6-l1-e1': 10_000 * 0.01 * invPhi(0.99),
+  'q6-l1-e2': 232.6 * Math.sqrt(10),
+  'q6-l1-e3': (100 * phi(invPhi(0.975))) / 0.025,
+  'q6-l1-e6': pct(Math.sqrt(0.25 * 0.04 + 0.25 * 0.01 + 2 * 0.25 * 0.5 * 0.2 * 0.1)),
+  'q6-l1-e7': pct(0.1 / (0.2 + 0.1)),
+  'q6-l1-e8': (0.12 - 0.04) / 0.16,
+  'q6-l1-e9': 0.1 * Math.sqrt(252),
+  'q6-l1-e10': pct((150 - 90) / 150),
+  'q6-l2-e1': pct(0.6 - 0.4),
+  'q6-l2-e2': pct((2 * 0.4 - 0.6) / 2),
+  'q6-l2-e3': 0.08 / 0.2 ** 2,
+  'q6-l2-e4': pct(kellyGrowth(2, 0.08, 0.04)),
+  'q6-l2-e5': pct(kellyGrowth(1, 0.08, 0.04)),
+  'q6-l2-e8': Math.sqrt(1 + 1),
+  'q6-l2-e9': 3 / 6,
+  'q6-l2-e10': 0.05 * Math.sqrt(400),
+  'q6-l3-e1': 0.5 * Math.sqrt(16),
+  'q6-l3-e2': (2 / 1) ** 2,
+  'q6-l3-e3': pct(0.05 / 20),
+  'q6-l3-e4': pct(1 - 0.95 ** 20),
+  'q6-l3-e6': 0.006 / (0.1 * 0.2),
+  'q6-l3-e7': 0.012 / 0.01,
+  'q6-l3-e8': 20 / Math.sqrt(100),
+  'q6-l3-e9': pct(0.3 ** 2),
+  'qt3-l1-e1': 3 * 3.5,
+  'qt3-l1-e2': Math.sqrt(3 * dieVar),
+  'qt3-l1-e4': 100 - 5 * 0.1 * 0.04 * 1,
+  'qt3-l1-e5': 0.1 * 0.04 * 1 + (2 / 0.1) * Math.log(1 + 0.1 / 1.5),
+  'qt3-l1-e7': 1000 * (100 - 99.9),
+  'qt3-l1-e8': (gm.up * 100) / (gm.up + gm.down),
+  'qt3-l1-e9': (gm.up * 100) / (gm.up + gm.down) - (gm.down * 100) / (gm.up + gm.down),
+  'qt3-l2-e3': 3 * 10,
+  'qt3-l2-e4': 200 - 8 * 10,
+  'qt3-l2-e5': 5.5 - 3,
+  'qt3-l2-e6': 2 / 3,
+  'qt3-l2-e7': Math.sqrt(100 * 0.25),
+  'qt3-l2-e8': Array.from({ length: 10 }, (_, i) => 2 ** (i + 1) / 2 ** (i + 1)).reduce((a, b) => a + b),
+  'qt3-l2-e9': pct(0.55 - 0.45),
+  'qt3-l3-e1': (100 * 10 + 300 * 10.2 + 100 * 10.5) / 500,
+  'qt3-l3-e2': ((50.1 - 50) / 50) * 1e4,
+  'qt3-l3-e3': 0.02 * Math.sqrt(0.04) * 1e4,
+  'qt3-l3-e5': (99 * 100 + 101 * 300) / 400,
+  'qt3-l3-e7': (0.02 / 50) * 1e4,
+  'qt3-l3-e8': 1000 * 100 * 0.02 * Math.sqrt(1 / 6.5),
+  'qt4-l1-e1': 0.4 * 0.2 * 1 * 100,
+  'qt4-l1-e2': 0.4 * 0.2 * Math.sqrt(0.25) * 100,
+  'qt4-l1-e3': 100 * Math.exp(-0.02) - 100 * Math.exp(-0.05),
+  'qt4-l1-e5': Phi((Math.log(1) + 0.5 * 0.04) / 0.2),
+  'qt4-l1-e6': (100 * phi(0.1) * 1) / 100,
+  'qt4-l1-e8': 0.8 * 0.2 * 1 * 100,
+  'qt4-l1-e9': 20 / Math.sqrt(252),
+  'qt4-l2-e1': 0.5 * 0.05 * 2 ** 2,
+  'qt4-l2-e2': (0.5 * 0.05 * 100 ** 2 * 0.04) / 252,
+  'qt4-l2-e3': 0.1 - 0.0397,
+  'qt4-l2-e5': 20 / Math.sqrt(252),
+  'qt4-l2-e6': 10 * 100 * 0.6,
+  'qt4-l2-e7': 10 * 100 * (0.65 - 0.6),
+  'qt4-l2-e9': 400 * 2,
+  'qt4-l3-e1': 100_000 / (2 * 20),
+  'qt4-l3-e2': 2500 * (25 ** 2 - 20 ** 2),
+  'qt4-l3-e3': 100_000 * (25 - 20),
+  'qt4-l3-e4': 2500 * (15 ** 2 - 20 ** 2),
+  'qt4-l3-e6': 1.5 * Math.sqrt(252),
+  'qt4-l3-e7': 1 / 50 ** 2 / (1 / 100 ** 2),
+  'qt4-l3-e8': Math.sqrt(2 * 25 ** 2 - 20 ** 2),
+  'qr3-l1-e3': 20 * 0.05,
+  'qr3-l1-e4': 1 * Math.sqrt(9),
+  'qr3-l1-e7': 1000 / 5,
+  'qr3-l1-e9': 2 / (1 + 1),
+  'qr3-l1-e10': Math.sign(2) * Math.max(Math.abs(2) - 0.5, 0),
+  'qr3-l2-e1': 0.02 / 0.04,
+  'qr3-l2-e2': 0.5 / 0.2,
+  'qr3-l2-e3': pct(1 - 30 / 120),
+  'qr3-l2-e4': 1 - ((1 - 0.75) * (50 - 1)) / (50 - 4 - 1),
+  'qr3-l2-e7': (100 * (1 - 0.5)) / (1 + 0.5),
+  'qr3-l2-e8': Math.log(0.5) / Math.log(0.9),
+  'qr3-l2-e9': 1 / (1 - 0.5 ** 2),
+  'qr3-l2-e10': pct(6 / (6 + 3 + 1)),
+  'qr3-l3-e1': 0.05 * Math.sqrt(100),
+  'qr3-l3-e2': 10 * 0.1,
+  'qr3-l3-e3': (6 - 1) / 10,
+  'qr3-l3-e5': pct(1 / (1 + 1.5)),
+  'qr3-l3-e6': 0.55 - 0.45,
+  'qr3-l3-e7': (12 - 10) / 4,
+  'qr3-l3-e8': (0.5 + 0.5) / Math.sqrt(1 + 1 + 2 * 0.5),
+  'qr4-l1-e1': pct(0.1 ** 2 / (0.2 ** 2 + 0.1 ** 2)),
+  'qr4-l1-e2': pct(Math.sqrt(0.2 ** 2 * 0.2 ** 2 + 0.8 ** 2 * 0.1 ** 2)),
+  'qr4-l1-e3': pct(0.06 / (3 * 0.2 ** 2)),
+  'qr4-l1-e5': pct(1 / 0.2 / (1 / 0.2 + 1 / 0.05)),
+  'qr4-l1-e6': 0.1 / 0.05,
+  'qr4-l1-e8': pct(3 * 0.04 * 1),
+  'qr4-l1-e9': pct((0.25 * 0.04) / (0.25 * 0.04 + 0.25 * 0.01)),
+  'qr4-l2-e1': 12 - (4 + 1.2 * (10 - 4)),
+  'qr4-l2-e2': 1 * 6 + 0.5 * 4,
+  'qr4-l2-e3': Math.sqrt(20 ** 2 - 16 ** 2),
+  'qr4-l2-e4': pct(16 ** 2 / 20 ** 2),
+  'qr4-l2-e5': (10e6 * 1.2) / 250_000,
+  'qr4-l2-e7': 1 * 1.5 - 1.5 * 1,
+  'qr4-l2-e9': Math.sqrt(2 * (5 * 0.3) ** 2),
+  'qr4-l3-e1': 100 * 5 * 0.1,
+  'qr4-l3-e2': 5 - 4 * 0.5,
+  'qr4-l3-e3': 3 / 6,
+  'qr4-l3-e5': 10_000 * 0.02,
+  'qr4-l3-e6': (1.5 * 10 - 3) / 10,
+  'qr4-l3-e7': pct(Phi(-2)),
+};
+Object.assign(CHECKS, QUANT_CHECKS);
 
 // Facts stated in multiple-choice options, checked directly.
 const npv = (cfs: number[], r: number) => cfs.reduce((s, c, t) => s + pv(c, r, t), 0);
