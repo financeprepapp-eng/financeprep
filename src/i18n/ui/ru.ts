@@ -16,6 +16,10 @@ export const ru: Dictionary = {
   'common.email': 'Эл. почта',
   'common.yourAnswer': 'Ваш ответ',
   'common.draft': 'Черновик',
+  'level.basic': 'Базовый',
+  'level.intermediate': 'Средний',
+  'level.advanced': 'Продвинутый',
+  'level.expert': 'Эксперт',
   'common.comingSoon': 'Скоро',
 
   'tabs.learn': 'Учёба',

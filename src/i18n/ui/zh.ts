@@ -16,6 +16,10 @@ export const zh: Dictionary = {
   'common.email': '邮箱',
   'common.yourAnswer': '你的答案',
   'common.draft': '草稿',
+  'level.basic': '基础',
+  'level.intermediate': '中级',
+  'level.advanced': '高级',
+  'level.expert': '专家',
   'common.comingSoon': '即将推出',
 
   'tabs.learn': '学习',

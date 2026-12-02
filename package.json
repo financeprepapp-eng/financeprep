@@ -50,6 +50,7 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "validate-content": "tsx scripts/validate-content.ts",
+    "verify-answers": "tsx scripts/verify-answers.ts",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:db": "bash supabase/tests/run.sh"
   },

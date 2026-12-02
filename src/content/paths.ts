@@ -10,7 +10,7 @@ export const PATHS: Path[] = [
     short: 'IB',
     subtitle: 'Valuation, M&A and LBOs for banking interviews',
     icon: 'briefcase-outline',
-    unitIds: ['ib1', 'ib2', 'ib3'],
+    unitIds: ['ib1', 'ib2', 'ib3', 'ib4', 'ib5', 'ib6', 'ib7', 'ib8', 'ib9', 'ib10'],
   },
   {
     id: 'pe',

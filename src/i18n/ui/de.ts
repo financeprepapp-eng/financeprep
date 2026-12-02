@@ -16,6 +16,10 @@ export const de: Dictionary = {
   'common.email': 'E-Mail',
   'common.yourAnswer': 'Deine Antwort',
   'common.draft': 'Entwurf',
+  'level.basic': 'Basis',
+  'level.intermediate': 'Mittel',
+  'level.advanced': 'Fortgeschritten',
+  'level.expert': 'Experte',
   'common.comingSoon': 'Bald verfügbar',
 
   'tabs.learn': 'Lernen',

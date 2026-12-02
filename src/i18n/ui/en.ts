@@ -16,6 +16,10 @@ export const en = {
   'common.email': 'Email',
   'common.yourAnswer': 'Your answer',
   'common.draft': 'Draft',
+  'level.basic': 'Basic',
+  'level.intermediate': 'Intermediate',
+  'level.advanced': 'Advanced',
+  'level.expert': 'Expert',
   'common.comingSoon': 'Coming soon',
 
   // Tabs
