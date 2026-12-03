@@ -26,7 +26,7 @@ export const PATHS: Path[] = [
     short: 'Quant',
     subtitle: 'Probability, statistics and markets, then pick a role',
     icon: 'calculator-outline',
-    unitIds: ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'],
+    unitIds: ['q1', 'q2', 'q3', 'q7', 'q4', 'q5', 'q6', 'q8', 'q9'],
     branches: [
       {
         id: 'quant-trader',

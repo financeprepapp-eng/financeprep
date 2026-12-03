@@ -10,6 +10,7 @@ import {
   QUANT_RESEARCHER_ADVANCED_UNITS,
   QUANT_TRADER_ADVANCED_UNITS,
 } from './quant-advanced';
+import { QUANT_ROADMAP_UNITS } from './quant-roadmap';
 
 export const UNITS: Unit[] = [
   ...FOUNDATION_UNITS,
@@ -19,6 +20,7 @@ export const UNITS: Unit[] = [
   ...PE_ADVANCED_UNITS,
   ...QUANT_UNITS,
   ...QUANT_ADVANCED_UNITS,
+  ...QUANT_ROADMAP_UNITS,
   ...QUANT_TRADER_UNITS,
   ...QUANT_TRADER_ADVANCED_UNITS,
   ...QUANT_RESEARCHER_UNITS,
