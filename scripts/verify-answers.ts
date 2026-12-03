@@ -4,7 +4,7 @@ import { UNITS } from '../src/content/units';
 
 /** Units whose number exercises must all be recomputed. */
 const CHECKED_UNITS = ['ib4', 'ib5', 'ib6', 'ib7', 'ib8', 'ib9', 'ib10', 'pe4', 'pe5', 'pe6', 'pe7', 'pe8',
-  'q4', 'q5', 'q6', 'qt3', 'qt4', 'qr3', 'qr4'];
+  'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'qt3', 'qt4', 'qr3', 'qr4'];
 
 const pv = (cf: number, r: number, t: number) => cf / (1 + r) ** t;
 const annuity = (r: number, n: number) => (1 - (1 + r) ** -n) / r;
@@ -498,6 +498,83 @@ const QUANT_CHECKS: Record<string, number> = {
 };
 Object.assign(CHECKS, QUANT_CHECKS);
 
+// q7-q9: computed from the formulas, independent of the lesson text.
+const sd = (xs: number[]) => {
+  const m = xs.reduce((a, b) => a + b, 0) / xs.length;
+  return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / (xs.length - 1));
+};
+const pVol = (w: number, s1: number, s2: number, rho: number) =>
+  Math.sqrt(w * w * s1 * s1 + (1 - w) ** 2 * s2 * s2 + 2 * w * (1 - w) * rho * s1 * s2);
+const minVarW = (s1: number, s2: number, rho: number) => (s2 * s2 - rho * s1 * s2) / (s1 * s1 + s2 * s2 - 2 * rho * s1 * s2);
+const eqVol = (n: number, s: number, rho: number) => s * Math.sqrt(1 / n + (1 - 1 / n) * rho);
+const growth = (mu: number, s: number) => mu - (s * s) / 2;
+const ROADMAP_CHECKS: Record<string, number> = {
+  'q7-l1-e1': pct(92 / 80 - 1),
+  'q7-l1-e2': pct(Math.log(92 / 80)),
+  'q7-l1-e4': pct(1.25 * 0.8 - 1),
+  'q7-l1-e5': 5 - 3 + 4,
+  'q7-l1-e6': pct(Math.exp(0.06) - 1),
+  'q7-l1-e7': pv(2000, 0.06, 3),
+  'q7-l1-e8': 5000 * (1 + 0.04 / 12) ** 24,
+  'q7-l1-e9': 1000 * Math.exp(0.05 * 4),
+  'q7-l2-e1': 3.5 - 3,
+  'q7-l2-e2': 100 * ((1 / 38) * 35 - 37 / 38),
+  'q7-l2-e4': 100 * (0.5 - 0.5),
+  'q7-l2-e5': Math.sqrt(100),
+  'q7-l2-e6': 200 * (0.55 - 0.45),
+  'q7-l2-e7': Math.sqrt(200 * (1 - 0.1 ** 2)),
+  'q7-l2-e8': 1.2 * Math.sqrt(21),
+  'q7-l2-e9': 2 ** 2,
+  'q7-l3-e1': sd([1, -1, 2, -2]),
+  'q7-l3-e2': 1.5 * Math.sqrt(252),
+  'q7-l3-e3': 32 / Math.sqrt(52),
+  'q7-l3-e4': pct(growth(0.1, 0.3)),
+  'q7-l3-e5': 100 * 1.5 * 0.5,
+  'q7-l3-e6': pct(Math.sqrt(1.5 * 0.5) - 1),
+  'q7-l3-e8': pct(Math.sqrt(2 * 0.125)),
+  'q7-l3-e9': pct(growth(3 * 0.08, 3 * 0.2)),
+  'q8-l1-e1': 0.006 / (0.2 * 0.15),
+  'q8-l1-e2': 0.6 * 0.25 * 0.1,
+  'q8-l1-e3': pct(pVol(0.5, 0.3, 0.3, 0)),
+  'q8-l1-e4': pct(pVol(0.5, 0.3, 0.3, 1)),
+  'q8-l1-e5': pct(eqVol(10, 0.2, 0)),
+  'q8-l1-e6': pct(eqVol(4, 0.2, 0.5)),
+  'q8-l1-e7': pct(eqVol(1e9, 0.2, 0.25)),
+  'q8-l2-e2': pct(minVarW(0.3, 0.15, 0)),
+  'q8-l2-e3': pct(minVarW(0.2, 0.1, 0.5)),
+  'q8-l2-e4': pct(minVarW(0.2, 0.1, 0.8)),
+  'q8-l2-e7': 2 + (8 / 16) * (10 - 2),
+  'q8-l2-e8': (10 - 2) / 16,
+  'q8-l2-e9': pct((14 - 2) / (10 - 2)),
+  'q8-l3-e1': 0.03 / 0.2 ** 2,
+  'q8-l3-e2': (0.5 * 0.36) / 0.15,
+  'q8-l3-e3': 3 + ((0.5 * 0.36) / 0.15) * (8 - 3),
+  'q8-l3-e4': 11 - (3 + 1.2 * (8 - 3)),
+  'q8-l3-e5': 0.6 * 1.5 + 0.4 * 0.5,
+  'q8-l3-e6': 5 * 1.4,
+  'q8-l3-e7': pct((1.2 ** 2 * 0.15 ** 2) / 0.36 ** 2),
+  'q9-l1-e2': 20 / Math.sqrt(10_000),
+  'q9-l1-e3': 10_000 * (0.2 / 0.05) ** 2,
+  'q9-l1-e5': (4 * 7850) / 10_000,
+  'q9-l1-e6': pct(Math.sqrt((0.02 * 0.98) / 5000)),
+  'q9-l1-e8': 100 * Math.exp(-0.02 + 0.2),
+  'q9-l1-e9': 100 * Math.exp(-0.02 - 0.2),
+  'q9-l2-e1': pct(2 * Phi(-3)),
+  'q9-l2-e2': 3,
+  'q9-l2-e3': 9 - 3,
+  'q9-l2-e5': 1 / Phi(-3),
+  'q9-l2-e6': 6 / (6 - 4),
+  'q9-l2-e7': 4 / (4 - 2),
+  'q9-l3-e1': 0.01 * 500,
+  'q9-l3-e2': invPhi(0.95) * 0.015 * 4000,
+  'q9-l3-e3': 0.01 * 250,
+  'q9-l3-e5': Math.sqrt(3 ** 2 + 3 ** 2),
+  'q9-l3-e6': Math.sqrt(3 ** 2 + 3 ** 2 + 2 * 3 * 3),
+  'q9-l3-e8': (12 + 9 + 8 + 7 + 4) / 5,
+  'q9-l3-e9': 2 * Math.sqrt(10),
+};
+Object.assign(CHECKS, ROADMAP_CHECKS);
+
 // Facts stated in multiple-choice options, checked directly.
 const npv = (cfs: number[], r: number) => cfs.reduce((s, c, t) => s + pv(c, r, t), 0);
 const FACTS: [string, boolean][] = [
@@ -506,6 +583,7 @@ const FACTS: [string, boolean][] = [
 
 // Multiple-choice answers that state a number: the correct option must contain it (rounded).
 const MC_CHECKS: Record<string, { value: number; decimals: number }> = {
+  'q9-l1-e10': { value: 5 - 1.96 * 0.1, decimals: 1 }, // "About 4.8 to 5.2"
   'ib8-l2-e8': { value: pct(3 ** (1 / 5) - 1), decimals: 0 }, // "About 25%"
 };
 
