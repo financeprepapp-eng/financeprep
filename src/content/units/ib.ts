@@ -6,6 +6,7 @@ export const IB_UNITS: Unit[] = [
     id: 'ib1',
     title: 'Valuation',
     description: 'Enterprise value, multiples and DCF',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('ib1-l1', 'Enterprise value vs equity value', [
@@ -207,6 +208,7 @@ export const IB_UNITS: Unit[] = [
     id: 'ib2',
     title: 'M&A basics',
     description: 'Premiums, accretion/dilution and the sale process',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('ib2-l1', 'Deal basics', [
@@ -423,6 +425,7 @@ export const IB_UNITS: Unit[] = [
     id: 'ib3',
     title: 'LBO basics',
     description: 'How leveraged buyouts create returns',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('ib3-l1', 'What is an LBO?', [

@@ -46,10 +46,14 @@ export type Lesson = {
   exercises: Exercise[];
 };
 
+/** Difficulty shown on the unit banner. */
+export type Level = 'basic' | 'intermediate' | 'advanced' | 'expert';
+
 export type Unit = {
   id: string;
   title: string;
   description: string;
+  level?: Level;
   lessons: Lesson[];
   /** True while the content has not been reviewed by a human expert. */
   draft?: boolean;
