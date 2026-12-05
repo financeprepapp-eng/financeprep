@@ -11,16 +11,17 @@ export const colors = {
   borderStrong: '#CDD4E0',
   text: '#0D1B2E',
   textMuted: '#5E6B7E',
-  textSubtle: '#8C97A8',
+  // Text colors meet WCAG AA (4.5:1) on bg and surface. Use ink() for accent-colored text.
+  textSubtle: '#637083',
   primary: '#2456F5',
   primaryDark: '#163CC0',
   primarySoft: '#E6EDFF',
   navy: '#0F1F3D',
   navySoft: '#1C2F55',
-  success: '#16A34A',
+  success: '#15803D',
   successDark: '#0F7A37',
   successSoft: '#E4F7EA',
-  danger: '#E03E3E',
+  danger: '#C92A2A',
   dangerDark: '#B02828',
   dangerSoft: '#FDECEC',
   warning: '#F5A524',
@@ -55,6 +56,8 @@ export function shade(hex: string, amount = 0.22): string {
   const b = mix(n & 255);
   return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
 }
+
+export { contrast, ink } from './contrast';
 
 /** Very light tint of a color, for soft backgrounds. */
 export const tint = (hex: string, amount = 0.88) => shade(hex, -amount);

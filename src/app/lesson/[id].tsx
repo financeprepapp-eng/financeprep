@@ -12,7 +12,7 @@ import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
 import { dayKey } from '@/lib/date';
 import { usePremium } from '@/lib/premium';
 import { dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
-import { colors, radius, shade, shadow, spacing } from '@/theme';
+import { colors, ink, radius, shade, shadow, spacing } from '@/theme';
 
 const HINT_ICON: Record<Exercise['type'], IconName> = {
   mc: 'list',
@@ -145,7 +145,7 @@ export default function LessonScreen() {
           <PopIn key={combo}>
             <View style={styles.combo}>
               <Ionicons name="flame" size={16} color={colors.streak} />
-              <Text variant="caption" color={colors.streak}>
+              <Text variant="caption" color={ink(colors.streak)}>
                 {combo}
               </Text>
             </View>

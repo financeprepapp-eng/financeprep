@@ -2,10 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { LEGAL_LABEL, openLegal } from '@/components/LegalLinks';
 import { Button, Card, Chip, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
 import { getPath } from '@/content';
+import { LEGAL_ORDER } from '@/content/legal';
 import { deviceLocale, LOCALE_NAMES, LOCALES, t as tr, useLocaleStore, useT, useLocale } from '@/i18n';
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
+import { exportMyData } from '@/lib/export';
 import { usePremium } from '@/lib/premium';
 import { useProgress, visibleStreak } from '@/store/progress';
 import { colors, pathColors, radius, shade, spacing, tint } from '@/theme';
@@ -116,6 +119,34 @@ export default function Profile() {
           )}
         </Card>
 
+        <Card style={styles.card}>
+          <Text variant="h3">{t('legal.title')}</Text>
+          {session && (
+            <Button
+              title={t('profile.exportData')}
+              kind="secondary"
+              icon="download-outline"
+              onPress={() =>
+                exportMyData().catch(() => {
+                  const msg = t('profile.exportFailed');
+                  if (Platform.OS === 'web') globalThis.alert?.(msg);
+                  else Alert.alert(t('common.error'), msg);
+                })
+              }
+            />
+          )}
+          {LEGAL_ORDER.map((d) => (
+            <Pressable
+              key={d}
+              accessibilityRole="link"
+              onPress={() => openLegal(d)}
+              style={({ pressed }) => [styles.legalRow, pressed && { opacity: 0.6 }]}>
+              <Text>{t(LEGAL_LABEL[d])}</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+            </Pressable>
+          ))}
+        </Card>
+
         <Button
           title={t('profile.reset')}
           kind="ghost"
@@ -218,4 +249,5 @@ const styles = StyleSheet.create({
   langWide: { flexBasis: '100%' },
   langOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   langText: { flexShrink: 1 },
+  legalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
 });

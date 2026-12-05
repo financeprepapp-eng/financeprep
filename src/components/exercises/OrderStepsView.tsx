@@ -36,6 +36,8 @@ export function OrderStepsView({ exercise, locked, onChange }: ExerciseProps<Ord
           return (
             <Pressable
               key={idx}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: locked }}
               disabled={locked}
               onPress={() => {
                 tap();
@@ -60,6 +62,8 @@ export function OrderStepsView({ exercise, locked, onChange }: ExerciseProps<Ord
           .map((idx) => (
             <Pressable
               key={idx}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: locked }}
               disabled={locked}
               onPress={() => {
                 tap();
