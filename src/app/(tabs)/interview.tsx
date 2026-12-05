@@ -62,6 +62,7 @@ export default function Interview() {
             {ordered.map((p) => (
               <Pressable
                 key={p.id}
+                accessibilityRole="button"
                 onPress={() => {
                   tap();
                   router.push({ pathname: '/interview/[path]', params: { path: p.id } });

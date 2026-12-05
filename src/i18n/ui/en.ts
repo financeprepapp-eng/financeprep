@@ -300,6 +300,19 @@ export const en = {
   'report.sample': "Sample: this is how your report looks after your first mocks.",
   'report.open': "Open progress report",
   'sprint.needAccount': "Create a free account first, so your sprint is linked to you.",
+  'auth.birthYear': "Year of birth",
+  'auth.birthYearHint': "Only used to check the minimum age. Not stored.",
+  'auth.tooYoung': "You need to be at least {age} to create an account. You can keep learning as a guest; your progress stays on this device.",
+  'auth.agree': "By creating an account, you agree to the {terms} and confirm you have read the {privacy}.",
+  'legal.title': "Privacy & legal",
+  'legal.privacy': "Privacy Policy",
+  'legal.terms': "Terms of Use",
+  'legal.refund': "Refund Policy",
+  'legal.cookies': "Cookie Policy",
+  'legal.imprint': "Imprint",
+  'legal.englishOnly': "This text is available in English only.",
+  'profile.exportData': "Download my data",
+  'profile.exportFailed': "Could not export your data. Try again later.",
 };
 
 export type MessageKey = keyof typeof en;
