@@ -7,6 +7,7 @@
 
 import { PAPER_LBO_CASES, paperLboPrompt, paperLboReference } from './cases.ts';
 import type { BankItem, Criterion, PathId, Topic, Track, TrackId } from './types.ts';
+import { EXTRA_BANK } from './bankExtra.ts';
 
 const crit = (key: string, label: string, weight: number, description: string, a1: string, a3: string, a5: string): Criterion => ({
   key,
@@ -1365,6 +1366,10 @@ export const TRACKS: Record<TrackId, Track> = {
 };
 
 export const TRACK_IDS = Object.keys(TRACKS) as TrackId[];
+
+// Second round of questions (bankExtra.ts), appended so that the first-round order, and with it
+// the questions of a candidate's first mock, stays the same.
+for (const id of TRACK_IDS) TRACKS[id].bank.push(...EXTRA_BANK[id]);
 
 export function isTrackId(x: unknown): x is TrackId {
   return typeof x === 'string' && Object.prototype.hasOwnProperty.call(TRACKS, x);
