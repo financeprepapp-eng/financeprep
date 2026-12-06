@@ -85,6 +85,67 @@ do $$ begin
   if (select xp from public.profiles where id = '11111111-1111-1111-1111-111111111111') <> 50 then raise exception 'A could not update own profile'; end if;
 end $$;
 
+-- Interview engine v2: users read what they saw, never the interviewer's private notes.
+insert into public.interview_sessions (id, user_id, path, engine, track, length, mock_number) values
+  ('44444444-4444-4444-4444-444444444444', '11111111-1111-1111-1111-111111111111', 'pe', 'v2', 'pe-paper-lbo', 'short', 1);
+insert into public.interview_messages (session_id, user_id, role, content) values
+  ('44444444-4444-4444-4444-444444444444', '11111111-1111-1111-1111-111111111111', 'assistant', 'What is the MOIC?');
+insert into public.interview_message_private (message_id, user_id, data)
+  select id, user_id, '{"raw": "{\"note\": \"private\"}"}' from public.interview_messages
+  where session_id = '44444444-4444-4444-4444-444444444444';
+insert into public.ai_usage (user_id, feature, model, cost_usd, session_id) values
+  ('11111111-1111-1111-1111-111111111111', 'interview_interviewer', 'm', 0.004, '44444444-4444-4444-4444-444444444444');
+do $$ begin
+  if (select calls_minute from public.interview_rate_state('11111111-1111-1111-1111-111111111111')) <> 1 then raise exception 'rate state wrong'; end if;
+  if (select cost_day from public.interview_rate_state('11111111-1111-1111-1111-111111111111')) <> 0.004 then raise exception 'rate cost wrong'; end if;
+  if (select calls_day from public.interview_rate_state('99999999-9999-9999-9999-999999999999')) <> 0 then raise exception 'rate state of unknown user'; end if;
+  if (select sessions from public.interview_track_summary where track = 'pe-paper-lbo') <> 1 then raise exception 'track summary wrong'; end if;
+  begin
+    insert into public.interview_sessions (user_id, path, engine) values ('11111111-1111-1111-1111-111111111111', 'ib', 'v2');
+    raise exception 'v2 session without a track';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into public.interview_sessions (user_id, path, engine, track) values ('11111111-1111-1111-1111-111111111111', 'ib', 'v2', 'astrology');
+    raise exception 'unknown track accepted';
+  exception when check_violation then null;
+  end;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if (select count(*) from public.interview_messages where session_id = '44444444-4444-4444-4444-444444444444') <> 1 then
+    raise exception 'A cannot read own interview messages';
+  end if;
+  begin
+    perform * from public.interview_message_private;
+    raise exception 'A read private interviewer notes';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform * from public.interview_rate_state('11111111-1111-1111-1111-111111111111');
+    raise exception 'A called the rate function';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform * from public.interview_track_summary;
+    raise exception 'A read the track summary';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.interview_sessions set score = 100, injection_flags = 0 where id = '44444444-4444-4444-4444-444444444444';
+    if found then raise exception 'A changed their own score'; end if;
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if (select count(*) from public.interview_messages where session_id = '44444444-4444-4444-4444-444444444444') <> 0 then
+    raise exception 'B reads interview messages of A';
+  end if;
+end $$;
+reset role;
+
 -- Anonymous users see nothing.
 set role anon;
 do $$ begin
@@ -96,6 +157,8 @@ delete from auth.users where id = '11111111-1111-1111-1111-111111111111';
 do $$ begin
   if exists (select 1 from public.profiles where id = '11111111-1111-1111-1111-111111111111') then raise exception 'profile not deleted'; end if;
   if exists (select 1 from public.lesson_progress where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'progress not deleted'; end if;
+  if exists (select 1 from public.interview_message_private where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'private interview data not deleted'; end if;
+  if exists (select 1 from public.interview_sessions where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'interview sessions not deleted'; end if;
 end $$;
 
 select 'RLS tests passed' as result;

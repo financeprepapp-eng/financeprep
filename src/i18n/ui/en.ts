@@ -300,6 +300,10 @@ export const en = {
   'report.sample': "Sample: this is how your report looks after your first mocks.",
   'report.open': "Open progress report",
   'sprint.needAccount': "Create a free account first, so your sprint is linked to you.",
+  'interview.soonTitle': 'Role-specific interviews',
+  'interview.soonText': 'A separate interviewer, question set and scoring for every role, with follow-up questions that react to your answers.',
+  'interview.soonVoice': 'Voice mode: answer out loud, get feedback on pace and filler words',
+  'chat.aiNotice': 'AI interviewer. Questions and feedback are AI-generated and can contain mistakes.',
 };
 
 export type MessageKey = keyof typeof en;

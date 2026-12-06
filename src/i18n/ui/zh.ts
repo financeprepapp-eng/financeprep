@@ -285,4 +285,8 @@ export const zh: Dictionary = {
   'report.sample': "示例：完成首批模拟面试后，你的报告会是这样。",
   'report.open': "打开进度报告",
   'sprint.needAccount': "请先创建免费账户，以便将冲刺与你关联。",
+  'interview.soonTitle': '按岗位的面试',
+  'interview.soonText': '每个岗位都有独立的面试官、题目和评分，并会根据你的回答追问。',
+  'interview.soonVoice': '语音模式：开口回答，并获得语速和口头禅的反馈',
+  'chat.aiNotice': 'AI 面试官。问题和反馈由 AI 生成，可能有错误。',
 };

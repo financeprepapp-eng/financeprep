@@ -2,8 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, Card, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
+import { Button, Card, Chip, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
 import { getPaths, type PathId } from '@/content';
+import { interviewTracksOf } from '@/content/interviewTracks';
+import { FLAGS } from '@/config/flags';
 import { useLocale, useT, type MessageKey } from '@/i18n';
 import { sprintMode } from '@/config/offer';
 import { useAuth } from '@/lib/auth';
@@ -81,6 +83,36 @@ export default function Interview() {
             ))}
           </>
         )}
+
+        {!FLAGS.interviewV2 && (
+          <Card style={styles.card}>
+            <Chip label={t('common.comingSoon')} color={colors.primary} icon="time-outline" />
+            <Text variant="h3">{t('interview.soonTitle')}</Text>
+            <Text variant="small" color={colors.textMuted}>
+              {t('interview.soonText')}
+            </Text>
+            {ordered
+              .filter((p) => interviewTracksOf(p.id).length > 1)
+              .map((p) => (
+                <View key={p.id} style={styles.soonRow}>
+                  <Text variant="caption" color={colors.textMuted}>
+                    {p.short}
+                  </Text>
+                  <View style={styles.soonChips}>
+                    {interviewTracksOf(p.id).map((tr) => (
+                      <Chip key={tr.id} label={tr.short} color={pathColors[p.id]} />
+                    ))}
+                  </View>
+                </View>
+              ))}
+            <View style={styles.soonVoice}>
+              <Ionicons name="mic-outline" size={16} color={colors.textMuted} />
+              <Text variant="small" color={colors.textMuted} style={styles.flex}>
+                {t('interview.soonVoice')}
+              </Text>
+            </View>
+          </Card>
+        )}
       </ScrollView>
     </Screen>
   );
@@ -107,4 +139,7 @@ const styles = StyleSheet.create({
   pressed: { borderBottomWidth: 2, marginTop: 3 },
   go: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, gap: 2 },
+  soonRow: { gap: spacing.xs },
+  soonChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  soonVoice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

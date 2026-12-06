@@ -286,4 +286,8 @@ export const de: Dictionary = {
   'report.sample': "Beispiel: So sieht dein Bericht nach den ersten Interviews aus.",
   'report.open': "Fortschrittsbericht öffnen",
   'sprint.needAccount': "Erstelle zuerst ein kostenloses Konto, damit dein Sprint mit dir verknüpft ist.",
+  'interview.soonTitle': 'Interviews pro Rolle',
+  'interview.soonText': 'Für jede Rolle ein eigener Interviewer, eigene Fragen und eine eigene Bewertung, mit Nachfragen, die auf deine Antworten eingehen.',
+  'interview.soonVoice': 'Sprachmodus: laut antworten, Feedback zu Tempo und Füllwörtern',
+  'chat.aiNotice': 'KI-Interviewer. Fragen und Feedback sind KI-generiert und können Fehler enthalten.',
 };

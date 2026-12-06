@@ -286,4 +286,8 @@ export const it: Dictionary = {
   'report.sample': "Esempio: ecco il tuo report dopo i primi colloqui.",
   'report.open': "Apri il report sui progressi",
   'sprint.needAccount': "Crea prima un account gratuito, così lo sprint resta collegato a te.",
+  'interview.soonTitle': 'Colloqui per ruolo',
+  'interview.soonText': 'Un intervistatore, domande e valutazione dedicati a ogni ruolo, con domande di approfondimento che reagiscono alle tue risposte.',
+  'interview.soonVoice': 'Modalità vocale: rispondi ad alta voce, con feedback su ritmo e intercalari',
+  'chat.aiNotice': 'Intervistatore IA. Domande e feedback sono generati dall\'IA e possono contenere errori.',
 };
