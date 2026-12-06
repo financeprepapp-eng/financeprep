@@ -61,26 +61,53 @@ export default function Interview() {
                 />
               </Card>
             )}
-            {ordered.map((p) => (
-              <Pressable
-                key={p.id}
-                onPress={() => {
-                  tap();
-                  router.push({ pathname: '/interview/[path]', params: { path: p.id } });
-                }}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-                <IconBadge name={p.icon.replace('-outline', '') as IconName} color={pathColors[p.id]} size={48} />
-                <View style={styles.rowText}>
-                  <Text variant="h3">{p.title}</Text>
-                  <Text variant="small" color={colors.textMuted}>
-                    {t(PERSONA[p.id])}
-                  </Text>
-                </View>
-                <View style={[styles.go, { backgroundColor: tint(pathColors[p.id], 0.88) }]}>
-                  <Ionicons name="chevron-forward" size={18} color={pathColors[p.id]} />
-                </View>
-              </Pressable>
-            ))}
+            {FLAGS.interviewV2 ? (
+              <>
+                <Text variant="h3">{t('interview.pickRole')}</Text>
+                {ordered.map((p) => (
+                  <Card key={p.id} style={styles.card}>
+                    <View style={styles.pathHead}>
+                      <IconBadge name={p.icon.replace('-outline', '') as IconName} color={pathColors[p.id]} size={36} />
+                      <Text variant="h3">{p.title}</Text>
+                    </View>
+                    {interviewTracksOf(p.id).map((tr) => (
+                      <Pressable
+                        key={tr.id}
+                        accessibilityRole="button"
+                        onPress={() => {
+                          tap();
+                          router.push({ pathname: '/interview/v2/[track]', params: { track: tr.id } });
+                        }}
+                        style={({ pressed }) => [styles.trackRow, pressed && styles.trackPressed]}>
+                        <Text style={styles.flex}>{tr.title}</Text>
+                        <Ionicons name="chevron-forward" size={18} color={pathColors[p.id]} />
+                      </Pressable>
+                    ))}
+                  </Card>
+                ))}
+              </>
+            ) : (
+              ordered.map((p) => (
+                <Pressable
+                  key={p.id}
+                  onPress={() => {
+                    tap();
+                    router.push({ pathname: '/interview/[path]', params: { path: p.id } });
+                  }}
+                  style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+                  <IconBadge name={p.icon.replace('-outline', '') as IconName} color={pathColors[p.id]} size={48} />
+                  <View style={styles.rowText}>
+                    <Text variant="h3">{p.title}</Text>
+                    <Text variant="small" color={colors.textMuted}>
+                      {t(PERSONA[p.id])}
+                    </Text>
+                  </View>
+                  <View style={[styles.go, { backgroundColor: tint(pathColors[p.id], 0.88) }]}>
+                    <Ionicons name="chevron-forward" size={18} color={pathColors[p.id]} />
+                  </View>
+                </Pressable>
+              ))
+            )}
           </>
         )}
 
@@ -139,6 +166,16 @@ const styles = StyleSheet.create({
   pressed: { borderBottomWidth: 2, marginTop: 3 },
   go: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, gap: 2 },
+  pathHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  trackRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  trackPressed: { opacity: 0.6 },
   soonRow: { gap: spacing.xs },
   soonChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   soonVoice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
