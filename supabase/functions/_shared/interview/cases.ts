@@ -105,6 +105,18 @@ export const PAPER_LBO_CASES: PaperLboCase[] = [
     exitMultiple: 10,
     debtPaydown: 120,
   },
+  {
+    id: 'plbo-food',
+    company: 'a made-up speciality food producer',
+    currency: 'EUR',
+    entryEbitda: 40,
+    entryMultiple: 9,
+    leverage: 5,
+    years: 5,
+    exitEbitda: 60,
+    exitMultiple: 9,
+    debtPaydown: 100,
+  },
 ];
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;

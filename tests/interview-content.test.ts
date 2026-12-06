@@ -286,3 +286,147 @@ describe('app side', () => {
     assert.equal(FLAGS.interviewVoice, false);
   });
 });
+
+// Second round of questions (bankExtra.ts): the same rule, every stated number is recomputed.
+describe('reference answers, second round', () => {
+  it('gives each of the first three mocks a different question in every stage that has a bank', () => {
+    for (const id of TRACK_IDS) {
+      const track = TRACKS[id];
+      for (const stage of track.stages) {
+        const items = track.bank.filter((b) => b.stage === stage.id);
+        if (items.length === 0) continue;
+        // Case tracks run on one case per mock: only their first stage needs variety.
+        if ((id === 'pe-case' || id === 'pe-paper-lbo') && stage.id !== track.stages[0].id) continue;
+        // validation (risk) is the one stage still on two questions.
+        assert.ok(items.length >= 3 || (id === 'quant-risk' && stage.id === 'validation'), `${id}/${stage.id}: ${items.length}`);
+      }
+      const openers = [1, 2, 3].map((n) => bankForMock(track, n, 1)[0].id);
+      assert.equal(new Set(openers).size, 3, `${id}: ${openers}`);
+    }
+  });
+
+  it('keeps the first mock as it was before the second round', () => {
+    assert.deepEqual(bankForMock(TRACKS.ib, 1, 1).map((b) => b.id), ['ib-fit-why', 'ib-acc-links', 'ib-val-ev', 'ib-deal-accretion', 'ib-commercial-deal', 'ib-beh-pressure']);
+    assert.equal(bankForMock(TRACKS['pe-paper-lbo'], 1, 1)[0].id, 'plbo-packaging');
+  });
+
+  it('paper LBO: fifth case and the sense check', () => {
+    const e = solvePaperLbo(PAPER_LBO_CASES[4]);
+    assert.deepEqual([e.entryEv, e.entryDebt, e.entryEquity, e.exitEv, e.exitDebt, e.exitEquity], [360, 200, 160, 540, 100, 440]);
+    close(e.moic, 2.75, 1e-9);
+    close(e.irr, 0.2242, 1e-3);
+    close(e.drivers.ebitdaGrowth + e.drivers.multiple + e.drivers.debtPaydown, 1, 1e-9);
+    has(ref('pe-paper-lbo', 'plbo-sensecheck'), 'about 22%', '14 to 15%', '34%');
+    close(Math.pow(2.7, 1 / 5) - 1, 0.22, 0.005);
+    close(Math.pow(1.5, 1 / 3) - 1, 0.145, 0.005);
+    close((2.7 - 1) / 5, 0.34, 1e-9);
+  });
+
+  it('investment banking', () => {
+    // Debt-funded capex: interest 10, depreciation 10, 25% tax.
+    const ni = -(10 + 10) * 0.75;
+    assert.equal(ni, -15);
+    assert.equal(ni + 10, -5); // cash
+    assert.equal(-10 + (ni + 10), 100 - 15 - 100); // change in assets = change in liabilities and equity
+    has(ref('ib', 'ib-acc-debt-capex'), 'net income down 15', 'cash down 5', 'PP&E 90', '85 higher');
+    // Deferred revenue: one month of a 12 subscription.
+    close(1 * 0.75 - 1, -0.25, 1e-12);
+    has(ref('ib', 'ib-acc-deferred'), 'net income up 0.75', 'cash is down 0.25', 'to 11');
+    // Premium against synergies.
+    close((40 * 0.75) / 0.1, 1000 * 0.3, 1e-9);
+    has(ref('ib', 'ib-deal-premium'), 'premium 300', 'worth 300');
+    // Shares against debt.
+    close(1 / 25, 0.04, 1e-12);
+    close(0.06 * 0.75, 0.045, 1e-12);
+    has(ref('ib', 'ib-deal-consideration'), '4% against 4.5%');
+  });
+
+  it('quant researcher', () => {
+    close(1 / Math.sqrt(2), 0.71, 0.005);
+    has(ref('quant-researcher', 'qr-p-corr'), 'about 0.71');
+    close(0.05 / 100, 0.0005, 1e-12);
+    has(ref('quant-researcher', 'qr-s-multiple'), 'about 5 look significant', '0.0005');
+  });
+
+  it('quant trader', () => {
+    assert.equal(0.15 * 240, 36);
+    assert.equal(48 * 48, 2304);
+    assert.equal(1000 / 16, 62.5);
+    close(0.35 * 0.6, 0.21, 1e-12);
+    close(7 / 11, 0.636, 0.001);
+    has(ref('quant-trader', 'qt-mm-quick2'), '36', '2,304', '62.5', '0.21', '63.6%');
+    close((4 / 52) * (3 / 51), 1 / 221, 1e-12);
+    close(1 - (48 / 52) * (47 / 51), 33 / 221, 1e-12);
+    close(33 / 221, 0.149, 0.001);
+    has(ref('quant-trader', 'qt-p-aces'), '1/221', '0.45%', '33/221', '14.9%', '220 to 1');
+    // Expected heads before the first tail.
+    let heads = 0;
+    for (let k = 1; k < 60; k++) heads += Math.pow(0.5, k);
+    close(heads, 1, 1e-9);
+    // One die known.
+    const sd1 = Math.sqrt(35 / 12);
+    close(sd1, 1.7, 0.05);
+    close(Math.sqrt(2) * sd1, 2.4, 0.05);
+    has(ref('quant-trader', 'qt-mk-onedie'), '8.5', 'between 6 and 11', 'about 1.7', 'about 2.4');
+    // Skewed bet.
+    const ev = 0.3 * 100 - 0.7 * 40;
+    close(ev, 2, 1e-9);
+    const sd = Math.sqrt(0.3 * 100 ** 2 + 0.7 * 40 ** 2 - ev ** 2);
+    close(sd, 64, 0.5);
+    close(0.3 - 0.7 / 2.5, 0.02, 1e-12);
+    close((sd / ev) ** 2, 1030, 5);
+    has(ref('quant-trader', 'qt-risk-skew'), '+2 per bet', 'about 64', '2% of bankroll', '1,030');
+  });
+
+  it('quant developer', () => {
+    assert.equal(1e6 / 2, 500_000);
+    close(2 / (1 - 0.8), 10, 1e-9);
+    has(ref('quant-developer', 'qd-m-throughput'), '500,000', '10 microseconds');
+    let noShared = 1;
+    for (let i = 0; i < 23; i++) noShared *= (365 - i) / 365;
+    close(1 - noShared, 0.507, 0.001);
+    close(Math.sqrt(2 * Math.log(2)), 1.2, 0.03);
+    close(Math.sqrt(2 * Math.log(2)) * 65536, 77_000, 500);
+    has(ref('quant-developer', 'qd-m-birthday'), '50.7%', '77,000', '65,536');
+  });
+
+  it('quant risk', () => {
+    close(10 * Math.sqrt(10), 31.6, 0.05);
+    has(ref('quant-risk', 'rq-var-scaling'), '31.6 million');
+    assert.equal(2 * -1.5, -3);
+    close(2 * 10e6 * 0.02 * 0.5, 200_000, 1e-6);
+    close(0.02 * 0.02, 0.0004, 1e-12);
+    has(ref('quant-risk', 'rq-credit-two'), '200,000', '0.04%', '2%');
+    close(250 * 0.01, 2.5, 1e-9);
+  });
+
+  it('desk quant', () => {
+    close(100 * 1.05, 105, 1e-9);
+    has(ref('quant-desk', 'dq-p-forward'), '105', 'profit of 2', '102');
+    close(0.16 / Math.sqrt(252), 0.01, 0.0005);
+    close(0.5 * 0.05 * 2 ** 2, 0.1, 1e-12);
+    has(ref('quant-desk', 'dq-d-breakeven'), 'roughly 1% a day', '0.10');
+    has(ref('quant-desk', 'dq-s-martingale'), '2 W dW + dt', 'W^2 - t is a martingale', '3 t squared');
+  });
+
+  it('private equity', () => {
+    assert.deepEqual([50 * 10, 50 * 10 * 0.02, 50 * 5, 510 - 250, 510 - 250 - 30], [500, 10, 250, 260, 230]);
+    close(260 / 510, 0.51, 0.005);
+    has(ref('pe-technicals', 'pt-sources-uses'), '510', 'debt 250', 'equity 260', '51%', '230');
+    close((150 - 60) / 40, 2.25, 1e-9);
+    close(Math.pow(2.25, 1 / 5) - 1, 0.18, 0.005);
+    close((150 - 40) / 60, 1.8, 0.04);
+    close(Math.pow(110 / 60, 1 / 5) - 1, 0.13, 0.005);
+    close((90 - 60) / 40, 0.75, 1e-9);
+    close((90 - 40) / 60, 0.83, 0.005);
+    has(ref('pe-technicals', 'pt-leverage-returns'), '2.25x', 'about 18%', '1.8x', '13%', '0.75x', '0.83x');
+    assert.equal((2000 - 1000) * 0.2, 200);
+    assert.equal((1000 - 400) * 0.2, 120);
+    has(ref('pe-technicals', 'pt-carry-math'), '200', '1,800', '1.8x', '120');
+    close(120 * 0.22, 26.4, 1e-9);
+    close(26.4 * 11, 290, 0.5);
+    has(ref('pe-case', 'pc-labs'), '26.4 million', '290 million');
+    close(90 * 0.25 * 8, 180, 1e-9);
+    has(ref('pe-case', 'pc-gyms'), '22.5 million', '180 million');
+  });
+});
