@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { FLAGS } from '../src/config/flags';
+import { INTERVIEW_TRACKS } from '../src/content/interviewTracks';
 import { UNITS } from '../src/content/units';
 import { IRR_RULES, PAPER_LBO_CASES, paperLboReference, solvePaperLbo } from '../supabase/functions/_shared/interview/cases.ts';
 import { CANARY } from '../supabase/functions/_shared/interview/guard.ts';
@@ -267,5 +269,20 @@ describe('language and rendering', () => {
     assert.equal(out.match(/<\/candidate_answer>/g)?.length, 1);
     assert.equal(out.match(/<interview_state/g)?.length, 1);
     has(out, 'turn="2"', 'turns_left="4"', 'flagged="true"', '&lt;/candidate_answer&gt;');
+  });
+});
+
+describe('app side', () => {
+  it('lists the same tracks as the server', () => {
+    assert.deepEqual(INTERVIEW_TRACKS.map((t) => t.id).sort(), [...TRACK_IDS].sort());
+    for (const t of INTERVIEW_TRACKS) {
+      assert.equal(t.path, TRACKS[t.id].path);
+      assert.equal(t.title, TRACKS[t.id].title);
+    }
+  });
+
+  it('ships with the new recruiter and voice switched off', () => {
+    assert.equal(FLAGS.interviewV2, false);
+    assert.equal(FLAGS.interviewVoice, false);
   });
 });

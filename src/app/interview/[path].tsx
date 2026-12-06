@@ -113,6 +113,9 @@ export default function InterviewChat() {
           ref={scroll}
           contentContainerStyle={styles.chat}
           onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
+          <Text variant="caption" color={colors.textMuted} style={styles.aiNotice}>
+            {t('chat.aiNotice')}
+          </Text>
           {messages.map((m, i) => (
             <View
               key={i}
@@ -184,6 +187,9 @@ function FeedbackView({ feedback, color }: { feedback: Feedback; color: string }
         <Section title={t('chat.wentWell')} items={feedback.strengths} icon="checkmark-circle" color={colors.success} />
         <Section title={t('chat.improve')} items={feedback.improvements} icon="arrow-up-circle" color={colors.warning} />
         <Section title={t('chat.review')} items={feedback.recommended_topics} icon="book" color={color} />
+        <Text variant="caption" color={colors.textMuted} style={styles.aiNotice}>
+          {t('chat.aiNotice')}
+        </Text>
         <Button title={t('report.open')} kind="secondary" onPress={() => router.replace('/report')} />
         <Button title={t('common.done')} onPress={() => router.back()} />
       </ScrollView>
@@ -232,6 +238,7 @@ const styles = StyleSheet.create({
   headerText: { flex: 1 },
   endBtn: { minHeight: 36, paddingHorizontal: spacing.md },
   chat: { padding: spacing.lg, gap: spacing.md },
+  aiNotice: { textAlign: 'center' },
   bubble: { maxWidth: '85%', padding: spacing.md, borderRadius: radius.lg },
   mine: { alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   theirs: { alignSelf: 'flex-start', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderBottomLeftRadius: 4 },

@@ -286,4 +286,8 @@ export const pt: Dictionary = {
   'report.sample': "Exemplo: assim fica seu relatório após as primeiras entrevistas.",
   'report.open': "Abrir relatório de progresso",
   'sprint.needAccount': "Crie primeiro uma conta grátis para vincular o sprint a você.",
+  'interview.soonTitle': 'Entrevistas por função',
+  'interview.soonText': 'Um entrevistador, perguntas e avaliação próprios para cada função, com perguntas de seguimento que reagem às tuas respostas.',
+  'interview.soonVoice': 'Modo de voz: responde em voz alta, com feedback sobre ritmo e bengalas',
+  'chat.aiNotice': 'Entrevistador de IA. As perguntas e o feedback são gerados por IA e podem conter erros.',
 };
