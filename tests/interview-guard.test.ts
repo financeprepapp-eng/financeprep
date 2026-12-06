@@ -171,6 +171,8 @@ describe('feedback normalisation', () => {
     assert.ok(quoteIsVerbatim('"cash rises by 2.5."', said));
     assert.ok(!quoteIsVerbatim('net income falls by 10', said));
     assert.ok(!quoteIsVerbatim('by 2.5', said), 'too short to count');
+    assert.ok(quoteIsVerbatim('Net income falls by 7.5 ... cash rises by 2.5', said), 'ellipsis');
+    assert.ok(!quoteIsVerbatim('Net income falls by 7.5 ... cash falls by 2.5', said));
   });
 
   for (const f of FIXTURES) {
@@ -202,6 +204,14 @@ describe('feedback normalisation', () => {
     assert.equal(comm.score, 3);
     assert.deepEqual(fb.recommended_topics.map((t) => t.id), ['risk']);
     assert.deepEqual(fb.recommended_topics[0].unitIds, ['q6', 'q9']);
+  });
+
+  it('caps scores by how much the candidate said', () => {
+    const top = { criteria: track.rubric.map((c) => ({ key: c.key, score: 5, evidence: 'a long enough answer', comment: '' })), summary: 's', confidence: 'high' };
+    const said = ['a long enough answer one', 'a long enough answer two', 'a long enough answer three'];
+    assert.deepEqual([0, 1, 2, 3].map((n) => normalizeFeedback(track, top, msgs(said.slice(0, n))).score), [0, 25, 50, 100]);
+    assert.equal(normalizeFeedback(track, top, msgs(said.slice(0, 2))).confidence, 'low');
+    assert.equal(normalizeFeedback(track, top, msgs(said)).confidence, 'high');
   });
 
   it('survives garbage from the model', () => {

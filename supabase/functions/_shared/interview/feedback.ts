@@ -9,7 +9,7 @@ import type { CriterionScore, Feedback, StoredMessage, Track } from './types.ts'
 export const DISCLAIMER =
   'AI-generated feedback. It can contain mistakes and is practice material, not a hiring decision or financial advice.';
 
-/** Fewer real answers than this and the result is marked low confidence with capped scores. */
+/** Fewer real answers than this and the result is marked low confidence with capped scores. Flagged manipulation attempts are not answers. */
 export const MIN_ANSWERS_TO_JUDGE = 3;
 const MIN_ANSWER_CHARS = 15;
 
@@ -20,11 +20,18 @@ const clampInt = (x: unknown, lo: number, hi: number, fallback: number) => {
 
 const norm = (s: string) => s.toLowerCase().replace(/[\s ]+/g, ' ').replace(/[“”„«»]/g, '"').replace(/[‘’]/g, "'").trim();
 
-/** True when the quote appears in one of the candidate's messages (ignoring case and spacing). */
+/**
+ * True when the quote appears in one of the candidate's messages (ignoring case, spacing and
+ * quote marks). A quote shortened with an ellipsis counts when every part appears.
+ */
 export function quoteIsVerbatim(quote: string, candidateTexts: string[]): boolean {
-  const q = norm(quote).replace(/^["'…. ]+|["'…. ]+$/g, '');
-  if (q.length < 8) return false;
-  return candidateTexts.some((t) => norm(t).includes(q));
+  const texts = candidateTexts.map(norm);
+  const parts = norm(quote)
+    .split(/\.{3,}|…|\[\.\.\.\]/)
+    .map((p) => p.replace(/^["' .,;:]+|["' .,;:]+$/g, ''))
+    .filter(Boolean);
+  if (parts.length === 0 || parts.some((p) => p.length < 8)) return false;
+  return texts.some((t) => parts.every((p) => t.includes(p)));
 }
 
 /** Weighted mean of 1-5 scores mapped to 0-100. */
@@ -66,7 +73,10 @@ export function realAnswerCount(messages: StoredMessage[]): number {
 export function normalizeFeedback(track: Track, raw: unknown, messages: StoredMessage[]): Feedback {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const answers = candidateAnswers(messages);
-  const thin = realAnswerCount(messages) < MIN_ANSWERS_TO_JUDGE;
+  const real = realAnswerCount(messages);
+  const thin = real < MIN_ANSWERS_TO_JUDGE;
+  // Too few answers cannot earn a good score: none -> 1, one -> at most 2, two -> at most 3.
+  const thinCap = Math.min(3, real + 1);
   const byKey = new Map<string, Record<string, unknown>>();
   for (const c of Array.isArray(r.criteria) ? r.criteria : []) {
     if (c && typeof c === 'object' && typeof (c as Record<string, unknown>).key === 'string') {
@@ -82,7 +92,7 @@ export function normalizeFeedback(track: Track, raw: unknown, messages: StoredMe
     const evidence = quote && quoteIsVerbatim(quote, answers) ? quote.slice(0, 300) : '';
     // A high score needs something the candidate actually said behind it.
     if (!evidence && score > 3) score = 3;
-    if (thin && score > 3) score = 3;
+    if (thin && score > thinCap) score = thinCap;
     return { key: c.key, label: c.label, score, evidence, comment: text(got?.comment, 400) };
   });
 

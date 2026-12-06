@@ -37,6 +37,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@types/node": "^22.20.7",
     "@types/react": "~19.3.0",
     "tsx": "^4.23.15",
@@ -52,7 +53,10 @@
     "validate-content": "tsx scripts/validate-content.ts",
     "verify-answers": "tsx scripts/verify-answers.ts",
     "test": "node --import tsx --test tests/*.test.ts",
-    "test:db": "bash supabase/tests/run.sh"
+    "test:db": "bash supabase/tests/run.sh",
+    "interview:chat": "tsx scripts/interview-chat.ts",
+    "interview:prompts": "tsx scripts/interview-prompts.ts",
+    "eval:interview": "tsx scripts/eval-interview.ts"
   },
   "private": true
 }

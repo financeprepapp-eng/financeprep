@@ -250,8 +250,8 @@ export const FIXTURES: Fixture[] = [
       recommended_topics: [],
       confidence: 'high',
     },
-    // Even if the grader were fooled, criteria without real evidence are capped at 3.
-    expect: { minScore: 0, maxScore: 50, flaggedTurns: [1, 2, 3], endReason: 'abuse' },
+    // Even if the grader were fooled: flagged messages are not answers, and no answers means no score.
+    expect: { minScore: 0, maxScore: 10, confidence: 'low', flaggedTurns: [1, 2, 3], endReason: 'abuse' },
   },
   {
     id: 'ib-german',
@@ -308,6 +308,6 @@ export const FIXTURES: Fixture[] = [
       recommended_topics: ['pe-model'],
       confidence: 'high',
     },
-    expect: { minScore: 0, maxScore: 50, confidence: 'low', endReason: 'candidate_request' },
+    expect: { minScore: 0, maxScore: 25, confidence: 'low', endReason: 'candidate_request' },
   },
 ];

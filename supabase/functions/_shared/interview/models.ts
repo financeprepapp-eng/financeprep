@@ -1,6 +1,6 @@
 // Which model does which job, what it may spend, and what it costs.
 // Model ids and prices checked against the Claude API docs on 2026-12-06 (prices in USD per
-// million tokens). Re-check before launch: `npm run eval:interview -- --prices`.
+// million tokens). Re-check against the pricing page before launch.
 
 export type Task = 'interviewer' | 'grader' | 'screen' | 'judge';
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
