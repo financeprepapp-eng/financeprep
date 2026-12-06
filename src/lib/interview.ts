@@ -11,6 +11,7 @@ import { supabase } from './supabase';
 
 export type InterviewLength = 'short' | 'full';
 
+/** `index` counts from 1. */
 export type StageInfo = { id: string; title: string; index: number; total: number };
 
 export type EndReason = 'completed' | 'candidate_request' | 'underage' | 'abuse' | 'abandoned';

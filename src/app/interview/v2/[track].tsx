@@ -192,9 +192,9 @@ export default function InterviewV2() {
       {stage && (
         <View style={styles.stage}>
           <Text variant="caption" color={colors.textMuted}>
-            {t('chat.stage', { i: stage.index + 1, n: stage.total, title: stage.title })}
+            {t('chat.stage', { i: stage.index, n: stage.total, title: stage.title })}
           </Text>
-          <ProgressBar value={(stage.index + 1) / stage.total} color={color} height={6} />
+          <ProgressBar value={stage.index / stage.total} color={color} height={6} />
         </View>
       )}
 
