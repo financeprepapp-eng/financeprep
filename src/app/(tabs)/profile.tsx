@@ -7,6 +7,7 @@ import { getPath } from '@/content';
 import { deviceLocale, LOCALE_NAMES, LOCALES, t as tr, useLocaleStore, useT, useLocale } from '@/i18n';
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { usePremium } from '@/lib/premium';
+import { useTabBarInset } from '@/lib/tabInset';
 import { useProgress, visibleStreak } from '@/store/progress';
 import { colors, pathColors, radius, shade, spacing, tint } from '@/theme';
 
@@ -23,6 +24,7 @@ function confirm(title: string, message: string, onYes: () => void) {
 
 export default function Profile() {
   const { session } = useAuth();
+  const inset = useTabBarInset();
   const t = useT();
   const locale = useLocale();
   const premium = usePremium();
@@ -31,7 +33,7 @@ export default function Profile() {
 
   return (
     <Screen edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, inset ? { paddingBottom: inset + 64 } : null]}>
         <View style={styles.header}>
           <View style={styles.avatar}>
             <Ionicons name="person" size={34} color={colors.white} />

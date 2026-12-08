@@ -9,6 +9,7 @@ import { Button, Chip, FadeIn, IconBadge, ProgressBar, Screen, Text, tap, type I
 import { getPath, isUnlocked, nextLesson, pathProgress, sectionsFor, type Section } from '@/content';
 import { useLocale, useT } from '@/i18n';
 import { dayKey } from '@/lib/date';
+import { useTabBarInset } from '@/lib/tabInset';
 import { dueMistakes, planDay, useProgress } from '@/store/progress';
 import { colors, pathColors, radius, shade, shadow, spacing } from '@/theme';
 
@@ -25,6 +26,7 @@ export default function Learn() {
   const startedOn = useProgress((s) => s.planStartedOn);
   const due = useMemo(() => dueMistakes(mistakes ?? {}, dayKey(), 99).length, [mistakes]);
   const day = planDay(startedOn ?? null, dayKey());
+  const inset = useTabBarInset();
   const t = useT();
   const locale = useLocale();
 
@@ -86,7 +88,7 @@ export default function Learn() {
         )}
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.content, inset ? { paddingBottom: inset + 96 } : null]} showsVerticalScrollIndicator={false}>
         <FadeIn>
           <View style={[styles.hero, { backgroundColor: accent, borderBottomColor: shade(accent, 0.3) }]}>
             <View style={[styles.heroBlob, { backgroundColor: shade(accent, -0.18) }]} />

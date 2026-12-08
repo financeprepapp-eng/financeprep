@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Glass } from '@/components/Glass';
 import { Confetti, CountUp, GlowPulse, SparkleBurst } from '@/components/effects';
 import { ExerciseView, exerciseHint, type AnswerState } from '@/components/exercises';
 import { Button, Chip, FadeIn, PopIn, ProgressBar, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
@@ -206,27 +207,29 @@ function Feedback({ correct, explanation, onNext }: { correct: boolean; explanat
     <Animated.View
       style={[
         styles.feedback,
-        {
-          backgroundColor: correct ? colors.successSoft : colors.dangerSoft,
-          transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [240, 0] }) }],
-        },
+        { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [240, 0] }) }] },
       ]}>
-      <View style={styles.feedbackTitle}>
-        <SparkleBurst play={correct}>
-          <PopIn delay={120}>
-            <View style={[styles.feedbackIcon, { backgroundColor: correct ? colors.success : colors.danger }]}>
-              <Ionicons name={correct ? 'checkmark' : 'close'} size={22} color={colors.white} />
-            </View>
-          </PopIn>
-        </SparkleBurst>
-        <Text variant="h2" color={fg}>
-          {title}
+      <Glass
+        style={styles.feedbackInner}
+        fallback={correct ? colors.successSoft : colors.dangerSoft}
+        tint={correct ? colors.successSoft : colors.dangerSoft}>
+        <View style={styles.feedbackTitle}>
+          <SparkleBurst play={correct}>
+            <PopIn delay={120}>
+              <View style={[styles.feedbackIcon, { backgroundColor: correct ? colors.success : colors.danger }]}>
+                <Ionicons name={correct ? 'checkmark' : 'close'} size={22} color={colors.white} />
+              </View>
+            </PopIn>
+          </SparkleBurst>
+          <Text variant="h2" color={fg}>
+            {title}
+          </Text>
+        </View>
+        <Text variant="small" color={fg}>
+          {explanation}
         </Text>
-      </View>
-      <Text variant="small" color={fg}>
-        {explanation}
-      </Text>
-      <Button title={t('common.continue')} kind={correct ? 'success' : 'danger'} onPress={onNext} />
+        <Button title={t('common.continue')} kind={correct ? 'success' : 'danger'} onPress={onNext} />
+      </Glass>
     </Animated.View>
   );
 }
@@ -350,11 +353,16 @@ const styles = StyleSheet.create({
   hintRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   footer: { padding: spacing.xl, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
   feedback: {
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    ...shadow(3),
+  },
+  feedbackInner: {
     padding: spacing.xl,
     gap: spacing.md,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
-    ...shadow(3),
+    overflow: 'hidden',
   },
   feedbackTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   feedbackIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
