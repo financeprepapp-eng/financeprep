@@ -1,94 +1,80 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { Button, FadeIn, PopIn, Screen, Text, type IconName } from '@/components/ui';
-import { useT, type MessageKey } from '@/i18n';
-import { colors, pathColors, radius, shade, shadow, spacing } from '@/theme';
+import { HORIZON_BG, HorizonGlow } from '@/components/HorizonGlow';
+import { FadeIn, Screen, Text, tap } from '@/components/ui';
+import { useT } from '@/i18n';
+import { radius, spacing } from '@/theme';
 
-const FEATURES: { icon: IconName; color: string; text: MessageKey }[] = [
-  { icon: 'flash', color: colors.xp, text: 'welcome.feature1' },
-  { icon: 'flame', color: colors.streak, text: 'welcome.feature2' },
-  { icon: 'chatbubbles', color: pathColors.ib, text: 'welcome.feature3' },
-];
-
+// Clean, dark first screen: real artwork, one line of copy, two clear actions.
 export default function Welcome() {
   const t = useT();
+  const { height } = useWindowDimensions();
   return (
     <Screen style={styles.screen}>
+      <StatusBar style="light" />
+      <HorizonGlow height={Math.min(560, height * 0.62)} />
       <View style={styles.hero}>
-        <PopIn>
-          <View style={styles.logoHalo}>
-            <View style={styles.logo}>
-              <Ionicons name="stats-chart" size={48} color={colors.white} />
-            </View>
+        <FadeIn delay={500} style={styles.brand}>
+          <View style={styles.mark}>
+            <Ionicons name="stats-chart" size={18} color={HORIZON_BG} />
           </View>
-        </PopIn>
-        <FadeIn delay={150} style={styles.heroText}>
-          <Text variant="display" style={styles.center}>
+          <Text variant="title" color="#FFFFFF" style={styles.wordmark}>
             FinancePrep
           </Text>
-          <Text color={colors.textMuted} style={styles.center}>
+        </FadeIn>
+        <FadeIn delay={650}>
+          <Text color="rgba(255,255,255,0.62)" style={styles.tagline}>
             {t('welcome.tagline')}
           </Text>
         </FadeIn>
-        <View style={styles.features}>
-          {FEATURES.map((f, i) => (
-            <FadeIn key={f.icon} delay={300 + i * 90} style={styles.feature}>
-              <View style={[styles.featureIcon, { backgroundColor: f.color }]}>
-                <Ionicons name={f.icon} size={18} color={colors.white} />
-              </View>
-              <Text variant="small" style={styles.flex}>
-                {t(f.text)}
-              </Text>
-            </FadeIn>
-          ))}
-        </View>
       </View>
-      <FadeIn delay={550} style={styles.actions}>
-        <Button title={t('welcome.start')} onPress={() => router.push('/onboarding')} />
-        <Button title={t('common.haveAccount')} kind="ghost" onPress={() => router.push('/sign-in')} />
+      <FadeIn delay={800} style={styles.actions}>
+        <Pill label={t('welcome.start')} solid onPress={() => router.push('/onboarding')} />
+        <Pill label={t('common.haveAccount')} onPress={() => router.push('/sign-in')} />
       </FadeIn>
     </Screen>
   );
 }
 
+function Pill({ label, solid, onPress }: { label: string; solid?: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      style={({ pressed }) => [
+        styles.pill,
+        solid ? styles.pillSolid : styles.pillGhost,
+        { opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
+      ]}>
+      <Text variant="bodyBold" color={solid ? HORIZON_BG : '#FFFFFF'}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  screen: { padding: spacing.xl, justifyContent: 'space-between' },
-  flex: { flex: 1 },
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl },
-  heroText: { gap: spacing.sm, alignItems: 'center' },
-  logoHalo: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: colors.primarySoft,
+  screen: { padding: spacing.xl, justifyContent: 'space-between', backgroundColor: HORIZON_BG },
+  hero: { flex: 1, justifyContent: 'center', paddingTop: '30%', alignItems: 'center', gap: spacing.md, paddingBottom: spacing.xxl },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  mark: {
+    width: 30,
+    height: 30,
+    borderRadius: 9,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logo: {
-    width: 100,
-    height: 100,
-    borderRadius: 30,
-    backgroundColor: colors.primary,
-    borderBottomWidth: 7,
-    borderBottomColor: shade(colors.primary),
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadow(2, colors.primary),
-  },
-  center: { textAlign: 'center' },
-  features: { alignSelf: 'stretch', gap: spacing.sm },
-  feature: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  featureIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  wordmark: { letterSpacing: -0.3 },
+  tagline: { textAlign: 'center', maxWidth: 320 },
   actions: { gap: spacing.sm },
+  pill: { minHeight: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
+  pillSolid: { backgroundColor: '#FFFFFF' },
+  pillGhost: { backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
 });

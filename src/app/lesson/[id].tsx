@@ -10,6 +10,7 @@ import { OFFER, sprintMode } from '@/config/offer';
 import { getLesson, type Exercise, type Lesson } from '@/content';
 import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
 import { dayKey } from '@/lib/date';
+import { useReducedMotion } from '@/lib/motion';
 import { usePremium } from '@/lib/premium';
 import { dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
 import { colors, radius, shade, shadow, spacing } from '@/theme';
@@ -72,6 +73,7 @@ export default function LessonScreen() {
   const doneCount = useRef(0);
   const [combo, setCombo] = useState(0);
   const shake = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
 
   if (isReview && found && found.lesson.exercises.length === 0) {
     return (
@@ -110,7 +112,7 @@ export default function LessonScreen() {
       setQueue((q) => [...q, exercise]);
       setCombo(0);
       shake.setValue(0);
-      Animated.sequence(
+      if (!reduced) Animated.sequence(
         [10, -10, 7, -7, 0].map((x) =>
           Animated.timing(shake, { toValue: x, duration: 60, useNativeDriver: nativeDriver })
         )
@@ -193,9 +195,11 @@ function Feedback({ correct, explanation, onNext }: { correct: boolean; explanat
   const slide = useRef(new Animated.Value(0)).current;
   const titleKey = useMemo(() => (correct ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'lesson.notQuite'), [correct]);
   const title = t(titleKey);
+  const reduced = useReducedMotion();
   useEffect(() => {
-    Animated.spring(slide, { toValue: 1, friction: 8, tension: 70, useNativeDriver: nativeDriver }).start();
-  }, [slide]);
+    if (reduced) slide.setValue(1);
+    else Animated.spring(slide, { toValue: 1, friction: 8, tension: 70, useNativeDriver: nativeDriver }).start();
+  }, [slide, reduced]);
   const fg = correct ? colors.successDark : colors.dangerDark;
   return (
     <Animated.View

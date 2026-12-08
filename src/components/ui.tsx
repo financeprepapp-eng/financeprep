@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useReducedMotion } from '@/lib/motion';
 import { colors, radius, shade, shadow, spacing, tint, type } from '@/theme';
 
 type Variant = keyof typeof type;
@@ -256,7 +257,12 @@ export function FadeIn({
   style?: StyleProp<ViewStyle>;
 }) {
   const v = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
   useEffect(() => {
+    if (reduced) {
+      v.setValue(1);
+      return;
+    }
     Animated.timing(v, {
       toValue: 1,
       duration: 380,
@@ -264,7 +270,7 @@ export function FadeIn({
       easing: Easing.out(Easing.cubic),
       useNativeDriver: nativeDriver,
     }).start();
-  }, [v, delay]);
+  }, [v, delay, reduced]);
   const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [from, 0] });
   return <Animated.View style={[style, { opacity: v, transform: [{ translateY }] }]}>{children}</Animated.View>;
 }
@@ -272,12 +278,17 @@ export function FadeIn({
 /** Springs children from small to full size on mount. */
 export function PopIn({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
   const v = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
   useEffect(() => {
+    if (reduced) {
+      v.setValue(1);
+      return;
+    }
     Animated.sequence([
       Animated.delay(delay),
       Animated.spring(v, { toValue: 1, friction: 5, tension: 120, useNativeDriver: nativeDriver }),
     ]).start();
-  }, [v, delay]);
+  }, [v, delay, reduced]);
   const scale = v.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] });
   const opacity = v.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] });
   return <Animated.View style={[style, { opacity, transform: [{ scale }] }]}>{children}</Animated.View>;
