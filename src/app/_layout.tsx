@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { useReducedMotion } from '@/lib/motion';
 import { configurePurchases } from '@/lib/purchases';
 import { syncProgress } from '@/lib/sync';
 import { useHydrated } from '@/store/hydration';
@@ -18,6 +19,7 @@ function Root() {
   const ready = hydrated && !loading;
   const userId = session?.user.id;
   const updatedAt = useProgress((s) => s.updatedAt);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -37,7 +39,13 @@ function Root() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.bg },
+          // Same slide on iOS and Android; no movement when the user asked to reduce motion.
+          animation: reduced ? 'none' : 'slide_from_right',
+        }}>
         <Stack.Screen name="lesson/[id]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
       </Stack>

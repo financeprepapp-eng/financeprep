@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Confetti, CountUp, GlowPulse, SparkleBurst } from '@/components/effects';
 import { ExerciseView, exerciseHint, type AnswerState } from '@/components/exercises';
 import { Button, Chip, FadeIn, PopIn, ProgressBar, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
 import { OFFER, sprintMode } from '@/config/offer';
@@ -211,11 +212,13 @@ function Feedback({ correct, explanation, onNext }: { correct: boolean; explanat
         },
       ]}>
       <View style={styles.feedbackTitle}>
-        <PopIn delay={120}>
-          <View style={[styles.feedbackIcon, { backgroundColor: correct ? colors.success : colors.danger }]}>
-            <Ionicons name={correct ? 'checkmark' : 'close'} size={22} color={colors.white} />
-          </View>
-        </PopIn>
+        <SparkleBurst play={correct}>
+          <PopIn delay={120}>
+            <View style={[styles.feedbackIcon, { backgroundColor: correct ? colors.success : colors.danger }]}>
+              <Ionicons name={correct ? 'checkmark' : 'close'} size={22} color={colors.white} />
+            </View>
+          </PopIn>
+        </SparkleBurst>
         <Text variant="h2" color={fg}>
           {title}
         </Text>
@@ -236,15 +239,21 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
     router.replace({ pathname: '/reminder', params: { xp: String(result.xp) } });
   };
   const perfect = result.score >= 1;
+  useEffect(() => {
+    if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  }, []);
   return (
     <Screen style={styles.complete}>
+      <Confetti count={perfect ? 48 : 30} />
       <View style={styles.completeBody}>
         <PopIn>
-          <View style={styles.trophyHalo}>
-            <View style={styles.trophy}>
-              <Ionicons name={perfect ? 'ribbon' : 'trophy'} size={60} color={colors.white} />
+          <GlowPulse color={colors.gold} size={190}>
+            <View style={styles.trophyHalo}>
+              <View style={styles.trophy}>
+                <Ionicons name={perfect ? 'ribbon' : 'trophy'} size={60} color={colors.white} />
+              </View>
             </View>
-          </View>
+          </GlowPulse>
         </PopIn>
         <FadeIn delay={200} style={styles.completeText}>
           <Text variant="display" style={styles.centerText}>
@@ -256,13 +265,13 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
         </FadeIn>
         <View style={styles.statsRow}>
           <FadeIn delay={350} style={styles.flex}>
-            <Stat icon="flash" color={colors.xp} label={t('lesson.xpEarned')} value={`+${result.xp}`} />
+            <Stat icon="flash" color={colors.xp} label={t('lesson.xpEarned')} value={result.xp} prefix="+" delay={450} />
           </FadeIn>
           <FadeIn delay={450} style={styles.flex}>
-            <Stat icon="locate" color={colors.success} label={t('lesson.accuracy')} value={`${Math.round(result.score * 100)}%`} />
+            <Stat icon="locate" color={colors.success} label={t('lesson.accuracy')} value={Math.round(result.score * 100)} suffix="%" delay={550} />
           </FadeIn>
           <FadeIn delay={550} style={styles.flex}>
-            <Stat icon="flame" color={colors.streak} label={t('lesson.streak')} value={`${result.streak.current}`} />
+            <Stat icon="flame" color={colors.streak} label={t('lesson.streak')} value={result.streak.current} delay={650} />
           </FadeIn>
         </View>
         {result.firstToday && (
@@ -280,7 +289,23 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
   );
 }
 
-function Stat({ icon, color, label, value }: { icon: keyof typeof Ionicons.glyphMap; color: string; label: string; value: string }) {
+function Stat({
+  icon,
+  color,
+  label,
+  value,
+  prefix,
+  suffix,
+  delay,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  color: string;
+  label: string;
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  delay?: number;
+}) {
   return (
     <View style={[styles.stat, { backgroundColor: color, borderColor: color, borderBottomColor: shade(color) }]}>
       <Text variant="caption" color={colors.white} style={styles.statLabel}>
@@ -288,9 +313,17 @@ function Stat({ icon, color, label, value }: { icon: keyof typeof Ionicons.glyph
       </Text>
       <View style={styles.statValue}>
         <Ionicons name={icon} size={18} color={color} />
-        <Text variant="h3" color={color}>
-          {value}
-        </Text>
+        <CountUp
+          value={value}
+          prefix={prefix}
+          suffix={suffix}
+          delay={delay}
+          render={(text) => (
+            <Text variant="h3" color={color}>
+              {text}
+            </Text>
+          )}
+        />
       </View>
     </View>
   );
