@@ -92,7 +92,7 @@ export default function InterviewChat() {
   return (
     <Screen>
       <View style={styles.header}>
-        <Pressable accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
         </Pressable>
         <View style={styles.headerText}>
@@ -151,6 +151,7 @@ export default function InterviewChat() {
             editable={!!sessionId && !busy}
           />
           <Pressable
+            accessibilityRole="button"
             accessibilityLabel={t('chat.send')}
             onPress={send}
             disabled={!input.trim() || busy || !sessionId}
