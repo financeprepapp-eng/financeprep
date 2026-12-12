@@ -9,6 +9,7 @@ import { diagnosticFor, foundationLessonIds } from '@/content/diagnostic';
 import { useLocale, useT, type MessageKey } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { dayKey } from '@/lib/date';
+import { shuffle } from '@/lib/shuffle';
 import { buildPlan, diagnosticSkips, useProgress, type Goal, type Level } from '@/store/progress';
 import { colors, pathColors, radius, shade, spacing, themed, tint } from '@/theme';
 
@@ -64,6 +65,8 @@ export default function Onboarding() {
   const paths = getPaths(locale);
   const chosen = paths.find((p) => p.id === path);
   const items = useMemo(() => (path ? diagnosticFor(path, locale) : []), [path, locale]);
+  // Random display order per question; answers stay indices into exercise.options.
+  const orders = useMemo(() => items.map((it) => shuffle(it.exercise.options.map((_, i) => i))), [items]);
   const item = items[pq];
   const correct = items.filter((it, i) => answers[i] === it.exercise.answer).length;
   // Skipped or wrong answers both mark the topic as weak.
@@ -235,7 +238,8 @@ export default function Onboarding() {
               {t('onb.diag.step', { n: pq + 1, total: items.length })}
             </Text>
             <Text variant="title">{item.exercise.prompt}</Text>
-            {item.exercise.options.map((o, i) => {
+            {(orders[pq] ?? []).map((i) => {
+              const o = item.exercise.options[i];
               const picked = answers[pq] === i;
               const right = i === item.exercise.answer;
               const color = checked ? (right ? colors.success : picked ? colors.danger : colors.border) : colors.xp;
