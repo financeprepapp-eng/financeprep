@@ -62,17 +62,40 @@ export const tint = (hex: string, amount = 0.88) => shade(hex, -amount);
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
 
+// Type ramp aligned with Apple's iOS text styles (HIG > Typography): Large Title 34,
+// Title 1 28, Title 2 22, Title 3 20, Headline/Body 17, Subheadline 15, Caption 12.
+// Weights stay heavier than system defaults for the playful look. Nothing goes below 11 pt.
 export const type = {
-  display: { fontSize: 34, fontWeight: '900' as const, lineHeight: 40, letterSpacing: -0.5 },
+  display: { fontSize: 34, fontWeight: '900' as const, lineHeight: 41, letterSpacing: -0.4 },
   title: { fontSize: 28, fontWeight: '800' as const, lineHeight: 34, letterSpacing: -0.3 },
   h2: { fontSize: 22, fontWeight: '800' as const, lineHeight: 28, letterSpacing: -0.2 },
-  h3: { fontSize: 18, fontWeight: '700' as const, lineHeight: 24 },
-  body: { fontSize: 16, fontWeight: '400' as const, lineHeight: 23 },
-  bodyBold: { fontSize: 16, fontWeight: '700' as const, lineHeight: 22 },
-  small: { fontSize: 14, fontWeight: '500' as const, lineHeight: 20 },
+  h3: { fontSize: 20, fontWeight: '700' as const, lineHeight: 25, letterSpacing: -0.1 },
+  body: { fontSize: 17, fontWeight: '400' as const, lineHeight: 24 },
+  bodyBold: { fontSize: 17, fontWeight: '700' as const, lineHeight: 22 },
+  small: { fontSize: 15, fontWeight: '500' as const, lineHeight: 20 },
   caption: { fontSize: 12, fontWeight: '700' as const, lineHeight: 16 },
   overline: { fontSize: 12, fontWeight: '800' as const, lineHeight: 16, letterSpacing: 1.2 },
 };
+
+/**
+ * Dynamic Type: how far each style may grow with the iOS text size setting.
+ * Body text may reach 200% (HIG accessibility minimum); large titles grow less so they
+ * still fit on one or two lines.
+ */
+export const maxFontScale: Record<keyof typeof type, number> = {
+  display: 1.4,
+  title: 1.5,
+  h2: 1.6,
+  h3: 1.8,
+  body: 2,
+  bodyBold: 2,
+  small: 2,
+  caption: 1.8,
+  overline: 1.6,
+};
+
+/** Apple's minimum comfortable hit target (HIG > Accessibility): 44 x 44 pt. */
+export const minTouch = 44;
 
 /** Soft elevation. Uses boxShadow on web, shadow props on iOS, elevation on Android. */
 export function shadow(level: 1 | 2 | 3 = 1, color = '#0D1B2E'): ViewStyle {

@@ -104,7 +104,7 @@ function SprintPaywall() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Pressable accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
         </Pressable>
       </View>
@@ -261,7 +261,7 @@ function TiersPaywall() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Pressable accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
         </Pressable>
       </View>

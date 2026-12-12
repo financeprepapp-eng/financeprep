@@ -89,6 +89,7 @@ export default function Interview() {
             ) : (
               ordered.map((p) => (
                 <Pressable
+                  accessibilityRole="button"
                   key={p.id}
                   onPress={() => {
                     tap();

@@ -135,6 +135,10 @@ export const en = {
   'profile.deleteFailed': 'Could not delete your account. Try again later.',
   'profile.localOnly': 'Your progress is only saved on this device.',
   'profile.reset': 'Reset progress on this device',
+  'profile.haptics': 'Haptics',
+  'profile.hapticsHint': 'Short vibrations for answers and buttons',
+  'profile.resetAction': 'Reset',
+  'profile.deleteAction': 'Delete',
   'profile.resetTitle': 'Reset progress?',
   'profile.resetText': 'This clears XP, streak and lessons on this device.',
 

@@ -49,7 +49,7 @@ export default function Report() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Pressable accessibilityLabel={t('common.close')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/learn'))} hitSlop={12}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/learn'))} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
         </Pressable>
         <Text variant="title">{t('report.title')}</Text>

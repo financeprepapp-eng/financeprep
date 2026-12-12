@@ -250,6 +250,7 @@ export default function InterviewV2() {
               editable={!busy}
             />
             <Pressable
+              accessibilityRole="button"
               accessibilityLabel={t('chat.send')}
               onPress={send}
               disabled={!input.trim() || busy}
@@ -267,7 +268,7 @@ function Header({ title, subtitle, right }: { title: string; subtitle?: string; 
   const t = useT();
   return (
     <View style={styles.header}>
-      <Pressable accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}>
         <Ionicons name="close" size={28} color={colors.textMuted} />
       </Pressable>
       <View style={styles.flex}>
