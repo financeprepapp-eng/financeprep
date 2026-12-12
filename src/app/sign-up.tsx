@@ -6,7 +6,7 @@ import { Button, Screen, Text } from '@/components/ui';
 import { useT } from '@/i18n';
 import { signUp } from '@/lib/auth';
 import { useProgress } from '@/store/progress';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themed } from '@/theme';
 
 export default function SignUp() {
   const t = useT();
@@ -27,6 +27,7 @@ export default function SignUp() {
       </View>
       <AuthForm
         submitLabel={t('common.createAccount')}
+        signUp
         onSubmit={async (email, password) => {
           const needsConfirm = await signUp(email, password);
           if (needsConfirm) return t('auth.confirmEmail');
@@ -48,7 +49,7 @@ export default function SignUp() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   screen: { padding: spacing.xl, gap: spacing.xl },
   header: { gap: spacing.sm, marginTop: spacing.xl },
-});
+}));

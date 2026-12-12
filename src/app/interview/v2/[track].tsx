@@ -31,7 +31,7 @@ import {
   type StageInfo,
 } from '@/lib/interview';
 import { errorKey, MAX_ANSWER_CHARS, type ChatError } from '@/lib/interviewUi';
-import { colors, pathColors, radius, spacing } from '@/theme';
+import { colors, pathColors, radius, spacing, themed } from '@/theme';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
@@ -250,6 +250,7 @@ export default function InterviewV2() {
               editable={!busy}
             />
             <Pressable
+              accessibilityRole="button"
               accessibilityLabel={t('chat.send')}
               onPress={send}
               disabled={!input.trim() || busy}
@@ -267,7 +268,7 @@ function Header({ title, subtitle, right }: { title: string; subtitle?: string; 
   const t = useT();
   return (
     <View style={styles.header}>
-      <Pressable accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}>
         <Ionicons name="close" size={28} color={colors.textMuted} />
       </Pressable>
       <View style={styles.flex}>
@@ -405,7 +406,8 @@ function List({ title, items, icon, color }: { title: string; items: string[]; i
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() =>
+  StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   centerRow: { flexDirection: 'row', justifyContent: 'center' },
@@ -467,4 +469,5 @@ const styles = StyleSheet.create({
   criterion: { gap: spacing.xs },
   criterionHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   item: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-});
+})
+);

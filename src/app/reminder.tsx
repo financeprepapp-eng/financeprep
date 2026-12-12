@@ -8,7 +8,7 @@ import { useT } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { setDailyReminder } from '@/lib/reminders';
 import { useProgress } from '@/store/progress';
-import { colors, radius, shade, spacing, tint } from '@/theme';
+import { colors, radius, shade, spacing, themed, tint } from '@/theme';
 
 // Asked after the first lesson, once the guest has seen the plan and one lesson.
 // Then account (guests) and the paywall.
@@ -58,7 +58,7 @@ export default function Reminder() {
                   tap();
                   setTime(x);
                 }}
-                style={[styles.option, on && { borderColor: colors.primary, borderBottomColor: shade(colors.primary), backgroundColor: tint(colors.primary, 0.92) }]}>
+                style={[styles.option, on && { borderColor: colors.primary, backgroundColor: tint(colors.primary, 0.92) }]}>
                 <Text variant="bodyBold">{x ?? t('onb.daily.off')}</Text>
               </Pressable>
             );
@@ -78,7 +78,7 @@ export default function Reminder() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   screen: { padding: spacing.xl, justifyContent: 'space-between' },
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
   center: { textAlign: 'center' },
@@ -89,10 +89,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.md,
     borderRadius: radius.lg,
-    borderWidth: 2,
-    borderBottomWidth: 5,
+    borderWidth: 1.5,
     borderColor: colors.border,
-    borderBottomColor: colors.borderStrong,
     backgroundColor: colors.surface,
   },
   notice: {
@@ -104,4 +102,4 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     alignSelf: 'stretch',
   },
-});
+}));

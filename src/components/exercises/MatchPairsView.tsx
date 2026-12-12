@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, tap } from '@/components/ui';
 import type { MatchPairs } from '@/content';
 import { shuffle } from '@/lib/shuffle';
-import { spacing } from '@/theme';
+import { spacing, themed } from '@/theme';
 
 import { pressedTile, tileBase, tileState, tileText, type TileState } from './tile';
 
@@ -43,7 +43,9 @@ export function MatchPairsView({ exercise, locked, onChange }: ExerciseProps<Mat
     const state: TileState = isWrong ? 'wrong' : done ? 'done' : sel ? 'selected' : 'idle';
     return (
       <Pressable
+        accessibilityRole="button"
         key={`${side}${idx}`}
+        accessibilityState={{ selected: sel, disabled: locked || done }}
         disabled={locked || done}
         onPress={() => {
           tap();
@@ -71,9 +73,9 @@ export function MatchPairsView({ exercise, locked, onChange }: ExerciseProps<Mat
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   cols: { flexDirection: 'row', gap: spacing.md },
   col: { flex: 1, gap: spacing.md },
   cell: { ...tileBase, minHeight: 68, justifyContent: 'center', padding: spacing.md },
   cellText: { textAlign: 'center', fontWeight: '600' },
-});
+}));

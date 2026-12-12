@@ -11,7 +11,7 @@ import { useLocale, useT } from '@/i18n';
 import { dayKey } from '@/lib/date';
 import { useTabBarInset } from '@/lib/tabInset';
 import { dueMistakes, planDay, useProgress } from '@/store/progress';
-import { colors, pathColors, radius, shade, shadow, spacing } from '@/theme';
+import { colors, pathColors, radius, shade, shadow, spacing, themed } from '@/theme';
 
 // Zigzag offsets so the path snakes like a trail.
 const ZIGZAG = [0, 40, 60, 40, 0, -40, -60, -40];
@@ -77,7 +77,7 @@ export default function Learn() {
                     tap();
                     setActivePath(p);
                   }}
-                  style={[styles.pathTab, on && { backgroundColor: pathColors[p], borderBottomColor: shade(pathColors[p]) }]}>
+                  style={[styles.pathTab, on && { backgroundColor: pathColors[p] }]}>
                   <Text variant="caption" color={on ? colors.white : colors.textMuted}>
                     {getPath(p, locale).short}
                   </Text>
@@ -90,9 +90,9 @@ export default function Learn() {
 
       <ScrollView contentContainerStyle={[styles.content, inset ? { paddingBottom: inset + 96 } : null]} showsVerticalScrollIndicator={false}>
         <FadeIn>
-          <View style={[styles.hero, { backgroundColor: accent, borderBottomColor: shade(accent, 0.3) }]}>
-            <View style={[styles.heroBlob, { backgroundColor: shade(accent, -0.18) }]} />
-            <View style={[styles.heroBlobSmall, { backgroundColor: shade(accent, 0.12) }]} />
+          <View style={[styles.hero, { backgroundColor: accent }]}>
+            <View style={[styles.heroBlob, { backgroundColor: shade(accent, -0.08) }]} />
+            <View style={[styles.heroBlobSmall, { backgroundColor: shade(accent, 0.06) }]} />
             <View style={styles.heroTop}>
               <View style={styles.heroIcon}>
                 <Ionicons name={path.icon as IconName} size={24} color={colors.white} />
@@ -118,9 +118,9 @@ export default function Learn() {
                 title={progress.done === 0 ? t('learn.start') : t('common.continue')}
                 icon="play"
                 kind="secondary"
-                color={shade(accent, 0.1)}
+                textColor={shade(accent, 0.15)}
                 onPress={() => open(next)}
-                style={styles.continue}
+                style={[styles.continue, { backgroundColor: colors.white, borderColor: colors.white }]}
               />
             )}
           </View>
@@ -220,7 +220,7 @@ function SectionView({
         const unitDone = unit.lessons.filter((l) => stateOf(section, l.id) === 'done').length;
         return (
           <View key={unit.id} style={styles.unit}>
-            <View style={[styles.unitBanner, compact && styles.unitBannerCompact, { backgroundColor: color, borderBottomColor: shade(color, 0.28) }]}>
+            <View style={[styles.unitBanner, compact && styles.unitBannerCompact, { backgroundColor: color }]}>
               <View style={styles.flex}>
                 <Text variant="overline" color="rgba(255,255,255,0.8)">
                   {t('learn.unit', { n: u + 1, done: unitDone, total: unit.lessons.length })}
@@ -273,17 +273,15 @@ function SectionView({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   review: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radius.xl,
-    borderWidth: 2,
-    borderBottomWidth: 5,
+    borderWidth: 1.5,
     borderColor: colors.border,
-    borderBottomColor: colors.borderStrong,
     backgroundColor: colors.surface,
   },
   reviewBtn: { minHeight: 40, paddingHorizontal: spacing.md },
@@ -307,7 +305,6 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceAlt,
-    borderBottomWidth: 3,
     borderBottomColor: colors.border,
   },
   content: { padding: spacing.lg, gap: spacing.xxl, paddingBottom: 96 },
@@ -315,7 +312,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     padding: spacing.xl,
     gap: spacing.md,
-    borderBottomWidth: 6,
     overflow: 'hidden',
     ...shadow(2),
   },
@@ -342,7 +338,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     borderRadius: radius.lg,
     padding: spacing.lg,
-    borderBottomWidth: 5,
   },
   unitBannerCompact: { padding: spacing.md },
   draftTag: {
@@ -360,4 +355,4 @@ const styles = StyleSheet.create({
   forkHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   branchRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
   branchCol: { flex: 1 },
-});
+}));

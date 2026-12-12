@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, tap } from '@/components/ui';
 import type { MultipleChoice } from '@/content';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themed } from '@/theme';
 
 import { pressedTile, tileBase, tileState, tileText, type TileState } from './tile';
 import type { ExerciseProps } from './types';
@@ -53,16 +53,16 @@ export function MultipleChoiceView({ exercise, locked, onChange }: ExerciseProps
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   list: { gap: spacing.md },
   option: { ...tileBase, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   badge: {
     width: 30,
     height: 30,
     borderRadius: 9,
-    borderWidth: 2,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: { flex: 1 },
-});
+}));

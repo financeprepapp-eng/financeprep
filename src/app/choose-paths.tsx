@@ -8,7 +8,7 @@ import { getPaths, type PathId } from '@/content';
 import { useLocale, useT } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { useProgress } from '@/store/progress';
-import { colors, pathColors, radius, shade, spacing, tint } from '@/theme';
+import { colors, pathColors, radius, shade, spacing, themed, tint } from '@/theme';
 
 export default function ChoosePaths() {
   const { session } = useAuth();
@@ -46,7 +46,7 @@ export default function ChoosePaths() {
                 onPress={() => toggle(p.id)}
                 style={({ pressed }) => [
                   styles.option,
-                  on && { borderColor: c, borderBottomColor: shade(c), backgroundColor: tint(c, 0.92) },
+                  on && { borderColor: c, backgroundColor: tint(c, 0.92) },
                   pressed && styles.pressed,
                 ]}>
                 <IconBadge name={p.icon as IconName} color={c} size={52} />
@@ -78,7 +78,7 @@ export default function ChoosePaths() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   content: { padding: spacing.xl, gap: spacing.sm },
   list: { marginTop: spacing.lg, gap: spacing.md },
   option: {
@@ -87,14 +87,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radius.xl,
-    borderWidth: 2,
-    borderBottomWidth: 5,
+    borderWidth: 1.5,
     borderColor: colors.border,
-    borderBottomColor: colors.borderStrong,
     backgroundColor: colors.surface,
   },
-  pressed: { borderBottomWidth: 2, marginTop: 3 },
+  pressed: { opacity: 0.8 },
   optionText: { flex: 1, gap: 2 },
   branches: { marginTop: spacing.xs },
   footer: { padding: spacing.xl, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
-});
+}));

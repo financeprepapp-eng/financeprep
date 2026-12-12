@@ -20,6 +20,9 @@ const OFFER_MODE: 'sprint' | 'tiers' = 'sprint';
 const SPRINT_MOCKS = 5;
 const FREE_MOCKS = 1;
 const SESSIONS_PER_MONTH = { free: 1, premium: 20 };
+// Rate limit: model calls per user per minute (stops scripted abuse and cost spikes).
+const CALLS_PER_MINUTE = 6;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -28,9 +31,17 @@ const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+const securityHeaders = {
+  'X-Content-Type-Options': 'nosniff',
+  'Cache-Control': 'no-store',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+};
+
+/** Errors safe to show the user. Anything else becomes a generic message (no internals leak). */
+class UserError extends Error {}
 
 function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+  return new Response(JSON.stringify(body), { status, headers: { ...cors, ...securityHeaders, 'Content-Type': 'application/json' } });
 }
 
 type Body = (
@@ -93,7 +104,7 @@ async function callModel(
     ...extra,
   });
   await logUsage(userId, feature, response.usage, session.id);
-  if (response.stop_reason === 'refusal') throw new Error('The interviewer could not answer that. Try rephrasing.');
+  if (response.stop_reason === 'refusal') throw new UserError('The interviewer could not answer that. Try rephrasing.');
   const text = response.content
     .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')
     .map((b) => b.text)
@@ -188,11 +199,22 @@ Deno.serve(async (req) => {
     return json({ error: 'Invalid JSON' }, 400);
   }
 
-  const language = body.language && LANGUAGES.has(body.language) ? body.language : 'English';
+  if (!body || typeof body !== 'object' || typeof body.action !== 'string') return json({ error: 'Invalid request' }, 400);
+  if (body.action !== 'start' && (typeof body.sessionId !== 'string' || !UUID.test(body.sessionId))) {
+    return json({ error: 'Session not found' }, 404);
+  }
+  const language = typeof body.language === 'string' && LANGUAGES.has(body.language) ? body.language : 'English';
 
   try {
+    const { count: recent } = await admin
+      .from('ai_usage')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .gte('created_at', new Date(Date.now() - 60_000).toISOString());
+    if ((recent ?? 0) >= CALLS_PER_MINUTE) return json({ error: 'Too many requests. Wait a minute.', code: 'rate_limit' }, 429);
+
     if (body.action === 'start') {
-      if (!(body.path in PERSONAS)) return json({ error: 'Unknown path' }, 400);
+      if (typeof body.path !== 'string' || !Object.hasOwn(PERSONAS, body.path)) return json({ error: 'Unknown path' }, 400);
       const { left, premium } = await mocksLeft(user.id);
       if (left <= 0) {
         return json({ error: premium ? 'All mock interviews of your plan are used.' : 'Free mock interview used.', code: 'limit', premium }, 402);
@@ -227,7 +249,7 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === 'reply') {
-      const message = (body.message ?? '').trim().slice(0, MAX_MESSAGE_CHARS);
+      const message = (typeof body.message === 'string' ? body.message : '').trim().slice(0, MAX_MESSAGE_CHARS);
       if (!message) return json({ error: 'Empty message' }, 400);
       await admin.from('interview_messages').insert({ session_id: session.id, user_id: user.id, role: 'user', content: message });
       const { count } = await admin
@@ -247,6 +269,6 @@ Deno.serve(async (req) => {
     return json({ error: 'Unknown action' }, 400);
   } catch (e) {
     console.error(e);
-    return json({ error: e instanceof Error ? e.message : 'Server error' }, 500);
+    return json({ error: e instanceof UserError ? e.message : 'Something went wrong. Try again.' }, 500);
   }
 });

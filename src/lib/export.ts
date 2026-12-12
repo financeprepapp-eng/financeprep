@@ -1,0 +1,54 @@
+import { Platform, Share } from 'react-native';
+
+import { supabase } from './supabase';
+
+/**
+ * Collects everything the server stores about the signed-in user (GDPR Art. 15/20, Swiss FADP Art. 25/28)
+ * as one JSON document. Row Level Security limits every query to the user's own rows.
+ */
+export async function collectMyData(): Promise<string> {
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || !auth.user) throw authError ?? new Error('Not signed in');
+  const id = auth.user.id;
+
+  const [profile, lessons, sessions, messages, usage] = await Promise.all([
+    supabase.from('profiles').select('*').eq('id', id).maybeSingle(),
+    supabase.from('lesson_progress').select('*').eq('user_id', id),
+    supabase.from('interview_sessions').select('*').eq('user_id', id),
+    supabase.from('interview_messages').select('*').eq('user_id', id).order('id'),
+    supabase.from('ai_usage').select('*').eq('user_id', id),
+  ]);
+  const failed = [profile, lessons, sessions, messages, usage].find((r) => r.error);
+  if (failed?.error) throw failed.error;
+
+  return JSON.stringify(
+    {
+      exported_at: new Date().toISOString(),
+      account: { id, email: auth.user.email, created_at: auth.user.created_at, last_sign_in_at: auth.user.last_sign_in_at },
+      profile: profile.data,
+      lesson_progress: lessons.data,
+      interview_sessions: sessions.data,
+      interview_messages: messages.data,
+      ai_usage: usage.data,
+      note: 'Progress you made as a guest and your settings are stored only on your device and are not included.',
+    },
+    null,
+    2
+  );
+}
+
+/** Lets the user save or send their data export: a file download on web, the share sheet on phones. */
+export async function exportMyData() {
+  const json = await collectMyData();
+  const name = `financeprep-data-${new Date().toISOString().slice(0, 10)}.json`;
+  if (Platform.OS === 'web') {
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(url);
+    return;
+  }
+  await Share.share({ title: name, message: json });
+}

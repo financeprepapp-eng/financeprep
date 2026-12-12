@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { PurchasesPackage } from 'react-native-purchases';
 
+import { LegalLinks } from '@/components/LegalLinks';
 import { Button, Screen, Text, tap } from '@/components/ui';
 import { OFFER, sprintMode } from '@/config/offer';
 import { useAuth } from '@/lib/auth';
 import { useT, type MessageKey } from '@/i18n';
 import { buy, getPackages, purchasesAvailable, restore, sprintPackage, tierOf, type Tier } from '@/lib/purchases';
-import { colors, radius, spacing, tint } from '@/theme';
+import { colors, radius, spacing, themed, tint } from '@/theme';
 
 type Icon = keyof typeof Ionicons.glyphMap;
 
@@ -104,7 +105,7 @@ function SprintPaywall() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Pressable accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
         </Pressable>
       </View>
@@ -169,6 +170,7 @@ function SprintPaywall() {
             <Text variant="caption" color={colors.textMuted} style={styles.center}>
               {t('sprint.oneTime')}
             </Text>
+            <LegalLinks docs={['terms', 'privacy', 'refund']} />
           </View>
         )}
         {(onboarding || from === 'limit') && (
@@ -261,7 +263,7 @@ function TiersPaywall() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Pressable accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
         </Pressable>
       </View>
@@ -360,6 +362,7 @@ function TiersPaywall() {
             <Text variant="caption" color={colors.textMuted} style={styles.center}>
               {t('paywall.renews')}
             </Text>
+            <LegalLinks docs={['terms', 'privacy', 'refund']} />
           </View>
         )}
         {onboarding && (
@@ -375,7 +378,7 @@ function TiersPaywall() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   content: { padding: spacing.xl, gap: spacing.lg },
   badge: {
@@ -394,8 +397,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.lg,
     borderRadius: radius.lg,
-    borderWidth: 2,
-    borderBottomWidth: 5,
+    borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
@@ -407,9 +409,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: spacing.lg,
     borderRadius: radius.lg,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   planOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-});
+}));

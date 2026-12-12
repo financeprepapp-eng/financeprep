@@ -12,7 +12,7 @@ import { useAuth } from '@/lib/auth';
 import { usePremium } from '@/lib/premium';
 import { useTabBarInset } from '@/lib/tabInset';
 import { useProgress } from '@/store/progress';
-import { colors, pathColors, radius, spacing, tint } from '@/theme';
+import { colors, pathColors, radius, spacing, themed, tint } from '@/theme';
 
 const PERSONA: Record<PathId, MessageKey> = {
   ib: 'interview.persona.ib',
@@ -91,6 +91,7 @@ export default function Interview() {
             ) : (
               ordered.map((p) => (
                 <Pressable
+                  accessibilityRole="button"
                   key={p.id}
                   onPress={() => {
                     tap();
@@ -147,7 +148,7 @@ export default function Interview() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 64 },
   card: { gap: spacing.sm },
   notice: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoft },
@@ -159,13 +160,11 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radius.xl,
-    borderWidth: 2,
-    borderBottomWidth: 5,
+    borderWidth: 1.5,
     borderColor: colors.border,
-    borderBottomColor: colors.borderStrong,
     backgroundColor: colors.surface,
   },
-  pressed: { borderBottomWidth: 2, marginTop: 3 },
+  pressed: { opacity: 0.8 },
   go: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, gap: 2 },
   pathHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -181,4 +180,4 @@ const styles = StyleSheet.create({
   soonRow: { gap: spacing.xs },
   soonChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   soonVoice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-});
+}));

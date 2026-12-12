@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Glass } from '@/components/Glass';
 import { Confetti, CountUp, GlowPulse, SparkleBurst } from '@/components/effects';
@@ -12,10 +11,11 @@ import { OFFER, sprintMode } from '@/config/offer';
 import { getLesson, type Exercise, type Lesson } from '@/content';
 import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
 import { dayKey } from '@/lib/date';
+import { haptics } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
 import { usePremium } from '@/lib/premium';
 import { dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
-import { colors, radius, shade, shadow, spacing } from '@/theme';
+import { colors, ink, radius, shade, shadow, spacing, themed } from '@/theme';
 
 const HINT_ICON: Record<Exercise['type'], IconName> = {
   mc: 'list',
@@ -36,9 +36,10 @@ function reviewLesson(mistakes: Mistakes, locale: Locale, title: string): Lesson
   return { id: REVIEW, title, exercises };
 }
 
+/** Result haptic: system success/error patterns, used only for their documented meaning. */
 function buzz(ok: boolean) {
-  if (Platform.OS === 'web') return;
-  Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {});
+  if (ok) haptics.success();
+  else haptics.error();
 }
 
 export default function LessonScreen() {
@@ -138,6 +139,7 @@ export default function LessonScreen() {
     <Screen>
       <View style={styles.top}>
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel={t('lesson.close')}
           onPress={() => (onboarding === '1' ? router.replace('/learn') : router.back())} hitSlop={12} style={styles.close}>
           <Ionicons name="close" size={24} color={colors.textMuted} />
@@ -149,7 +151,7 @@ export default function LessonScreen() {
           <PopIn key={combo}>
             <View style={styles.combo}>
               <Ionicons name="flame" size={16} color={colors.streak} />
-              <Text variant="caption" color={colors.streak}>
+              <Text variant="caption" color={ink(colors.streak)}>
                 {combo}
               </Text>
             </View>
@@ -157,7 +159,7 @@ export default function LessonScreen() {
         )}
       </View>
 
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
         <FadeIn key={`${exercise.id}-${pos}-head`} style={styles.head}>
           <View style={styles.hintRow}>
             <Chip
@@ -243,7 +245,7 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
   };
   const perfect = result.score >= 1;
   useEffect(() => {
-    if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    haptics.success();
   }, []);
   return (
     <Screen style={styles.complete}>
@@ -310,7 +312,7 @@ function Stat({
   delay?: number;
 }) {
   return (
-    <View style={[styles.stat, { backgroundColor: color, borderColor: color, borderBottomColor: shade(color) }]}>
+    <View style={[styles.stat, { backgroundColor: color, borderColor: color }]}>
       <Text variant="caption" color={colors.white} style={styles.statLabel}>
         {label}
       </Text>
@@ -332,7 +334,7 @@ function Stat({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
   flex: { flex: 1 },
   centerText: { textAlign: 'center' },
@@ -382,13 +384,11 @@ const styles = StyleSheet.create({
     height: 110,
     borderRadius: 55,
     backgroundColor: colors.gold,
-    borderBottomWidth: 8,
-    borderBottomColor: shade(colors.gold, 0.25),
     alignItems: 'center',
     justifyContent: 'center',
   },
   statsRow: { flexDirection: 'row', gap: spacing.md, alignSelf: 'stretch' },
-  stat: { borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 5, overflow: 'hidden' },
+  stat: { borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
   statLabel: { textAlign: 'center', paddingVertical: 4 },
   statValue: {
     flexDirection: 'row',
@@ -400,4 +400,4 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: radius.lg - 2,
     borderBottomRightRadius: radius.lg - 2,
   },
-});
+}));

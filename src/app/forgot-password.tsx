@@ -5,7 +5,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { Button, Screen, Text } from '@/components/ui';
 import { useT } from '@/i18n';
 import { resetPassword } from '@/lib/auth';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themed } from '@/theme';
 
 export default function ForgotPassword() {
   const t = useT();
@@ -54,7 +54,7 @@ export default function ForgotPassword() {
 }
 
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   screen: { padding: spacing.xl, gap: spacing.md },
   header: { gap: spacing.sm, marginTop: spacing.xl, marginBottom: spacing.md },
   input: {
@@ -67,4 +67,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.text,
   },
-});
+}));

@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useReducedTransparency } from '@/lib/motion';
+import { scheme, themed } from '@/theme';
 
 const nativeGlass = Platform.OS === 'ios' && isLiquidGlassAvailable();
 
@@ -37,7 +38,7 @@ export function Glass({
   const glass = useGlass();
   if (glass && nativeGlass) {
     return (
-      <GlassView style={style} glassEffectStyle="regular" tintColor={tint} isInteractive={interactive} colorScheme="light">
+      <GlassView style={style} glassEffectStyle="regular" tintColor={tint} isInteractive={interactive} colorScheme={scheme}>
         {children}
       </GlassView>
     );
@@ -59,22 +60,26 @@ function withAlpha(hex: string, a: number) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 }
 
-const styles = StyleSheet.create({
-  web: {
-    backgroundColor: 'rgba(255, 255, 255, 0.62)',
-    // react-native-web passes these through to CSS.
-    backdropFilter: 'blur(24px) saturate(180%)',
-    borderColor: 'rgba(255, 255, 255, 0.7)',
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
-  } as ViewStyle,
-  // Soft specular highlight along the top edge, like light catching glass.
-  webHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-  },
+// Rebuilt per light/dark scheme: a light frosted pane, or a dark smoked one.
+const styles = themed(() => {
+  const dark = scheme === 'dark';
+  return StyleSheet.create({
+    web: {
+      backgroundColor: dark ? 'rgba(18, 24, 33, 0.66)' : 'rgba(255, 255, 255, 0.62)',
+      // react-native-web passes these through to CSS.
+      backdropFilter: 'blur(24px) saturate(180%)',
+      borderColor: dark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 255, 255, 0.7)',
+      borderWidth: StyleSheet.hairlineWidth,
+      overflow: 'hidden',
+    } as ViewStyle,
+    // Soft specular highlight along the top edge, like light catching glass.
+    webHighlight: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      height: 1,
+      backgroundColor: dark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.9)',
+    },
+  });
 });

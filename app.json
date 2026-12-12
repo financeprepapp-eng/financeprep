@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "financeprep",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.financeprep.app",
@@ -36,6 +36,7 @@
           "imageWidth": 76
         }
       ],
+      "expo-secure-store",
       "expo-notifications"
     ],
     "experiments": {

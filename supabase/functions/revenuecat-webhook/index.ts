@@ -16,6 +16,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ACTIVE = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANCELLATION', 'NON_RENEWING_PURCHASE', 'CANCELLATION', 'BILLING_ISSUE', 'SUBSCRIPTION_EXTENDED', 'TEMPORARY_ENTITLEMENT_GRANT']);
 const ENDED = new Set(['EXPIRATION']);
 
+/** Constant-time compare, so the secret can't be guessed via response timing. */
+function safeEqual(a: string, b: string) {
+  const x = new TextEncoder().encode(a);
+  const y = new TextEncoder().encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return diff === 0;
+}
+
 type RcEvent = {
   type: string;
   app_user_id?: string;
@@ -32,7 +41,7 @@ type Update = { is_premium: boolean; premium_until: string | null; plan?: string
 Deno.serve(async (req) => {
   const expected = Deno.env.get('REVENUECAT_WEBHOOK_AUTH');
   const got = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!expected || got !== expected) return new Response('Unauthorized', { status: 401 });
+  if (!expected || !safeEqual(got, expected)) return new Response('Unauthorized', { status: 401 });
 
   let event: RcEvent;
   try {
