@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
-import { Platform, type ColorValue } from 'react-native';
+import { Platform, StyleSheet, type ColorValue } from 'react-native';
 
+import { Glass, useGlass } from '@/components/Glass';
 import { useT } from '@/i18n';
 import { colors } from '@/theme';
 
@@ -20,13 +21,19 @@ const icon =
 
 export default function TabsLayout() {
   const t = useT();
+  // With glass the bar floats over the content (so it has something to blur);
+  // screens add its height as bottom padding via useTabBarInset().
+  const glass = useGlass();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 1 },
+        tabBarStyle: glass
+          ? { position: 'absolute', backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0 }
+          : { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 1 },
+        tabBarBackground: glass ? () => <Glass style={StyleSheet.absoluteFill} fallback={colors.surface} /> : undefined,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
       }}>
       <Tabs.Screen name="learn" options={{ title: t('tabs.learn'), tabBarIcon: icon('graduationcap.fill', 'school', 'school-outline') }} />

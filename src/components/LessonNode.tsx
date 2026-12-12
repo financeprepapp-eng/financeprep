@@ -4,6 +4,7 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, nativeDriver, tap } from '@/components/ui';
 import { useT } from '@/i18n';
+import { useReducedMotion } from '@/lib/motion';
 import { colors, shade, shadow, themed, tint } from '@/theme';
 
 export type NodeState = 'done' | 'current' | 'open' | 'locked';
@@ -36,8 +37,9 @@ export function LessonNode({
 
   const pulse = useRef(new Animated.Value(0)).current;
   const bob = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
   useEffect(() => {
-    if (!current) return;
+    if (!current || reduced) return;
     const p = Animated.loop(
       Animated.timing(pulse, { toValue: 1, duration: 1600, easing: Easing.out(Easing.quad), useNativeDriver: nativeDriver })
     );
@@ -53,7 +55,7 @@ export function LessonNode({
       p.stop();
       b.stop();
     };
-  }, [current, pulse, bob]);
+  }, [current, reduced, pulse, bob]);
 
   const halo = size + 22;
 

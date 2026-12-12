@@ -11,6 +11,7 @@ import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { exportMyData } from '@/lib/export';
 import { haptics, useHapticsStore } from '@/lib/haptics';
 import { usePremium } from '@/lib/premium';
+import { useTabBarInset } from '@/lib/tabInset';
 import { THEME_CHOICES, useThemeStore, type ThemeChoice } from '@/lib/theme';
 import { useProgress, visibleStreak } from '@/store/progress';
 import { colors, minTouch, pathColors, radius, shadow, spacing, themed, tint } from '@/theme';
@@ -33,6 +34,7 @@ function confirm(title: string, message: string, action: string, onYes: () => vo
 
 export default function Profile() {
   const { session } = useAuth();
+  const inset = useTabBarInset();
   const t = useT();
   const locale = useLocale();
   const premium = usePremium();
@@ -41,7 +43,7 @@ export default function Profile() {
 
   return (
     <Screen edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, inset ? { paddingBottom: inset + 64 } : null]}>
         <View style={styles.header}>
           <View style={styles.avatar}>
             <Ionicons name="person" size={34} color={colors.white} />

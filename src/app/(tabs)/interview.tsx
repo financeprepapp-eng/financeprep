@@ -10,6 +10,7 @@ import { useLocale, useT, type MessageKey } from '@/i18n';
 import { sprintMode } from '@/config/offer';
 import { useAuth } from '@/lib/auth';
 import { usePremium } from '@/lib/premium';
+import { useTabBarInset } from '@/lib/tabInset';
 import { useProgress } from '@/store/progress';
 import { colors, pathColors, radius, spacing, themed, tint } from '@/theme';
 
@@ -21,6 +22,7 @@ const PERSONA: Record<PathId, MessageKey> = {
 
 export default function Interview() {
   const { session } = useAuth();
+  const inset = useTabBarInset();
   const t = useT();
   const locale = useLocale();
   const premium = usePremium();
@@ -29,7 +31,7 @@ export default function Interview() {
 
   return (
     <Screen edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, inset ? { paddingBottom: inset + 64 } : null]}>
         <View style={styles.hero}>
           <IconBadge name="sparkles" color={colors.navySoft} size={52} />
           <View style={styles.flex}>

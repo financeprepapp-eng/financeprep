@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Glass } from '@/components/Glass';
+import { Confetti, CountUp, GlowPulse, SparkleBurst } from '@/components/effects';
 import { ExerciseView, exerciseHint, type AnswerState } from '@/components/exercises';
 import { Button, Chip, FadeIn, PopIn, ProgressBar, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
 import { OFFER, sprintMode } from '@/config/offer';
@@ -10,6 +12,7 @@ import { getLesson, type Exercise, type Lesson } from '@/content';
 import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
 import { dayKey } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
+import { useReducedMotion } from '@/lib/motion';
 import { usePremium } from '@/lib/premium';
 import { dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
 import { colors, ink, radius, shade, shadow, spacing, themed } from '@/theme';
@@ -73,6 +76,7 @@ export default function LessonScreen() {
   const doneCount = useRef(0);
   const [combo, setCombo] = useState(0);
   const shake = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
 
   if (isReview && found && found.lesson.exercises.length === 0) {
     return (
@@ -111,7 +115,7 @@ export default function LessonScreen() {
       setQueue((q) => [...q, exercise]);
       setCombo(0);
       shake.setValue(0);
-      Animated.sequence(
+      if (!reduced) Animated.sequence(
         [10, -10, 7, -7, 0].map((x) =>
           Animated.timing(shake, { toValue: x, duration: 60, useNativeDriver: nativeDriver })
         )
@@ -195,33 +199,39 @@ function Feedback({ correct, explanation, onNext }: { correct: boolean; explanat
   const slide = useRef(new Animated.Value(0)).current;
   const titleKey = useMemo(() => (correct ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'lesson.notQuite'), [correct]);
   const title = t(titleKey);
+  const reduced = useReducedMotion();
   useEffect(() => {
-    Animated.spring(slide, { toValue: 1, friction: 8, tension: 70, useNativeDriver: nativeDriver }).start();
-  }, [slide]);
+    if (reduced) slide.setValue(1);
+    else Animated.spring(slide, { toValue: 1, friction: 8, tension: 70, useNativeDriver: nativeDriver }).start();
+  }, [slide, reduced]);
   const fg = correct ? colors.successDark : colors.dangerDark;
   return (
     <Animated.View
       style={[
         styles.feedback,
-        {
-          backgroundColor: correct ? colors.successSoft : colors.dangerSoft,
-          transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [240, 0] }) }],
-        },
+        { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [240, 0] }) }] },
       ]}>
-      <View style={styles.feedbackTitle}>
-        <PopIn delay={120}>
-          <View style={[styles.feedbackIcon, { backgroundColor: correct ? colors.success : colors.danger }]}>
-            <Ionicons name={correct ? 'checkmark' : 'close'} size={22} color={colors.white} />
-          </View>
-        </PopIn>
-        <Text variant="h2" color={fg}>
-          {title}
+      <Glass
+        style={styles.feedbackInner}
+        fallback={correct ? colors.successSoft : colors.dangerSoft}
+        tint={correct ? colors.successSoft : colors.dangerSoft}>
+        <View style={styles.feedbackTitle}>
+          <SparkleBurst play={correct}>
+            <PopIn delay={120}>
+              <View style={[styles.feedbackIcon, { backgroundColor: correct ? colors.success : colors.danger }]}>
+                <Ionicons name={correct ? 'checkmark' : 'close'} size={22} color={colors.white} />
+              </View>
+            </PopIn>
+          </SparkleBurst>
+          <Text variant="h2" color={fg}>
+            {title}
+          </Text>
+        </View>
+        <Text variant="small" color={fg}>
+          {explanation}
         </Text>
-      </View>
-      <Text variant="small" color={fg}>
-        {explanation}
-      </Text>
-      <Button title={t('common.continue')} kind={correct ? 'success' : 'danger'} onPress={onNext} />
+        <Button title={t('common.continue')} kind={correct ? 'success' : 'danger'} onPress={onNext} />
+      </Glass>
     </Animated.View>
   );
 }
@@ -234,15 +244,21 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
     router.replace({ pathname: '/reminder', params: { xp: String(result.xp) } });
   };
   const perfect = result.score >= 1;
+  useEffect(() => {
+    haptics.success();
+  }, []);
   return (
     <Screen style={styles.complete}>
+      <Confetti count={perfect ? 48 : 30} />
       <View style={styles.completeBody}>
         <PopIn>
-          <View style={styles.trophyHalo}>
-            <View style={styles.trophy}>
-              <Ionicons name={perfect ? 'ribbon' : 'trophy'} size={60} color={colors.white} />
+          <GlowPulse color={colors.gold} size={190}>
+            <View style={styles.trophyHalo}>
+              <View style={styles.trophy}>
+                <Ionicons name={perfect ? 'ribbon' : 'trophy'} size={60} color={colors.white} />
+              </View>
             </View>
-          </View>
+          </GlowPulse>
         </PopIn>
         <FadeIn delay={200} style={styles.completeText}>
           <Text variant="display" style={styles.centerText}>
@@ -254,13 +270,13 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
         </FadeIn>
         <View style={styles.statsRow}>
           <FadeIn delay={350} style={styles.flex}>
-            <Stat icon="flash" color={colors.xp} label={t('lesson.xpEarned')} value={`+${result.xp}`} />
+            <Stat icon="flash" color={colors.xp} label={t('lesson.xpEarned')} value={result.xp} prefix="+" delay={450} />
           </FadeIn>
           <FadeIn delay={450} style={styles.flex}>
-            <Stat icon="locate" color={colors.success} label={t('lesson.accuracy')} value={`${Math.round(result.score * 100)}%`} />
+            <Stat icon="locate" color={colors.success} label={t('lesson.accuracy')} value={Math.round(result.score * 100)} suffix="%" delay={550} />
           </FadeIn>
           <FadeIn delay={550} style={styles.flex}>
-            <Stat icon="flame" color={colors.streak} label={t('lesson.streak')} value={`${result.streak.current}`} />
+            <Stat icon="flame" color={colors.streak} label={t('lesson.streak')} value={result.streak.current} delay={650} />
           </FadeIn>
         </View>
         {result.firstToday && (
@@ -278,7 +294,23 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
   );
 }
 
-function Stat({ icon, color, label, value }: { icon: keyof typeof Ionicons.glyphMap; color: string; label: string; value: string }) {
+function Stat({
+  icon,
+  color,
+  label,
+  value,
+  prefix,
+  suffix,
+  delay,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  color: string;
+  label: string;
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  delay?: number;
+}) {
   return (
     <View style={[styles.stat, { backgroundColor: color, borderColor: color }]}>
       <Text variant="caption" color={colors.white} style={styles.statLabel}>
@@ -286,9 +318,17 @@ function Stat({ icon, color, label, value }: { icon: keyof typeof Ionicons.glyph
       </Text>
       <View style={styles.statValue}>
         <Ionicons name={icon} size={18} color={color} />
-        <Text variant="h3" color={color}>
-          {value}
-        </Text>
+        <CountUp
+          value={value}
+          prefix={prefix}
+          suffix={suffix}
+          delay={delay}
+          render={(text) => (
+            <Text variant="h3" color={color}>
+              {text}
+            </Text>
+          )}
+        />
       </View>
     </View>
   );
@@ -315,11 +355,16 @@ const styles = themed(() => StyleSheet.create({
   hintRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   footer: { padding: spacing.xl, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
   feedback: {
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    ...shadow(3),
+  },
+  feedbackInner: {
     padding: spacing.xl,
     gap: spacing.md,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
-    ...shadow(3),
+    overflow: 'hidden',
   },
   feedbackTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   feedbackIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
