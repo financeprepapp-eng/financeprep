@@ -17,7 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { haptics } from '@/lib/haptics';
-import { colors, maxFontScale, minTouch, radius, shade, shadow, spacing, tint, type } from '@/theme';
+import { colors, ink, maxFontScale, minTouch, radius, shade, shadow, spacing, tint, type } from '@/theme';
 
 type Variant = keyof typeof type;
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -92,7 +92,7 @@ export function Button({
   const inactive = disabled && solid;
   const bg = inactive ? colors.surfaceAlt : solid ? base : kind === 'secondary' ? colors.surface : 'transparent';
   const lip = inactive ? colors.border : solid ? shade(base) : kind === 'secondary' ? colors.borderStrong : 'transparent';
-  const fg = inactive ? colors.locked : solid ? colors.white : (color ?? colors.primary);
+  const fg = inactive ? colors.locked : solid ? colors.white : ink(color ?? colors.primary, colors.surface);
   const lipHeight = kind === 'ghost' ? 0 : 4;
 
   return (
@@ -227,7 +227,7 @@ export function Chip({
   return (
     <View style={[styles.chip, { backgroundColor: tint(color, 0.85) }]}>
       {icon && <Ionicons name={icon} size={12} color={color} />}
-      <Text variant="caption" color={shade(color, 0.15)} style={style}>
+      <Text variant="caption" color={ink(shade(color, 0.15), tint(color, 0.85))} style={style}>
         {label}
       </Text>
     </View>
@@ -252,7 +252,7 @@ export function StatPill({
   return (
     <View accessibilityLabel={label} style={[styles.pill, { backgroundColor: active ? tint(color, 0.88) : colors.surfaceAlt }]}>
       <Ionicons name={icon} size={18} color={c} />
-      <Text variant="bodyBold" color={active ? shade(color, 0.1) : colors.textMuted}>
+      <Text variant="bodyBold" color={active ? ink(shade(color, 0.1), tint(color, 0.88)) : colors.textMuted}>
         {value}
       </Text>
     </View>

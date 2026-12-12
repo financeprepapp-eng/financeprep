@@ -35,8 +35,9 @@ export function OrderStepsView({ exercise, locked, onChange }: ExerciseProps<Ord
           const wrong = locked && idx !== pos;
           return (
             <Pressable
-              accessibilityRole="button"
               key={idx}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: locked }}
               disabled={locked}
               onPress={() => {
                 tap();
@@ -60,8 +61,9 @@ export function OrderStepsView({ exercise, locked, onChange }: ExerciseProps<Ord
           .filter((i) => !placed.includes(i))
           .map((idx) => (
             <Pressable
-              accessibilityRole="button"
               key={idx}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: locked }}
               disabled={locked}
               onPress={() => {
                 tap();

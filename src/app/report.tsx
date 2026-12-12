@@ -10,7 +10,7 @@ import { useLocale, useT } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { finishedMocks, RUBRIC, type MockSummary, type RubricKey } from '@/lib/recruiter';
 import { useProgress } from '@/store/progress';
-import { colors, pathColors, spacing } from '@/theme';
+import { colors, ink, pathColors, spacing } from '@/theme';
 
 // Progress report: diagnostic, lessons, mistake queue and mocks (first vs latest, same rubric).
 // Without finished mocks it shows a clearly marked sample, which is the free sample report.
@@ -88,7 +88,7 @@ export default function Report() {
             </Text>
           </Card>
           <Card style={[styles.card, styles.flex]}>
-            <Text variant="title" color={colors.streak}>
+            <Text variant="title" color={ink(colors.streak)}>
               {Object.keys(s.mistakes ?? {}).length}
             </Text>
             <Text variant="small" color={colors.textMuted}>
