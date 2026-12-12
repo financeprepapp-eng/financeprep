@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -10,9 +9,10 @@ import { OFFER, sprintMode } from '@/config/offer';
 import { getLesson, type Exercise, type Lesson } from '@/content';
 import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
 import { dayKey } from '@/lib/date';
+import { haptics } from '@/lib/haptics';
 import { usePremium } from '@/lib/premium';
 import { dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
-import { colors, radius, shade, shadow, spacing, themed } from '@/theme';
+import { colors, ink, radius, shade, shadow, spacing, themed } from '@/theme';
 
 const HINT_ICON: Record<Exercise['type'], IconName> = {
   mc: 'list',
@@ -33,9 +33,10 @@ function reviewLesson(mistakes: Mistakes, locale: Locale, title: string): Lesson
   return { id: REVIEW, title, exercises };
 }
 
+/** Result haptic: system success/error patterns, used only for their documented meaning. */
 function buzz(ok: boolean) {
-  if (Platform.OS === 'web') return;
-  Haptics.notificationAsync(ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(() => {});
+  if (ok) haptics.success();
+  else haptics.error();
 }
 
 export default function LessonScreen() {
@@ -134,6 +135,7 @@ export default function LessonScreen() {
     <Screen>
       <View style={styles.top}>
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel={t('lesson.close')}
           onPress={() => (onboarding === '1' ? router.replace('/learn') : router.back())} hitSlop={12} style={styles.close}>
           <Ionicons name="close" size={24} color={colors.textMuted} />
@@ -145,7 +147,7 @@ export default function LessonScreen() {
           <PopIn key={combo}>
             <View style={styles.combo}>
               <Ionicons name="flame" size={16} color={colors.streak} />
-              <Text variant="caption" color={colors.streak}>
+              <Text variant="caption" color={ink(colors.streak)}>
                 {combo}
               </Text>
             </View>
@@ -153,7 +155,7 @@ export default function LessonScreen() {
         )}
       </View>
 
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
         <FadeIn key={`${exercise.id}-${pos}-head`} style={styles.head}>
           <View style={styles.hintRow}>
             <Chip

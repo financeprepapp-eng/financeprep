@@ -6,6 +6,7 @@ export const PE_UNITS: Unit[] = [
     id: 'pe1',
     title: 'The PE business model',
     description: 'Funds, fees, carry and performance metrics',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('pe1-l1', 'Fund structure', [
@@ -208,6 +209,7 @@ export const PE_UNITS: Unit[] = [
     id: 'pe2',
     title: 'LBOs in depth',
     description: 'Debt structure, value creation and returns',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('pe2-l1', 'Debt structure', [
@@ -395,6 +397,7 @@ export const PE_UNITS: Unit[] = [
     id: 'pe3',
     title: 'Deal evaluation',
     description: 'Investment thesis, diligence and case practice',
+    level: 'basic',
     draft: true,
     lessons: [
       lesson('pe3-l1', 'The investment thesis', [

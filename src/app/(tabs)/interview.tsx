@@ -2,8 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, Card, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
+import { Button, Card, Chip, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
 import { getPaths, type PathId } from '@/content';
+import { interviewTracksOf } from '@/content/interviewTracks';
+import { FLAGS } from '@/config/flags';
 import { useLocale, useT, type MessageKey } from '@/i18n';
 import { sprintMode } from '@/config/offer';
 import { useAuth } from '@/lib/auth';
@@ -59,27 +61,85 @@ export default function Interview() {
                 />
               </Card>
             )}
-            {ordered.map((p) => (
-              <Pressable
-                key={p.id}
-                onPress={() => {
-                  tap();
-                  router.push({ pathname: '/interview/[path]', params: { path: p.id } });
-                }}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-                <IconBadge name={p.icon.replace('-outline', '') as IconName} color={pathColors[p.id]} size={48} />
-                <View style={styles.rowText}>
-                  <Text variant="h3">{p.title}</Text>
-                  <Text variant="small" color={colors.textMuted}>
-                    {t(PERSONA[p.id])}
-                  </Text>
-                </View>
-                <View style={[styles.go, { backgroundColor: tint(pathColors[p.id], 0.88) }]}>
-                  <Ionicons name="chevron-forward" size={18} color={pathColors[p.id]} />
-                </View>
-              </Pressable>
-            ))}
+            {FLAGS.interviewV2 ? (
+              <>
+                <Text variant="h3">{t('interview.pickRole')}</Text>
+                {ordered.map((p) => (
+                  <Card key={p.id} style={styles.card}>
+                    <View style={styles.pathHead}>
+                      <IconBadge name={p.icon.replace('-outline', '') as IconName} color={pathColors[p.id]} size={36} />
+                      <Text variant="h3">{p.title}</Text>
+                    </View>
+                    {interviewTracksOf(p.id).map((tr) => (
+                      <Pressable
+                        key={tr.id}
+                        accessibilityRole="button"
+                        onPress={() => {
+                          tap();
+                          router.push({ pathname: '/interview/v2/[track]', params: { track: tr.id } });
+                        }}
+                        style={({ pressed }) => [styles.trackRow, pressed && styles.trackPressed]}>
+                        <Text style={styles.flex}>{tr.title}</Text>
+                        <Ionicons name="chevron-forward" size={18} color={pathColors[p.id]} />
+                      </Pressable>
+                    ))}
+                  </Card>
+                ))}
+              </>
+            ) : (
+              ordered.map((p) => (
+                <Pressable
+                  accessibilityRole="button"
+                  key={p.id}
+                  onPress={() => {
+                    tap();
+                    router.push({ pathname: '/interview/[path]', params: { path: p.id } });
+                  }}
+                  style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+                  <IconBadge name={p.icon.replace('-outline', '') as IconName} color={pathColors[p.id]} size={48} />
+                  <View style={styles.rowText}>
+                    <Text variant="h3">{p.title}</Text>
+                    <Text variant="small" color={colors.textMuted}>
+                      {t(PERSONA[p.id])}
+                    </Text>
+                  </View>
+                  <View style={[styles.go, { backgroundColor: tint(pathColors[p.id], 0.88) }]}>
+                    <Ionicons name="chevron-forward" size={18} color={pathColors[p.id]} />
+                  </View>
+                </Pressable>
+              ))
+            )}
           </>
+        )}
+
+        {!FLAGS.interviewV2 && (
+          <Card style={styles.card}>
+            <Chip label={t('common.comingSoon')} color={colors.primary} icon="time-outline" />
+            <Text variant="h3">{t('interview.soonTitle')}</Text>
+            <Text variant="small" color={colors.textMuted}>
+              {t('interview.soonText')}
+            </Text>
+            {ordered
+              .filter((p) => interviewTracksOf(p.id).length > 1)
+              .map((p) => (
+                <View key={p.id} style={styles.soonRow}>
+                  <Text variant="caption" color={colors.textMuted}>
+                    {p.short}
+                  </Text>
+                  <View style={styles.soonChips}>
+                    {interviewTracksOf(p.id).map((tr) => (
+                      <Chip key={tr.id} label={tr.short} color={pathColors[p.id]} />
+                    ))}
+                  </View>
+                </View>
+              ))}
+            <View style={styles.soonVoice}>
+              <Ionicons name="mic-outline" size={16} color={colors.textMuted} />
+              <Text variant="small" color={colors.textMuted} style={styles.flex}>
+                {t('interview.soonVoice')}
+              </Text>
+            </View>
+          </Card>
         )}
       </ScrollView>
     </Screen>
@@ -105,4 +165,17 @@ const styles = themed(() => StyleSheet.create({
   pressed: { opacity: 0.8 },
   go: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, gap: 2 },
+  pathHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  trackRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  trackPressed: { opacity: 0.6 },
+  soonRow: { gap: spacing.xs },
+  soonChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  soonVoice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 }));

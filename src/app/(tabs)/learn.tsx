@@ -222,6 +222,7 @@ function SectionView({
               <View style={styles.flex}>
                 <Text variant="overline" color="rgba(255,255,255,0.8)">
                   {t('learn.unit', { n: u + 1, done: unitDone, total: unit.lessons.length })}
+                  {unit.level ? ` · ${t(`level.${unit.level}`).toUpperCase()}` : ''}
                 </Text>
                 <Text variant={compact ? 'bodyBold' : 'h3'} color={colors.white}>
                   {unit.title}

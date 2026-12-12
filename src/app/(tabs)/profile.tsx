@@ -1,24 +1,33 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
+import { LEGAL_LABEL, openLegal } from '@/components/LegalLinks';
 import { Button, Card, Chip, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
 import { getPath } from '@/content';
+import { LEGAL_ORDER } from '@/content/legal';
 import { deviceLocale, LOCALE_NAMES, LOCALES, t as tr, useLocaleStore, useT, useLocale } from '@/i18n';
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
+import { exportMyData } from '@/lib/export';
+import { haptics, useHapticsStore } from '@/lib/haptics';
 import { usePremium } from '@/lib/premium';
 import { THEME_CHOICES, useThemeStore, type ThemeChoice } from '@/lib/theme';
 import { useProgress, visibleStreak } from '@/store/progress';
-import { colors, pathColors, radius, shadow, spacing, themed, tint } from '@/theme';
+import { colors, minTouch, pathColors, radius, shadow, spacing, themed, tint } from '@/theme';
 
-function confirm(title: string, message: string, onYes: () => void) {
+/**
+ * Destructive confirmation, as in Apple's HIG (Alerts): the destructive button names the
+ * action ("Delete", "Reset") instead of "OK", and Cancel is the safe default.
+ */
+function confirm(title: string, message: string, action: string, onYes: () => void) {
   if (Platform.OS === 'web') {
     if (globalThis.confirm?.(`${title}\n\n${message}`)) onYes();
     return;
   }
+  haptics.warning();
   Alert.alert(title, message, [
-    { text: tr('common.cancel'), style: 'cancel' },
-    { text: tr('common.ok'), style: 'destructive', onPress: onYes },
+    { text: tr('common.cancel'), style: 'cancel', isPreferred: true },
+    { text: action, style: 'destructive', onPress: onYes },
   ]);
 }
 
@@ -75,6 +84,8 @@ export default function Profile() {
 
         <LanguageCard />
 
+        <HapticsCard />
+
         <Card style={styles.card}>
           <Text variant="h3">{t('profile.subscription')}</Text>
           <Text color={colors.textMuted}>{premium.active ? t('profile.premiumActive') : t('profile.freePlan')}</Text>
@@ -95,6 +106,7 @@ export default function Profile() {
                   confirm(
                     t('profile.deleteTitle'),
                     t('profile.deleteText'),
+                    t('profile.deleteAction'),
                     async () => {
                       try {
                         await deleteAccount();
@@ -119,12 +131,40 @@ export default function Profile() {
           )}
         </Card>
 
+        <Card style={styles.card}>
+          <Text variant="h3">{t('legal.title')}</Text>
+          {session && (
+            <Button
+              title={t('profile.exportData')}
+              kind="secondary"
+              icon="download-outline"
+              onPress={() =>
+                exportMyData().catch(() => {
+                  const msg = t('profile.exportFailed');
+                  if (Platform.OS === 'web') globalThis.alert?.(msg);
+                  else Alert.alert(t('common.error'), msg);
+                })
+              }
+            />
+          )}
+          {LEGAL_ORDER.map((d) => (
+            <Pressable
+              key={d}
+              accessibilityRole="link"
+              onPress={() => openLegal(d)}
+              style={({ pressed }) => [styles.legalRow, pressed && { opacity: 0.6 }]}>
+              <Text>{t(LEGAL_LABEL[d])}</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+            </Pressable>
+          ))}
+        </Card>
+
         <Button
           title={t('profile.reset')}
           kind="ghost"
           color={colors.danger}
           onPress={() =>
-            confirm(t('profile.resetTitle'), t('profile.resetText'), () => {
+            confirm(t('profile.resetTitle'), t('profile.resetText'), t('profile.resetAction'), () => {
               s.reset();
               router.replace('/');
             })
@@ -208,6 +248,33 @@ function LanguageCard() {
   );
 }
 
+/** HIG: make haptics optional. A standard iOS switch row, 44 pt tall. */
+function HapticsCard() {
+  const t = useT();
+  const enabled = useHapticsStore((s) => s.enabled);
+  const setEnabled = useHapticsStore((s) => s.setEnabled);
+  if (Platform.OS === 'web') return null;
+  return (
+    <Card style={styles.switchRow}>
+      <View style={styles.flex}>
+        <Text variant="bodyBold">{t('profile.haptics')}</Text>
+        <Text variant="small" color={colors.textMuted}>
+          {t('profile.hapticsHint')}
+        </Text>
+      </View>
+      <Switch
+        accessibilityLabel={t('profile.haptics')}
+        value={enabled}
+        onValueChange={(on) => {
+          setEnabled(on);
+          if (on) haptics.selection();
+        }}
+        trackColor={{ true: colors.success }}
+      />
+    </Card>
+  );
+}
+
 function StatCard({ icon, color, value, label }: { icon: keyof typeof Ionicons.glyphMap; color: string; value: number; label: string }) {
   return (
     <Card style={[styles.stat, { borderColor: tint(color, 0.75) }]}>
@@ -239,6 +306,7 @@ const styles = themed(() => StyleSheet.create({
   stat: { flex: 1, alignItems: 'center', gap: 4, padding: spacing.md, borderWidth: 1, borderRadius: radius.lg },
   statIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   card: { gap: spacing.md },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouch },
   pathRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   langGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   lang: {
@@ -250,6 +318,7 @@ const styles = themed(() => StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
+    minHeight: minTouch,
     borderRadius: radius.md,
     borderWidth: 1.5,
     borderColor: colors.border,
@@ -270,4 +339,5 @@ const styles = themed(() => StyleSheet.create({
   },
   segmentOn: { backgroundColor: colors.surface, ...shadow(1) },
   segmentTextOn: { fontWeight: '600' },
+  legalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
 }));

@@ -6,6 +6,8 @@
 // must be wrapped in `themed(() => StyleSheet.create({...}))`, which rebuilds them per scheme.
 import { Platform, type ViewStyle } from 'react-native';
 
+import { contrast, ink as darkInk } from './contrast';
+
 export type Scheme = 'light' | 'dark';
 
 const light = {
@@ -16,7 +18,7 @@ const light = {
   borderStrong: '#CBD1DA',
   text: '#0E1726',
   textMuted: '#566173',
-  textSubtle: '#8A94A4',
+  textSubtle: '#646E7E', // 4.5:1 on bg (WCAG AA)
   primary: '#2A5BD7',
   primaryDark: '#1D449F',
   primarySoft: '#EAF0FC',
@@ -50,7 +52,7 @@ const dark: Palette = {
   borderStrong: '#313D4D',
   text: '#E6EAF0',
   textMuted: '#9AA5B5',
-  textSubtle: '#6B7687',
+  textSubtle: '#808A9B', // 4.5:1 on surface (WCAG AA)
   primary: '#5A8BEF',
   primaryDark: '#A3BEF7',
   primarySoft: '#15233D',
@@ -141,23 +143,59 @@ export function shade(hex: string, amount = 0.22): string {
 export const tint = (hex: string, amount = 0.88) =>
   mix(hex, scheme === 'dark' ? dark.surface : '#FFFFFF', scheme === 'dark' ? Math.min(amount, 0.82) : amount);
 
-/** Readable text version of an accent, for use on its own tint. */
-export const ink = (hex: string) => (scheme === 'dark' ? shade(hex, -0.35) : shade(hex, 0.18));
+export { contrast } from './contrast';
+
+/**
+ * Readable text version of an accent (WCAG AA, 4.5:1) on `bg`: darkened in light mode,
+ * lightened in dark mode. `bg` defaults to the surface color.
+ */
+export function ink(hex: string, bg?: string): string {
+  if (scheme !== 'dark') return darkInk(hex, bg ?? '#FFFFFF');
+  const back = bg ?? dark.surface;
+  for (let a = 0.2; a <= 0.9; a += 0.05) {
+    const c = shade(hex, -a);
+    if (contrast(c, back) >= 4.5) return c;
+  }
+  return '#FFFFFF';
+}
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 6, md: 10, lg: 12, xl: 16, pill: 999 } as const;
 
+// Type ramp aligned with Apple's iOS text styles (HIG > Typography): Large Title 34,
+// Title 1 28, Title 2 22, Title 3 20, Headline/Body 17, Subheadline 15, Caption 12.
+// Nothing goes below 11 pt.
 export const type = {
-  display: { fontSize: 32, fontWeight: '700' as const, lineHeight: 38, letterSpacing: -0.6 },
-  title: { fontSize: 26, fontWeight: '700' as const, lineHeight: 32, letterSpacing: -0.4 },
-  h2: { fontSize: 21, fontWeight: '700' as const, lineHeight: 27, letterSpacing: -0.2 },
-  h3: { fontSize: 17, fontWeight: '600' as const, lineHeight: 23 },
-  body: { fontSize: 16, fontWeight: '400' as const, lineHeight: 23 },
-  bodyBold: { fontSize: 16, fontWeight: '600' as const, lineHeight: 22 },
-  small: { fontSize: 14, fontWeight: '400' as const, lineHeight: 20 },
+  display: { fontSize: 34, fontWeight: '700' as const, lineHeight: 41, letterSpacing: -0.6 },
+  title: { fontSize: 28, fontWeight: '700' as const, lineHeight: 34, letterSpacing: -0.4 },
+  h2: { fontSize: 22, fontWeight: '700' as const, lineHeight: 28, letterSpacing: -0.2 },
+  h3: { fontSize: 20, fontWeight: '600' as const, lineHeight: 25 },
+  body: { fontSize: 17, fontWeight: '400' as const, lineHeight: 24 },
+  bodyBold: { fontSize: 17, fontWeight: '600' as const, lineHeight: 22 },
+  small: { fontSize: 15, fontWeight: '400' as const, lineHeight: 20 },
   caption: { fontSize: 12, fontWeight: '600' as const, lineHeight: 16 },
-  overline: { fontSize: 11, fontWeight: '600' as const, lineHeight: 16, letterSpacing: 1 },
+  overline: { fontSize: 12, fontWeight: '600' as const, lineHeight: 16, letterSpacing: 1 },
 };
+
+/**
+ * Dynamic Type: how far each style may grow with the iOS text size setting.
+ * Body text may reach 200% (HIG accessibility minimum); large titles grow less so they
+ * still fit on one or two lines.
+ */
+export const maxFontScale: Record<keyof typeof type, number> = {
+  display: 1.4,
+  title: 1.5,
+  h2: 1.6,
+  h3: 1.8,
+  body: 2,
+  bodyBold: 2,
+  small: 2,
+  caption: 1.8,
+  overline: 1.6,
+};
+
+/** Apple's minimum comfortable hit target (HIG > Accessibility): 44 x 44 pt. */
+export const minTouch = 44;
 
 /** Soft elevation in light mode; dark mode relies on borders instead. */
 export function shadow(level: 1 | 2 | 3 = 1, color = '#0E1726'): ViewStyle {

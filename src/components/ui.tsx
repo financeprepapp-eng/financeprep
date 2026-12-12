@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import { ReactNode, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
@@ -17,7 +16,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, ink, radius, shadow, spacing, themed, tint, type } from '@/theme';
+import { haptics } from '@/lib/haptics';
+import { colors, ink, maxFontScale, radius, shadow, spacing, themed, tint, type } from '@/theme';
 
 type Variant = keyof typeof type;
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -28,7 +28,16 @@ export function Text({
   style,
   ...props
 }: TextProps & { variant?: Variant; color?: string }) {
-  return <RNText {...props} style={[type[variant], { color }, style]} />;
+  // Scales with the iOS text size setting (Dynamic Type), capped per style.
+  // Big titles are announced as headings, so VoiceOver users can jump between sections.
+  const heading = variant === 'display' || variant === 'title' || variant === 'h2';
+  return (
+    <RNText
+      accessibilityRole={heading ? 'header' : undefined}
+      maxFontSizeMultiplier={maxFontScale[variant]}
+      {...props}       style={[type[variant], { color }, style]}
+    />
+  );
 }
 
 export function Screen({
@@ -47,8 +56,9 @@ export function Screen({
   );
 }
 
+/** Selection haptic: a choice changed (answer tile, language, toggle). */
 export function tap() {
-  if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+  haptics.selection();
 }
 
 // Native driver is not available on web.
@@ -91,8 +101,11 @@ export function Button({
       accessibilityRole="button"
       accessibilityState={{ disabled: !!(disabled || loading) }}
       disabled={disabled || loading}
+      accessibilityLabel={title}
       onPress={() => {
-        tap();
+        // Filled and outlined buttons press in with a light impact.
+        // Ghost buttons are plain text actions and stay silent, like system buttons.
+        if (kind !== 'ghost') haptics.impact('light');
         onPress?.();
       }}
       style={({ pressed }) => [
@@ -177,7 +190,10 @@ export function ProgressBar({
 
   const width = anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
   return (
-    <View style={[styles.track, { height, borderRadius: height / 2, backgroundColor: trackColor }]}>
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
+      style={[styles.track, { height, borderRadius: height / 2, backgroundColor: trackColor }]}>
       <Animated.View style={[styles.fill, { width, borderRadius: height / 2, backgroundColor: color }]} />
     </View>
   );
@@ -276,7 +292,7 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
 const styles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   button: {
-    minHeight: 50,
+    minHeight: 50, // above the 44 pt HIG minimum
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',

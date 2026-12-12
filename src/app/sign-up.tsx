@@ -27,6 +27,7 @@ export default function SignUp() {
       </View>
       <AuthForm
         submitLabel={t('common.createAccount')}
+        signUp
         onSubmit={async (email, password) => {
           const needsConfirm = await signUp(email, password);
           if (needsConfirm) return t('auth.confirmEmail');

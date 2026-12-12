@@ -8,3 +8,26 @@ verify_jwt = false
 
 [functions.delete-account]
 verify_jwt = true
+
+[functions.interview]
+verify_jwt = true
+
+# Auth hardening. This file configures the local stack; mirror these values in the
+# hosted project under Authentication > Providers / Rate Limits / Attack Protection.
+[auth]
+# Passwords are hashed with bcrypt by Supabase Auth (never stored by the app).
+minimum_password_length = 8
+
+[auth.rate_limit]
+# Sign-in and sign-up attempts per 5 minutes per IP.
+sign_in_sign_ups = 30
+# OTP / magic-link / reset-code verifications per 5 minutes per IP.
+token_verifications = 30
+# Emails per hour (confirmations, password resets).
+email_sent = 2
+
+# Bot protection: enable once a Cloudflare Turnstile or hCaptcha site exists.
+# [auth.captcha]
+# enabled = true
+# provider = "turnstile"
+# secret = "env(SUPABASE_AUTH_CAPTCHA_SECRET)"
