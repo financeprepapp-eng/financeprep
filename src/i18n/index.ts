@@ -24,7 +24,7 @@ export function deviceLocale(): Locale {
 }
 
 type LocaleState = {
-  /** null follows the device language. */
+  /** null follows the device language. Default is English, the language most users read. */
   choice: Locale | null;
   setChoice: (l: Locale | null) => void;
 };
@@ -32,10 +32,20 @@ type LocaleState = {
 export const useLocaleStore = create<LocaleState>()(
   persist(
     (set) => ({
-      choice: null,
+      choice: 'en',
       setChoice: (choice) => set({ choice }),
     }),
-    { name: 'financeprep-locale', storage: createJSONStorage(() => AsyncStorage) }
+    {
+      name: 'financeprep-locale',
+      storage: createJSONStorage(() => AsyncStorage),
+      version: 1,
+      // v0 defaulted to the device language (null). Nobody picked that on purpose, so start in English.
+      migrate: (persisted, version) => {
+        const state = (persisted ?? {}) as Partial<LocaleState>;
+        if (version < 1 && state.choice == null) return { ...state, choice: 'en' } as LocaleState;
+        return state as LocaleState;
+      },
+    }
   )
 );
 
