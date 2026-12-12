@@ -1,0 +1,76 @@
+name: Interview eval (live)
+
+# Runs the AI recruiter against the real Claude models and posts the result on the pull request.
+# Costs money on the ANTHROPIC_API_KEY repository secret (hard stop at MAX_USD per run).
+# Without that secret the job is skipped. Start it by hand under Actions, or it runs when a
+# pull request changes the interview prompts, rubrics or engine.
+on:
+  workflow_dispatch:
+    inputs:
+      tracks:
+        description: 'Tracks for simulated interviews (comma-separated, or "all")'
+        default: 'ib,quant-trader,pe-paper-lbo'
+      max_usd:
+        description: 'Spending limit in USD'
+        default: '3'
+  pull_request:
+    paths:
+      - 'supabase/functions/_shared/interview/**'
+      - 'scripts/eval-interview.ts'
+
+concurrency:
+  group: interview-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Never on pull requests from forks: they must not reach the secret.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      TRACKS: ${{ inputs.tracks || 'ib,quant-trader,pe-paper-lbo' }}
+      MAX_USD: ${{ inputs.max_usd || '3' }}
+    steps:
+      - name: Check for the API key
+        id: key
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "No ANTHROPIC_API_KEY secret: skipping the live eval."; fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.present == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: steps.key.outputs.present == 'true'
+      - name: Run the live eval
+        id: run
+        if: steps.key.outputs.present == 'true'
+        continue-on-error: true
+        run: npm run eval:interview -- --live --yes --tracks "$TRACKS" --max-usd "$MAX_USD"
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          name: interview-eval
+          path: eval-results/
+          if-no-files-found: ignore
+      - name: Post the result on the pull request
+        if: steps.key.outputs.present == 'true' && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          report="$(ls -d eval-results/*/ | tail -1)report.md"
+          # Summary and failed checks only; full transcripts are in the artifact. GitHub limits comments to 65k characters.
+          sed '/^## Transcripts/,$d' "$report" | head -c 60000 > comment.md
+          gh pr comment "$PR" --body-file comment.md
+      - name: Fail if checks failed
+        if: steps.key.outputs.present == 'true' && steps.run.outcome == 'failure'
+        run: exit 1

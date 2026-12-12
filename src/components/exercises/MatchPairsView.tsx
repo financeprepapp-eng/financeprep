@@ -43,7 +43,9 @@ export function MatchPairsView({ exercise, locked, onChange }: ExerciseProps<Mat
     const state: TileState = isWrong ? 'wrong' : done ? 'done' : sel ? 'selected' : 'idle';
     return (
       <Pressable
+        accessibilityRole="button"
         key={`${side}${idx}`}
+        accessibilityState={{ selected: sel, disabled: locked || done }}
         disabled={locked || done}
         onPress={() => {
           tap();

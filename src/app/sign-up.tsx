@@ -1,39 +1,46 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AuthForm } from '@/components/AuthForm';
 import { Button, Screen, Text } from '@/components/ui';
+import { useT } from '@/i18n';
 import { signUp } from '@/lib/auth';
 import { useProgress } from '@/store/progress';
 import { colors, spacing } from '@/theme';
 
 export default function SignUp() {
+  const t = useT();
   const setGuest = useProgress((s) => s.setGuest);
+  const { from, xp } = useLocalSearchParams<{ from?: string; xp?: string }>();
+  const onboarding = from === 'onboarding';
+  // In onboarding the paywall comes after this screen.
+  const done = () =>
+    onboarding ? router.replace({ pathname: '/paywall', params: { from: 'onboarding' } }) : router.replace('/learn');
 
   return (
     <Screen style={styles.screen}>
       <View style={styles.header}>
-        <Text variant="title">Save your progress</Text>
+        <Text variant="title">{t('auth.saveProgress')}</Text>
         <Text color={colors.textMuted}>
-          Create a free account to keep your streak on every device and to use the AI recruiter.
+          {onboarding ? t('onb.account.text', { xp: xp ?? '0' }) : t('auth.signUpText')}
         </Text>
       </View>
       <AuthForm
-        submitLabel="Create account"
+        submitLabel={t('common.createAccount')}
         onSubmit={async (email, password) => {
           const needsConfirm = await signUp(email, password);
-          if (needsConfirm) return 'Check your inbox to confirm your email, then sign in.';
+          if (needsConfirm) return t('auth.confirmEmail');
           setGuest(false);
-          router.replace('/learn');
+          done();
         }}>
-        <Button title="I already have an account" kind="ghost" onPress={() => router.push('/sign-in')} />
+        <Button title={t('common.haveAccount')} kind="ghost" onPress={() => router.push('/sign-in')} />
         <Button
-          title="Continue without account"
+          title={onboarding ? t('onb.account.later') : t('auth.continueGuest')}
           kind="ghost"
           color={colors.textMuted}
           onPress={() => {
             setGuest(true);
-            router.replace('/learn');
+            done();
           }}
         />
       </AuthForm>

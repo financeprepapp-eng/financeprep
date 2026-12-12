@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button, Text } from '@/components/ui';
+import { useT } from '@/i18n';
 import { colors, radius, spacing } from '@/theme';
 
 export function AuthForm({
@@ -13,6 +14,7 @@ export function AuthForm({
   onSubmit: (email: string, password: string) => Promise<string | void>;
   children?: React.ReactNode;
 }) {
+  const t = useT();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -25,7 +27,7 @@ export function AuthForm({
       const info = await onSubmit(email, password);
       if (info) setMessage({ text: info, error: false });
     } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : 'Something went wrong', error: true });
+      setMessage({ text: e instanceof Error ? e.message : t('common.somethingWrong'), error: true });
     } finally {
       setBusy(false);
     }
@@ -35,7 +37,7 @@ export function AuthForm({
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.form}>
       <TextInput
         style={styles.input}
-        placeholder="Email"
+        placeholder={t('common.email')}
         placeholderTextColor={colors.textMuted}
         autoCapitalize="none"
         autoComplete="email"
@@ -45,7 +47,7 @@ export function AuthForm({
       />
       <TextInput
         style={styles.input}
-        placeholder="Password (min. 8 characters)"
+        placeholder={t('auth.password')}
         placeholderTextColor={colors.textMuted}
         secureTextEntry
         autoComplete="password"

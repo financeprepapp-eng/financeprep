@@ -2,10 +2,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getLesson, isUnlocked, nextLesson, pathProgress, sectionsFor } from '../src/content';
+import { firstLesson, getLesson, isUnlocked, nextLesson, pathProgress, sectionsFor } from '../src/content';
 import { daysBetween } from '../src/lib/date';
 import { isNumberCorrect, parseNumber } from '../src/lib/grading';
-import { mergeProgress, nextStreak, visibleStreak, xpFor, type LocalProgress } from '../src/store/logic';
+import {
+  dailyGoalXp,
+  mergeProgress,
+  nextStreak,
+  placementSkips,
+  visibleStreak,
+  xpFor,
+  type LocalProgress,
+} from '../src/store/logic';
 
 describe('dates', () => {
   it('counts days across month ends', () => {
@@ -54,6 +62,18 @@ describe('number grading', () => {
     assert.equal(parseNumber('abc'), null);
     assert.equal(parseNumber(''), null);
   });
+
+  it('parses comma decimals for languages that use them', () => {
+    assert.equal(parseNumber('1,5', true), 1.5);
+    assert.equal(parseNumber('12,68 %', true), 12.68);
+    assert.equal(parseNumber('1.100', true), 1100);
+    assert.equal(parseNumber('1.100,5', true), 1100.5);
+    assert.equal(parseNumber('1,100.5', true), 1100.5);
+    assert.equal(parseNumber('1.5', true), 1.5);
+    assert.equal(parseNumber('1 210', true), 1210);
+    assert.equal(parseNumber("1'210", true), 1210);
+    assert.equal(parseNumber('1,5'), 15);
+  });
   it('respects tolerance', () => {
     assert.equal(isNumberCorrect({ answer: 0.1667, tolerance: 0.005 }, 0.167), true);
     assert.equal(isNumberCorrect({ answer: 0.1667, tolerance: 0.005 }, 0.2), false);
@@ -94,9 +114,34 @@ describe('path unlocking', () => {
     assert.ok(p.total >= 18);
   });
 
+  it('opens the path core right away when placement skips foundations', () => {
+    const { trunk } = sectionsFor('ib', 'en', { skipFoundations: true });
+    assert.equal(isUnlocked(trunk[1], 'ib1-l1', doneSet([])), true);
+    assert.equal(isUnlocked(trunk[0], 'f1-l1', doneSet([])), true);
+    assert.equal(nextLesson('ib', doneSet([]), { skipFoundations: true }), 'ib1-l1');
+    assert.equal(firstLesson('quant', { skipFoundations: true }), 'q1-l1');
+    assert.equal(firstLesson('pe'), 'f1-l1');
+  });
+
   it('finds lessons by id', () => {
     assert.equal(getLesson('q1-l1')?.unit.id, 'q1');
     assert.equal(getLesson('nope'), undefined);
+  });
+});
+
+describe('onboarding plan', () => {
+  it('skips foundations only above beginner with 2 of 3 right', () => {
+    assert.equal(placementSkips('beginner', 3), false);
+    assert.equal(placementSkips('basics', 1), false);
+    assert.equal(placementSkips('basics', 2), true);
+    assert.equal(placementSkips('advanced', 3), true);
+    assert.equal(placementSkips(null, 3), false);
+  });
+
+  it('derives the daily XP goal from lessons per day', () => {
+    assert.equal(dailyGoalXp(1), 15);
+    assert.equal(dailyGoalXp(3), 45);
+    assert.equal(dailyGoalXp(null), 30);
   });
 });
 

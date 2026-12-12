@@ -9,6 +9,9 @@ verify_jwt = false
 [functions.delete-account]
 verify_jwt = true
 
+[functions.interview]
+verify_jwt = true
+
 # Auth hardening. This file configures the local stack; mirror these values in the
 # hosted project under Authentication > Providers / Rate Limits / Attack Protection.
 [auth]

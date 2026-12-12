@@ -1,6 +1,6 @@
 import type { ViewStyle } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, minTouch, radius, spacing } from '@/theme';
 
 export type TileState = 'idle' | 'selected' | 'right' | 'wrong' | 'done';
 
@@ -13,6 +13,7 @@ export const tileBase: ViewStyle = {
   borderBottomColor: colors.borderStrong,
   backgroundColor: colors.surface,
   padding: spacing.lg,
+  minHeight: minTouch,
 };
 
 export const tileState: Record<TileState, ViewStyle> = {

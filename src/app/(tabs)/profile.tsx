@@ -1,27 +1,36 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
-import { Button, Card, Chip, IconBadge, Screen, Text, type IconName } from '@/components/ui';
+import { Button, Card, Chip, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
 import { getPath } from '@/content';
+import { deviceLocale, LOCALE_NAMES, LOCALES, t as tr, useLocaleStore, useT, useLocale } from '@/i18n';
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
+import { haptics, useHapticsStore } from '@/lib/haptics';
 import { usePremium } from '@/lib/premium';
 import { useProgress, visibleStreak } from '@/store/progress';
-import { colors, pathColors, radius, shade, spacing, tint } from '@/theme';
+import { colors, minTouch, pathColors, radius, shade, spacing, tint } from '@/theme';
 
-function confirm(title: string, message: string, onYes: () => void) {
+/**
+ * Destructive confirmation, as in Apple's HIG (Alerts): the destructive button names the
+ * action ("Delete", "Reset") instead of "OK", and Cancel is the safe default.
+ */
+function confirm(title: string, message: string, action: string, onYes: () => void) {
   if (Platform.OS === 'web') {
     if (globalThis.confirm?.(`${title}\n\n${message}`)) onYes();
     return;
   }
+  haptics.warning();
   Alert.alert(title, message, [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'OK', style: 'destructive', onPress: onYes },
+    { text: tr('common.cancel'), style: 'cancel', isPreferred: true },
+    { text: action, style: 'destructive', onPress: onYes },
   ]);
 }
 
 export default function Profile() {
   const { session } = useAuth();
+  const t = useT();
+  const locale = useLocale();
   const premium = usePremium();
   const s = useProgress();
   const lessons = Object.keys(s.completed).length;
@@ -34,66 +43,73 @@ export default function Profile() {
             <Ionicons name="person" size={34} color={colors.white} />
           </View>
           <View style={styles.flex}>
-            <Text variant="title">Profile</Text>
+            <Text variant="title">{t('profile.title')}</Text>
             <Text variant="small" color={colors.textMuted} numberOfLines={1}>
-              {session ? session.user.email : 'Guest · progress saved on this device'}
+              {session ? session.user.email : t('profile.guest')}
             </Text>
           </View>
           {premium.active && <Chip label="Premium" icon="diamond" color={colors.xp} />}
         </View>
 
         <View style={styles.statsRow}>
-          <StatCard icon="flame" color={colors.streak} value={visibleStreak(s.streak)} label="Day streak" />
-          <StatCard icon="flash" color={colors.xp} value={s.xp} label="Total XP" />
-          <StatCard icon="checkmark-done" color={colors.success} value={lessons} label="Lessons" />
+          <StatCard icon="flame" color={colors.streak} value={visibleStreak(s.streak)} label={t('profile.dayStreak')} />
+          <StatCard icon="flash" color={colors.xp} value={s.xp} label={t('profile.totalXp')} />
+          <StatCard icon="checkmark-done" color={colors.success} value={lessons} label={t('profile.lessons')} />
         </View>
         <View style={styles.longest}>
           <Ionicons name="medal" size={18} color={colors.gold} />
           <Text variant="small" color={colors.textMuted}>
-            Longest streak: {s.streak.longest} days
+            {t('profile.longest', { n: s.streak.longest })}
           </Text>
         </View>
 
         <Card style={styles.card}>
-          <Text variant="h3">My paths</Text>
+          <Text variant="h3">{t('profile.myPaths')}</Text>
           {s.paths.map((p) => (
             <View key={p} style={styles.pathRow}>
-              <IconBadge name={getPath(p).icon as IconName} color={pathColors[p]} size={36} />
-              <Text variant="bodyBold">{getPath(p).title}</Text>
+              <IconBadge name={getPath(p, locale).icon as IconName} color={pathColors[p]} size={36} />
+              <Text variant="bodyBold">{getPath(p, locale).title}</Text>
             </View>
           ))}
-          <Button title="Change paths" kind="secondary" onPress={() => router.push('/onboarding')} />
+          <Button title={t('profile.changePaths')} kind="secondary" onPress={() => router.push('/choose-paths')} />
+        </Card>
+
+        <Button title={t('report.open')} kind="secondary" icon="stats-chart" onPress={() => router.push('/report')} />
+
+        <LanguageCard />
+
+        <HapticsCard />
+
+        <Card style={styles.card}>
+          <Text variant="h3">{t('profile.subscription')}</Text>
+          <Text color={colors.textMuted}>{premium.active ? t('profile.premiumActive') : t('profile.freePlan')}</Text>
+          {!premium.active && <Button title={t('common.seePremium')} onPress={() => router.push('/paywall')} />}
         </Card>
 
         <Card style={styles.card}>
-          <Text variant="h3">Subscription</Text>
-          <Text color={colors.textMuted}>{premium.active ? 'Premium is active.' : 'You are on the free plan.'}</Text>
-          {!premium.active && <Button title="See Premium" onPress={() => router.push('/paywall')} />}
-        </Card>
-
-        <Card style={styles.card}>
-          <Text variant="h3">Account</Text>
+          <Text variant="h3">{t('profile.account')}</Text>
           {session ? (
             <>
-              <Text color={colors.textMuted}>Signed in as {session.user.email}</Text>
-              <Button title="Sign out" kind="secondary" onPress={() => signOut()} />
+              <Text color={colors.textMuted}>{t('profile.signedInAs', { email: session.user.email ?? '' })}</Text>
+              <Button title={t('profile.signOut')} kind="secondary" onPress={() => signOut()} />
               <Button
-                title="Delete account"
+                title={t('profile.deleteAccount')}
                 kind="ghost"
                 color={colors.danger}
                 onPress={() =>
                   confirm(
-                    'Delete account?',
-                    'This permanently deletes your account, progress and interviews. Subscriptions must be cancelled separately in your store settings.',
+                    t('profile.deleteTitle'),
+                    t('profile.deleteText'),
+                    t('profile.deleteAction'),
                     async () => {
                       try {
                         await deleteAccount();
                         s.reset();
                         router.replace('/');
                       } catch (e) {
-                        const msg = e instanceof Error ? e.message : 'Something went wrong';
+                        const msg = e instanceof Error ? e.message : t('common.somethingWrong');
                         if (Platform.OS === 'web') globalThis.alert?.(msg);
-                        else Alert.alert('Error', msg);
+                        else Alert.alert(t('common.error'), msg);
                       }
                     }
                   )
@@ -102,19 +118,19 @@ export default function Profile() {
             </>
           ) : (
             <>
-              <Text color={colors.textMuted}>Your progress is only saved on this device.</Text>
-              <Button title="Create account" onPress={() => router.push('/sign-up')} />
-              <Button title="Sign in" kind="ghost" onPress={() => router.push('/sign-in')} />
+              <Text color={colors.textMuted}>{t('profile.localOnly')}</Text>
+              <Button title={t('common.createAccount')} onPress={() => router.push('/sign-up')} />
+              <Button title={t('common.signIn')} kind="ghost" onPress={() => router.push('/sign-in')} />
             </>
           )}
         </Card>
 
         <Button
-          title="Reset progress on this device"
+          title={t('profile.reset')}
           kind="ghost"
           color={colors.danger}
           onPress={() =>
-            confirm('Reset progress?', 'This clears XP, streak and lessons on this device.', () => {
+            confirm(t('profile.resetTitle'), t('profile.resetText'), t('profile.resetAction'), () => {
               s.reset();
               router.replace('/');
             })
@@ -122,6 +138,67 @@ export default function Profile() {
         />
       </ScrollView>
     </Screen>
+  );
+}
+
+function LanguageCard() {
+  const t = useT();
+  const choice = useLocaleStore((s) => s.choice);
+  const setChoice = useLocaleStore((s) => s.setChoice);
+  const options = [null, ...LOCALES] as const;
+  return (
+    <Card style={styles.card}>
+      <Text variant="h3">{t('profile.language')}</Text>
+      <View style={styles.langGrid}>
+        {options.map((l) => {
+          const on = choice === l;
+          const label = l ? LOCALE_NAMES[l] : t('profile.languageDevice', { name: LOCALE_NAMES[deviceLocale()] });
+          return (
+            <Pressable
+              key={l ?? 'device'}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              onPress={() => {
+                tap();
+                setChoice(l);
+              }}
+              style={[styles.lang, !l && styles.langWide, on && styles.langOn]}>
+              <Text variant="small" color={on ? colors.primary : colors.text} style={styles.langText}>
+                {label}
+              </Text>
+              {on && <Ionicons name="checkmark-circle" size={18} color={colors.primary} />}
+            </Pressable>
+          );
+        })}
+      </View>
+    </Card>
+  );
+}
+
+/** HIG: make haptics optional. A standard iOS switch row, 44 pt tall. */
+function HapticsCard() {
+  const t = useT();
+  const enabled = useHapticsStore((s) => s.enabled);
+  const setEnabled = useHapticsStore((s) => s.setEnabled);
+  if (Platform.OS === 'web') return null;
+  return (
+    <Card style={styles.switchRow}>
+      <View style={styles.flex}>
+        <Text variant="bodyBold">{t('profile.haptics')}</Text>
+        <Text variant="small" color={colors.textMuted}>
+          {t('profile.hapticsHint')}
+        </Text>
+      </View>
+      <Switch
+        accessibilityLabel={t('profile.haptics')}
+        value={enabled}
+        onValueChange={(on) => {
+          setEnabled(on);
+          if (on) haptics.selection();
+        }}
+        trackColor={{ true: colors.success }}
+      />
+    </Card>
   );
 }
 
@@ -158,5 +235,25 @@ const styles = StyleSheet.create({
   stat: { flex: 1, alignItems: 'center', gap: 4, padding: spacing.md, borderWidth: 2, borderBottomWidth: 5, borderRadius: radius.lg },
   statIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   card: { gap: spacing.md },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouch },
   pathRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  langGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  lang: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.xs,
+    flexBasis: '47%',
+    flexGrow: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    minHeight: minTouch,
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  langWide: { flexBasis: '100%' },
+  langOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  langText: { flexShrink: 1 },
 });
