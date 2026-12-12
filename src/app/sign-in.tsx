@@ -8,7 +8,7 @@ import { signIn } from '@/lib/auth';
 import { pullProgress } from '@/lib/sync';
 import { supabase } from '@/lib/supabase';
 import { useProgress } from '@/store/progress';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themed } from '@/theme';
 
 export default function SignIn() {
   const t = useT();
@@ -34,7 +34,7 @@ export default function SignIn() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   screen: { padding: spacing.xl, gap: spacing.xl },
   header: { gap: spacing.sm, marginTop: spacing.xl },
-});
+}));

@@ -17,7 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { haptics } from '@/lib/haptics';
-import { colors, ink, maxFontScale, minTouch, radius, shade, shadow, spacing, tint, type } from '@/theme';
+import { colors, ink, maxFontScale, radius, shadow, spacing, themed, tint, type } from '@/theme';
 
 type Variant = keyof typeof type;
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -66,7 +66,7 @@ export const nativeDriver = Platform.OS !== 'web';
 
 type ButtonKind = 'primary' | 'secondary' | 'ghost' | 'success' | 'danger';
 
-/** Chunky 3D button: the face sits on a darker lip and sinks into it on press. */
+/** Flat button with a subtle press state. */
 export function Button({
   title,
   onPress,
@@ -75,6 +75,7 @@ export function Button({
   loading,
   style,
   color,
+  textColor,
   icon,
 }: {
   title: string;
@@ -84,6 +85,8 @@ export function Button({
   loading?: boolean;
   style?: StyleProp<ViewStyle>;
   color?: string;
+  /** Overrides the label color, e.g. for a light button on a colored hero. */
+  textColor?: string;
   icon?: IconName;
 }) {
   const solid = kind === 'primary' || kind === 'success' || kind === 'danger';
@@ -91,9 +94,7 @@ export function Button({
     kind === 'success' ? colors.success : kind === 'danger' ? colors.danger : (color ?? colors.primary);
   const inactive = disabled && solid;
   const bg = inactive ? colors.surfaceAlt : solid ? base : kind === 'secondary' ? colors.surface : 'transparent';
-  const lip = inactive ? colors.border : solid ? shade(base) : kind === 'secondary' ? colors.borderStrong : 'transparent';
-  const fg = inactive ? colors.locked : solid ? colors.white : ink(color ?? colors.primary, colors.surface);
-  const lipHeight = kind === 'ghost' ? 0 : 4;
+  const fg = textColor ?? (inactive ? colors.locked : solid ? colors.white : color ? ink(color) : colors.primary);
 
   return (
     <Pressable
@@ -102,31 +103,26 @@ export function Button({
       disabled={disabled || loading}
       accessibilityLabel={title}
       onPress={() => {
-        // The 3D face physically sinks into its lip, so it gets a light impact.
+        // Filled and outlined buttons press in with a light impact.
         // Ghost buttons are plain text actions and stay silent, like system buttons.
-        if (lipHeight > 0) haptics.impact('light');
+        if (kind !== 'ghost') haptics.impact('light');
         onPress?.();
       }}
-      style={({ pressed }) => {
-        const down = pressed && lipHeight > 0;
-        return [
-          styles.button,
-          {
-            backgroundColor: bg,
-            borderBottomColor: lip,
-            borderBottomWidth: down ? 0 : lipHeight,
-            marginTop: down ? lipHeight : 0,
-            opacity: disabled && !solid ? 0.45 : kind === 'ghost' && pressed ? 0.6 : 1,
-          },
-          kind === 'secondary' && styles.buttonOutline,
-          style,
-        ];
-      }}>
+      style={({ pressed }) => [
+        styles.button,
+        {
+          backgroundColor: bg,
+          opacity: disabled && !solid ? 0.45 : pressed ? (kind === 'ghost' ? 0.6 : 0.85) : 1,
+          transform: [{ scale: pressed && kind !== 'ghost' ? 0.985 : 1 }],
+        },
+        kind === 'secondary' && styles.buttonOutline,
+        style,
+      ]}>
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
         <View style={styles.buttonInner}>
-          {icon && <Ionicons name={icon} size={20} color={fg} />}
+          {icon && <Ionicons name={icon} size={19} color={fg} />}
           <Text variant="bodyBold" color={fg} style={styles.buttonLabel}>
             {title}
           </Text>
@@ -159,21 +155,20 @@ export function IconBadge({
         {
           width: size,
           height: size,
-          borderRadius: size * 0.3,
+          borderRadius: size * 0.28,
           backgroundColor: soft ? tint(color) : color,
-          borderBottomColor: soft ? tint(color, 0.7) : shade(color),
         },
       ]}>
-      <Ionicons name={name} size={size * 0.5} color={soft ? color : colors.white} />
+      <Ionicons name={name} size={size * 0.46} color={soft ? ink(color) : colors.white} />
     </View>
   );
 }
 
-/** Animated progress bar with a light highlight stripe, like a glossy pill. */
+/** Animated progress bar. */
 export function ProgressBar({
   value,
   color = colors.success,
-  height = 14,
+  height = 8,
   trackColor = colors.surfaceAlt,
 }: {
   value: number;
@@ -199,16 +194,7 @@ export function ProgressBar({
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
       style={[styles.track, { height, borderRadius: height / 2, backgroundColor: trackColor }]}>
-      <Animated.View style={[styles.fill, { width, borderRadius: height / 2, backgroundColor: color }]}>
-        {height >= 10 && (
-          <View
-            style={[
-              styles.shine,
-              { top: height * 0.22, height: Math.max(2, height * 0.22), borderRadius: height },
-            ]}
-          />
-        )}
-      </Animated.View>
+      <Animated.View style={[styles.fill, { width, borderRadius: height / 2, backgroundColor: color }]} />
     </View>
   );
 }
@@ -225,9 +211,9 @@ export function Chip({
   style?: StyleProp<TextStyle>;
 }) {
   return (
-    <View style={[styles.chip, { backgroundColor: tint(color, 0.85) }]}>
-      {icon && <Ionicons name={icon} size={12} color={color} />}
-      <Text variant="caption" color={ink(shade(color, 0.15), tint(color, 0.85))} style={style}>
+    <View style={[styles.chip, { backgroundColor: tint(color, 0.88) }]}>
+      {icon && <Ionicons name={icon} size={12} color={ink(color)} />}
+      <Text variant="caption" color={ink(color)} style={style}>
         {label}
       </Text>
     </View>
@@ -251,8 +237,8 @@ export function StatPill({
   const c = active ? color : colors.locked;
   return (
     <View accessibilityLabel={label} style={[styles.pill, { backgroundColor: active ? tint(color, 0.88) : colors.surfaceAlt }]}>
-      <Ionicons name={icon} size={18} color={c} />
-      <Text variant="bodyBold" color={active ? ink(shade(color, 0.1), tint(color, 0.88)) : colors.textMuted}>
+      <Ionicons name={icon} size={16} color={c} />
+      <Text variant="bodyBold" color={active ? ink(color) : colors.textMuted}>
         {value}
       </Text>
     </View>
@@ -303,30 +289,29 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.divider, style]} />;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   button: {
-    minHeight: 54, // well above the 44 pt HIG minimum
-    borderRadius: radius.lg,
+    minHeight: 50, // above the 44 pt HIG minimum
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
   },
   buttonInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  buttonLabel: { fontSize: 17, letterSpacing: 0.2 },
-  buttonOutline: { borderWidth: 2, borderColor: colors.border },
+  buttonLabel: { fontSize: 16, letterSpacing: 0.1 },
+  buttonOutline: { borderWidth: 1, borderColor: colors.borderStrong },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     padding: spacing.lg,
     borderWidth: 1,
     borderColor: colors.border,
     ...shadow(1),
   },
-  iconBadge: { alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3 },
+  iconBadge: { alignItems: 'center', justifyContent: 'center' },
   track: { overflow: 'hidden', width: '100%' },
   fill: { height: '100%', overflow: 'hidden' },
-  shine: { position: 'absolute', left: 8, right: 8, backgroundColor: 'rgba(255,255,255,0.35)' },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -345,4 +330,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   divider: { height: 1, backgroundColor: colors.border },
-});
+}));

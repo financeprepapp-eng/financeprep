@@ -6,7 +6,7 @@ import { Button, Screen, Text } from '@/components/ui';
 import { t as tr, useT } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 import { useProgress } from '@/store/progress';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themed } from '@/theme';
 
 /** Landing route for email links (sign-up confirmation and password reset). */
 export default function AuthCallback() {
@@ -44,4 +44,4 @@ export default function AuthCallback() {
   );
 }
 
-const styles = StyleSheet.create({ screen: { padding: spacing.xl, gap: spacing.md, justifyContent: 'center' } });
+const styles = themed(() => StyleSheet.create({ screen: { padding: spacing.xl, gap: spacing.md, justifyContent: 'center' } }));

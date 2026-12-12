@@ -11,8 +11,9 @@ import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { exportMyData } from '@/lib/export';
 import { haptics, useHapticsStore } from '@/lib/haptics';
 import { usePremium } from '@/lib/premium';
+import { THEME_CHOICES, useThemeStore, type ThemeChoice } from '@/lib/theme';
 import { useProgress, visibleStreak } from '@/store/progress';
-import { colors, minTouch, pathColors, radius, shade, spacing, tint } from '@/theme';
+import { colors, minTouch, pathColors, radius, shadow, spacing, themed, tint } from '@/theme';
 
 /**
  * Destructive confirmation, as in Apple's HIG (Alerts): the destructive button names the
@@ -78,6 +79,8 @@ export default function Profile() {
         </Card>
 
         <Button title={t('report.open')} kind="secondary" icon="stats-chart" onPress={() => router.push('/report')} />
+
+        <ThemeCard />
 
         <LanguageCard />
 
@@ -172,6 +175,45 @@ export default function Profile() {
   );
 }
 
+const THEME_ICONS: Record<ThemeChoice, IconName> = {
+  system: 'phone-portrait-outline',
+  light: 'sunny-outline',
+  dark: 'moon-outline',
+};
+
+/** Segmented control: follow the device, or force light or dark. Saved on the device. */
+function ThemeCard() {
+  const t = useT();
+  const choice = useThemeStore((s) => s.choice);
+  const setChoice = useThemeStore((s) => s.setChoice);
+  return (
+    <Card style={styles.card}>
+      <Text variant="h3">{t('profile.theme')}</Text>
+      <View style={styles.segment} accessibilityRole="radiogroup">
+        {THEME_CHOICES.map((c) => {
+          const on = choice === c;
+          return (
+            <Pressable
+              key={c}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              onPress={() => {
+                tap();
+                setChoice(c);
+              }}
+              style={[styles.segmentItem, on && styles.segmentOn]}>
+              <Ionicons name={THEME_ICONS[c]} size={16} color={on ? colors.text : colors.textMuted} />
+              <Text variant="small" color={on ? colors.text : colors.textMuted} style={on && styles.segmentTextOn}>
+                {t(`profile.theme.${c}`)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Card>
+  );
+}
+
 function LanguageCard() {
   const t = useT();
   const choice = useLocaleStore((s) => s.choice);
@@ -235,7 +277,7 @@ function HapticsCard() {
 
 function StatCard({ icon, color, value, label }: { icon: keyof typeof Ionicons.glyphMap; color: string; value: number; label: string }) {
   return (
-    <Card style={[styles.stat, { borderColor: tint(color, 0.75), borderBottomColor: tint(color, 0.55) }]}>
+    <Card style={[styles.stat, { borderColor: tint(color, 0.75) }]}>
       <View style={[styles.statIcon, { backgroundColor: tint(color, 0.85) }]}>
         <Ionicons name={icon} size={20} color={color} />
       </View>
@@ -247,7 +289,7 @@ function StatCard({ icon, color, value, label }: { icon: keyof typeof Ionicons.g
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: 64 },
   statsRow: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1 },
@@ -257,13 +299,11 @@ const styles = StyleSheet.create({
     height: 64,
     borderRadius: 32,
     backgroundColor: colors.primary,
-    borderBottomWidth: 5,
-    borderBottomColor: shade(colors.primary),
     alignItems: 'center',
     justifyContent: 'center',
   },
   longest: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: -spacing.sm },
-  stat: { flex: 1, alignItems: 'center', gap: 4, padding: spacing.md, borderWidth: 2, borderBottomWidth: 5, borderRadius: radius.lg },
+  stat: { flex: 1, alignItems: 'center', gap: 4, padding: spacing.md, borderWidth: 1, borderRadius: radius.lg },
   statIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   card: { gap: spacing.md },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouch },
@@ -280,12 +320,24 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     minHeight: minTouch,
     borderRadius: radius.md,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   langWide: { flexBasis: '100%' },
   langOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   langText: { flexShrink: 1 },
+  segment: { flexDirection: 'row', padding: 3, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, gap: 3 },
+  segmentItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.sm + 2,
+  },
+  segmentOn: { backgroundColor: colors.surface, ...shadow(1) },
+  segmentTextOn: { fontWeight: '600' },
   legalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
-});
+}));

@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, tap } from '@/components/ui';
 import type { OrderSteps } from '@/content';
 import { shuffle } from '@/lib/shuffle';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themed } from '@/theme';
 
 import { pressedTile, tileBase, tileState, tileText } from './tile';
 import type { ExerciseProps } from './types';
@@ -93,14 +93,14 @@ export function OrderStepsView({ exercise, locked, onChange }: ExerciseProps<Ord
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   wrap: { gap: spacing.xl },
   answer: {
     minHeight: 120,
     gap: spacing.sm,
     padding: spacing.md,
     borderRadius: radius.lg,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.borderStrong,
     backgroundColor: colors.surfaceAlt,
@@ -112,4 +112,4 @@ const styles = StyleSheet.create({
   num: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   stepText: { flex: 1, fontWeight: '600' },
   solution: { gap: 4, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.successSoft },
-});
+}));

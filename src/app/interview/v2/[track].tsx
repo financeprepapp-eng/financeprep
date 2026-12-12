@@ -31,7 +31,7 @@ import {
   type StageInfo,
 } from '@/lib/interview';
 import { errorKey, MAX_ANSWER_CHARS, type ChatError } from '@/lib/interviewUi';
-import { colors, pathColors, radius, spacing } from '@/theme';
+import { colors, pathColors, radius, spacing, themed } from '@/theme';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
@@ -406,7 +406,8 @@ function List({ title, items, icon, color }: { title: string; items: string[]; i
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() =>
+  StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   centerRow: { flexDirection: 'row', justifyContent: 'center' },
@@ -468,4 +469,5 @@ const styles = StyleSheet.create({
   criterion: { gap: spacing.xs },
   criterionHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   item: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-});
+})
+);

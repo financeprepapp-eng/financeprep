@@ -5,7 +5,7 @@ import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
 import { Text } from '@/components/ui';
 import type { LegalDocId } from '@/content/legal';
 import { useT, type MessageKey } from '@/i18n';
-import { colors } from '@/theme';
+import { colors, themed } from '@/theme';
 
 export const LEGAL_LABEL: Record<LegalDocId, MessageKey> = {
   privacy: 'legal.privacy',
@@ -64,7 +64,9 @@ export function AgreeNotice() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() =>
+  StyleSheet.create({
   center: { textAlign: 'center' },
   link: { textDecorationLine: 'underline' },
-});
+})
+);

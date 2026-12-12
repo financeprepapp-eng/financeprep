@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Screen, Text } from '@/components/ui';
 import { isLegalDocId, LEGAL_DOCS } from '@/content/legal';
 import { useLocale, useT } from '@/i18n';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themed } from '@/theme';
 
 export default function LegalScreen() {
   const t = useT();
@@ -70,11 +70,13 @@ export default function LegalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() =>
+  StyleSheet.create({
   top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   content: { padding: spacing.xl, gap: spacing.md, paddingBottom: 64 },
   draft: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.warningSoft },
   section: { gap: spacing.sm, marginTop: spacing.md },
   bullet: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1 },
-});
+})
+);

@@ -1,14 +1,15 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { configurePurchases } from '@/lib/purchases';
 import { syncProgress } from '@/lib/sync';
+import { useResolvedScheme } from '@/lib/theme';
 import { useHydrated } from '@/store/hydration';
 import { useProgress } from '@/store/progress';
-import { colors } from '@/theme';
+import { applyScheme, colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -18,6 +19,9 @@ function Root() {
   const ready = hydrated && !loading;
   const userId = session?.user.id;
   const updatedAt = useProgress((s) => s.updatedAt);
+  const scheme = useResolvedScheme();
+  // Swap the live palette before anything below renders; the keyed Fragment remounts the tree.
+  applyScheme(scheme);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -35,13 +39,13 @@ function Root() {
   if (!ready) return null;
 
   return (
-    <>
-      <StatusBar style="dark" />
+    <Fragment key={scheme}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
         <Stack.Screen name="lesson/[id]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
       </Stack>
-    </>
+    </Fragment>
   );
 }
 
