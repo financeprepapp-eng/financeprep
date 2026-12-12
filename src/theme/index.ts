@@ -7,6 +7,9 @@
 import { Platform, type ViewStyle } from 'react-native';
 
 import { contrast, ink as darkInk } from './contrast';
+import { DEFAULT_PALETTE, PALETTES, type Area, type PaletteId } from './palettes';
+
+export { AREAS, PALETTE_IDS, PALETTES, type Area, type PaletteId } from './palettes';
 
 export type Scheme = 'light' | 'dark';
 
@@ -39,6 +42,8 @@ const light = {
   gold: '#C29A1B',
   locked: '#B3BAC5',
   white: '#FFFFFF',
+  glowA: '#8B6CFF',
+  glowB: '#FF7DB8',
 };
 
 export type Palette = typeof light;
@@ -73,22 +78,46 @@ const dark: Palette = {
   gold: '#D9B23A',
   locked: '#4A5566',
   white: '#FFFFFF',
+  glowA: '#6C4CFF',
+  glowB: '#E0479A',
 };
 
-/** Live palette. Read it during render or inside `themed()`, never copy values at module load. */
-export const colors: Palette = { ...light };
+const build = (s: Scheme, p: PaletteId): Palette => ({ ...(s === 'dark' ? dark : light), ...PALETTES[p][s] });
 
-/** Current scheme, outside React. */
+/** Live palette. Read it during render or inside `themed()`, never copy values at module load. */
+export const colors: Palette = build('light', DEFAULT_PALETTE);
+
+/** Current scheme and color theme, outside React. */
 export let scheme: Scheme = 'light';
+export let palette: PaletteId = DEFAULT_PALETTE;
 let version = 0;
 
-/** Switches the live palette. Returns true when something changed. */
-export function applyScheme(next: Scheme): boolean {
-  if (next === scheme) return false;
+/** Switches the live palette (light/dark and color theme). Returns true when something changed. */
+export function applyTheme(next: Scheme, nextPalette: PaletteId = palette): boolean {
+  if (next === scheme && nextPalette === palette) return false;
   scheme = next;
-  Object.assign(colors, next === 'dark' ? dark : light);
+  palette = PALETTES[nextPalette] ? nextPalette : DEFAULT_PALETTE;
+  Object.assign(colors, build(scheme, palette));
+  Object.assign(pathColors, PALETTES[palette].paths);
   version++;
   return true;
+}
+
+/** @deprecated use applyTheme */
+export const applyScheme = (next: Scheme) => applyTheme(next);
+
+/** Gradient stops (top, bottom) of an area's background in the current theme. */
+export function areaStops(area: Area): readonly [string, string] {
+  return PALETTES[palette].areas[area][scheme];
+}
+
+/**
+ * Background style for a screen of the given area: a vertical gradient where supported
+ * (iOS/Android new architecture and web), the bottom color as solid fallback.
+ */
+export function areaBackground(area: Area): ViewStyle {
+  const [top, bottom] = areaStops(area);
+  return { backgroundColor: bottom, backgroundImage: `linear-gradient(180deg, ${top} 0%, ${bottom} 62%)` };
 }
 
 /**
@@ -116,15 +145,13 @@ export function themed<T extends object>(make: () => T): T {
   });
 }
 
-// One accent per career path. Mid-tones that read on light and dark backgrounds.
-export const pathColors: Record<string, string> = {
-  foundations: '#16897F',
-  ib: '#3463DB',
-  pe: '#6A5AD0',
-  quant: '#C9651C',
-  'quant-trader': '#C9651C',
-  'quant-researcher': '#B23E6B',
-};
+// One accent per career path, from the color theme. Live like `colors`: read during render.
+export const pathColors: Record<string, string> = { ...PALETTES[DEFAULT_PALETTE].paths };
+
+/** Subtle diagonal sheen for a solid colored block (hero cards, unit banners). */
+export function sheen(hex: string): string {
+  return `linear-gradient(135deg, ${shade(hex, -0.12)} 0%, ${hex} 55%, ${shade(hex, 0.12)} 100%)`;
+}
 
 function mix(hex: string, target: string, amount: number): string {
   const a = parseInt(hex.replace('#', ''), 16);
@@ -141,9 +168,9 @@ export function shade(hex: string, amount = 0.22): string {
 
 /** Soft background of a color: towards white in light mode, towards the surface in dark mode. */
 export const tint = (hex: string, amount = 0.88) =>
-  mix(hex, scheme === 'dark' ? dark.surface : '#FFFFFF', scheme === 'dark' ? Math.min(amount, 0.82) : amount);
+  mix(hex, scheme === 'dark' ? colors.surface : '#FFFFFF', scheme === 'dark' ? Math.min(amount, 0.82) : amount);
 
-export { contrast } from './contrast';
+export { contrast, onColor } from './contrast';
 
 /**
  * Readable text version of an accent (WCAG AA, 4.5:1) on `bg`: darkened in light mode,
@@ -151,7 +178,7 @@ export { contrast } from './contrast';
  */
 export function ink(hex: string, bg?: string): string {
   if (scheme !== 'dark') return darkInk(hex, bg ?? '#FFFFFF');
-  const back = bg ?? dark.surface;
+  const back = bg ?? colors.surface;
   for (let a = 0.2; a <= 0.9; a += 0.05) {
     const c = shade(hex, -a);
     if (contrast(c, back) >= 4.5) return c;

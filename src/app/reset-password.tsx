@@ -28,7 +28,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <Screen style={styles.screen}>
+    <Screen area="welcome" style={styles.screen}>
       <View style={styles.header}>
         <Text variant="title">{t('auth.newPasswordTitle')}</Text>
         {!session && <Text color={colors.danger}>{t('auth.openLinkFirst')}</Text>}

@@ -36,3 +36,12 @@ export function ink(hex: string, bg = '#FFFFFF', min = 4.5): string {
   return '#000000';
 }
 
+
+/** Near-black used for labels on light accent fills. */
+export const ON_LIGHT = '#0B0F1A';
+
+/** Label color for text on a solid fill: white when it reaches 4.5:1, otherwise near-black. */
+export function onColor(fill: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(fill)) return '#FFFFFF';
+  return contrast('#FFFFFF', fill) >= 4.5 ? '#FFFFFF' : ON_LIGHT;
+}

@@ -18,7 +18,7 @@ export default function SignUp() {
     onboarding ? router.replace({ pathname: '/paywall', params: { from: 'onboarding' } }) : router.replace('/learn');
 
   return (
-    <Screen style={styles.screen}>
+    <Screen area="welcome" style={styles.screen}>
       <View style={styles.header}>
         <Text variant="title">{t('auth.saveProgress')}</Text>
         <Text color={colors.textMuted}>

@@ -13,7 +13,7 @@ import { colors, spacing, themed } from '@/theme';
 export default function SignIn() {
   const t = useT();
   return (
-    <Screen style={styles.screen}>
+    <Screen area="welcome" style={styles.screen}>
       <View style={styles.header}>
         <Text variant="title">{t('auth.welcomeBack')}</Text>
         <Text color={colors.textMuted}>{t('auth.signInText')}</Text>

@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Reanimated, { FadeInDown } from 'react-native-reanimated';
 
 import { LessonNode, type NodeState } from '@/components/LessonNode';
 import { StatsBar } from '@/components/StatsBar';
@@ -11,7 +12,7 @@ import { useLocale, useT } from '@/i18n';
 import { dayKey } from '@/lib/date';
 import { useTabBarInset } from '@/lib/tabInset';
 import { dueMistakes, planDay, useProgress } from '@/store/progress';
-import { colors, pathColors, radius, shade, shadow, spacing, themed } from '@/theme';
+import { colors, pathColors, radius, shade, sheen, shadow, spacing, themed } from '@/theme';
 
 // Zigzag offsets so the path snakes like a trail.
 const ZIGZAG = [0, 40, 60, 40, 0, -40, -60, -40];
@@ -38,7 +39,7 @@ export default function Learn() {
 
   if (!activePath || !sections) {
     return (
-      <Screen style={styles.empty}>
+      <Screen area="learn" style={styles.empty}>
         <Text variant="h2">{t('learn.pickPath')}</Text>
         <Button title={t('learn.choosePath')} onPress={() => router.push('/choose-paths')} />
       </Screen>
@@ -61,7 +62,7 @@ export default function Learn() {
   const pct = progress.total ? progress.done / progress.total : 0;
 
   return (
-    <Screen edges={['top']}>
+    <Screen area="learn" edges={['top']}>
       <View style={styles.header}>
         <StatsBar />
         {paths.length > 1 && (
@@ -90,7 +91,7 @@ export default function Learn() {
 
       <ScrollView contentContainerStyle={[styles.content, inset ? { paddingBottom: inset + 96 } : null]} showsVerticalScrollIndicator={false}>
         <FadeIn>
-          <View style={[styles.hero, { backgroundColor: accent }]}>
+          <View style={[styles.hero, { backgroundColor: accent, backgroundImage: sheen(accent) }]}>
             <View style={[styles.heroBlob, { backgroundColor: shade(accent, -0.08) }]} />
             <View style={[styles.heroBlobSmall, { backgroundColor: shade(accent, 0.06) }]} />
             <View style={styles.heroTop}>
@@ -219,8 +220,8 @@ function SectionView({
       {section.units.map((unit, u) => {
         const unitDone = unit.lessons.filter((l) => stateOf(section, l.id) === 'done').length;
         return (
-          <View key={unit.id} style={styles.unit}>
-            <View style={[styles.unitBanner, compact && styles.unitBannerCompact, { backgroundColor: color }]}>
+          <Reanimated.View key={unit.id} entering={FadeInDown.delay(120 + u * 90).springify().damping(18)} style={styles.unit}>
+            <View style={[styles.unitBanner, compact && styles.unitBannerCompact, { backgroundColor: color, backgroundImage: sheen(color) }]}>
               <View style={styles.flex}>
                 <Text variant="overline" color="rgba(255,255,255,0.8)">
                   {t('learn.unit', { n: u + 1, done: unitDone, total: unit.lessons.length })}
@@ -261,7 +262,7 @@ function SectionView({
                 );
               })}
             </View>
-          </View>
+          </Reanimated.View>
         );
       })}
       {section.units.length === 0 && (
@@ -294,9 +295,6 @@ const styles = themed(() => StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
     gap: spacing.sm,
   },
   pathTabs: { flexDirection: 'row', gap: spacing.xs },

@@ -3,7 +3,10 @@ import { useColorScheme } from 'react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { DEFAULT_PALETTE, PALETTE_IDS, type PaletteId } from '@/theme/palettes';
 import type { Scheme } from '@/theme';
+
+export { PALETTE_IDS, type PaletteId };
 
 export type ThemeChoice = 'system' | Scheme;
 export const THEME_CHOICES: ThemeChoice[] = ['system', 'light', 'dark'];
@@ -11,6 +14,9 @@ export const THEME_CHOICES: ThemeChoice[] = ['system', 'light', 'dark'];
 type ThemeState = {
   choice: ThemeChoice;
   setChoice: (c: ThemeChoice) => void;
+  /** Color theme (see src/theme/palettes.ts). */
+  palette: PaletteId;
+  setPalette: (p: PaletteId) => void;
 };
 
 export const useThemeStore = create<ThemeState>()(
@@ -18,6 +24,8 @@ export const useThemeStore = create<ThemeState>()(
     (set) => ({
       choice: 'system',
       setChoice: (choice) => set({ choice }),
+      palette: DEFAULT_PALETTE,
+      setPalette: (palette) => set({ palette: PALETTE_IDS.includes(palette) ? palette : DEFAULT_PALETTE }),
     }),
     { name: 'financeprep-theme', storage: createJSONStorage(() => AsyncStorage) }
   )

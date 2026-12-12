@@ -10,7 +10,7 @@ import { OFFER, sprintMode } from '@/config/offer';
 import { useAuth } from '@/lib/auth';
 import { useT, type MessageKey } from '@/i18n';
 import { buy, getPackages, purchasesAvailable, restore, sprintPackage, tierOf, type Tier } from '@/lib/purchases';
-import { colors, radius, spacing, themed, tint } from '@/theme';
+import { colors, onColor, radius, spacing, themed, tint } from '@/theme';
 
 type Icon = keyof typeof Ionicons.glyphMap;
 
@@ -103,7 +103,7 @@ function SprintPaywall() {
   };
 
   return (
-    <Screen>
+    <Screen area="paywall">
       <View style={styles.top}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
@@ -111,7 +111,7 @@ function SprintPaywall() {
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.badge}>
-          <Ionicons name="rocket" size={36} color={colors.white} />
+          <Ionicons name="rocket" size={36} color={onColor(colors.primary)} />
         </View>
         {from === 'limit' && (
           <Text variant="bodyBold" color={colors.primary} style={styles.center}>
@@ -261,7 +261,7 @@ function TiersPaywall() {
   };
 
   return (
-    <Screen>
+    <Screen area="paywall">
       <View style={styles.top}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
@@ -269,7 +269,7 @@ function TiersPaywall() {
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.badge}>
-          <Ionicons name="diamond" size={36} color={colors.white} />
+          <Ionicons name="diamond" size={36} color={onColor(colors.primary)} />
         </View>
         <Text variant="title" style={styles.center}>
           {t('paywall.title')}
