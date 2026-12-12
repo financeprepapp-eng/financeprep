@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { HORIZON_BG, HorizonGlow } from '@/components/HorizonGlow';
+import { horizonColors, HorizonGlow } from '@/components/HorizonGlow';
 import { FadeIn, Screen, Text, tap } from '@/components/ui';
 import { useT } from '@/i18n';
 import { radius, spacing } from '@/theme';
@@ -12,14 +12,17 @@ import { radius, spacing } from '@/theme';
 export default function Welcome() {
   const t = useT();
   const { height } = useWindowDimensions();
+  const { top, bottom } = horizonColors();
   return (
-    <Screen style={styles.screen}>
+    <Screen
+      glow={false}
+      style={[styles.screen, { backgroundColor: bottom, backgroundImage: `linear-gradient(180deg, ${top} 0%, ${bottom} 70%)` }]}>
       <StatusBar style="light" />
       <HorizonGlow height={Math.min(560, height * 0.62)} />
       <View style={styles.hero}>
         <FadeIn delay={500} style={styles.brand}>
           <View style={styles.mark}>
-            <Ionicons name="stats-chart" size={18} color={HORIZON_BG} />
+            <Ionicons name="stats-chart" size={18} color={horizonColors().bottom} />
           </View>
           <Text variant="title" color="#FFFFFF" style={styles.wordmark}>
             FinancePrep
@@ -52,7 +55,7 @@ function Pill({ label, solid, onPress }: { label: string; solid?: boolean; onPre
         solid ? styles.pillSolid : styles.pillGhost,
         { opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
       ]}>
-      <Text variant="bodyBold" color={solid ? HORIZON_BG : '#FFFFFF'}>
+      <Text variant="bodyBold" color={solid ? horizonColors().bottom : '#FFFFFF'}>
         {label}
       </Text>
     </Pressable>
@@ -60,7 +63,7 @@ function Pill({ label, solid, onPress }: { label: string; solid?: boolean; onPre
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: spacing.xl, justifyContent: 'space-between', backgroundColor: HORIZON_BG },
+  screen: { padding: spacing.xl, justifyContent: 'space-between' },
   hero: { flex: 1, justifyContent: 'center', paddingTop: '30%', alignItems: 'center', gap: spacing.md, paddingBottom: spacing.xxl },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   mark: {

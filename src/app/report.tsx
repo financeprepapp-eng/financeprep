@@ -47,7 +47,7 @@ export default function Report() {
   const weak = [...new Set(s.diagnostic?.weak ?? [])].map((id) => getLesson(id, locale)?.lesson.title ?? id);
 
   return (
-    <Screen>
+    <Screen area="interview" glow={false}>
       <View style={styles.top}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/learn'))} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />

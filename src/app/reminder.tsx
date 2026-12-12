@@ -34,7 +34,7 @@ export default function Reminder() {
   };
 
   return (
-    <Screen style={styles.screen}>
+    <Screen area="onboarding" style={styles.screen}>
       <View style={styles.body}>
         <IconBadge name="notifications" color={colors.warning} size={64} />
         <Text variant="title" style={styles.center}>

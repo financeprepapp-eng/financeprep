@@ -30,7 +30,7 @@ export default function ChoosePaths() {
   };
 
   return (
-    <Screen>
+    <Screen area="onboarding">
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="title">{t('onboarding.title')}</Text>
         <Text color={colors.textMuted}>{t('onboarding.subtitle')}</Text>

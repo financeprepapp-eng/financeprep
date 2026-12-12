@@ -3,14 +3,15 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { Fragment, useEffect } from 'react';
 
+import { PreviewSwitcher } from '@/components/PreviewSwitcher';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { useReducedMotion } from '@/lib/motion';
 import { configurePurchases } from '@/lib/purchases';
 import { syncProgress } from '@/lib/sync';
-import { useResolvedScheme } from '@/lib/theme';
+import { useResolvedScheme, useThemeStore } from '@/lib/theme';
 import { useHydrated } from '@/store/hydration';
 import { useProgress } from '@/store/progress';
-import { applyScheme, colors } from '@/theme';
+import { applyTheme, colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -22,8 +23,9 @@ function Root() {
   const updatedAt = useProgress((s) => s.updatedAt);
   const reduced = useReducedMotion();
   const scheme = useResolvedScheme();
+  const palette = useThemeStore((s) => s.palette);
   // Swap the live palette before anything below renders; the keyed Fragment remounts the tree.
-  applyScheme(scheme);
+  applyTheme(scheme, palette);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -41,18 +43,24 @@ function Root() {
   if (!ready) return null;
 
   return (
-    <Fragment key={scheme}>
+    <Fragment key={`${scheme}-${palette}`}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.bg },
+          animationDuration: 320,
           // Same slide on iOS and Android; no movement when the user asked to reduce motion.
           animation: reduced ? 'none' : 'slide_from_right',
         }}>
-        <Stack.Screen name="lesson/[id]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+        <Stack.Screen
+          name="lesson/[id]"
+          options={{ presentation: 'fullScreenModal', gestureEnabled: false, animation: reduced ? 'none' : 'slide_from_bottom' }}
+        />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="onboarding" options={{ animation: reduced ? 'none' : 'fade_from_bottom' }} />
       </Stack>
+      <PreviewSwitcher />
     </Fragment>
   );
 }
