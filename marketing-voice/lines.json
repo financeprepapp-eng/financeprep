@@ -1,0 +1,125 @@
+{
+ "voice_profile": "Explainer Michael",
+ "lines": [
+  {
+   "file": "t12-s0.wav",
+   "text": "Superday question number five. A bat and a ball cost one dollar ten. The bat costs one dollar more than the ball. How much is the ball? You have ten seconds."
+  },
+  {
+   "file": "t12-s1.wav",
+   "text": "The answer is D, five cents. The ball is x, the bat is x plus one. Two x plus one is one ten, so x is five cents. Follow for question six tomorrow."
+  },
+  {
+   "file": "t14-s0.wav",
+   "text": "Superday question number six. WACC goes up, nothing else changes. What happens to the DCF value? You have ten seconds."
+  },
+  {
+   "file": "t14-s1.wav",
+   "text": "The answer is A, it goes down. A higher discount rate means future cash flows are worth less today. Follow for question seven tomorrow."
+  },
+  {
+   "file": "t16-s0.wav",
+   "text": "Superday question number seven. On average, how many rolls of a fair die until you see a six? You have ten seconds."
+  },
+  {
+   "file": "t16-s1.wav",
+   "text": "The answer is B, six. It's a geometric distribution with p equal to one sixth, so the expected number of rolls is one over p, six. Follow for question eight tomorrow."
+  },
+  {
+   "file": "t13-s0.wav",
+   "text": "The number behind every DCF: WACC."
+  },
+  {
+   "file": "t13-s1.wav",
+   "text": "One: cost of equity, what shareholders expect, usually from CAPM."
+  },
+  {
+   "file": "t13-s2.wav",
+   "text": "Two: cost of debt, the interest rate times one minus the tax rate."
+  },
+  {
+   "file": "t13-s3.wav",
+   "text": "Three: weight them by the market value of equity and debt."
+  },
+  {
+   "file": "t13-s4.wav",
+   "text": "Equals WACC, your discount rate."
+  },
+  {
+   "file": "t13-s5.wav",
+   "text": "A higher WACC means future cash is worth less today."
+  },
+  {
+   "file": "t13-s6.wav",
+   "text": "Interview tip: debt is cheaper than equity because interest is tax deductible."
+  },
+  {
+   "file": "t13-s7.wav",
+   "text": "Learn it, then drill it, with FinancePrep."
+  },
+  {
+   "file": "t15-s0.wav",
+   "text": "Two numbers every private equity interview asks about: IRR and MOIC."
+  },
+  {
+   "file": "t15-s1.wav",
+   "text": "One: MOIC, money out divided by money in."
+  },
+  {
+   "file": "t15-s2.wav",
+   "text": "Two: put in one hundred, get two fifty back, and your MOIC is two point five x."
+  },
+  {
+   "file": "t15-s3.wav",
+   "text": "Three: IRR, the annual return, so time matters."
+  },
+  {
+   "file": "t15-s4.wav",
+   "text": "Four: the same two point five x in three years is about thirty six percent IRR, in seven years only about fourteen."
+  },
+  {
+   "file": "t15-s5.wav",
+   "text": "MOIC says how much, IRR says how fast."
+  },
+  {
+   "file": "t15-s6.wav",
+   "text": "Interview tip: two x in three years is about twenty six percent, two x in five years about fifteen."
+  },
+  {
+   "file": "t15-s7.wav",
+   "text": "Learn it, then drill it, with FinancePrep."
+  },
+  {
+   "file": "t17-s0.wav",
+   "text": "What a DCF actually discounts: free cash flow."
+  },
+  {
+   "file": "t17-s1.wav",
+   "text": "One: start with EBIT, the operating profit."
+  },
+  {
+   "file": "t17-s2.wav",
+   "text": "Two: subtract taxes on EBIT."
+  },
+  {
+   "file": "t17-s3.wav",
+   "text": "Three: add back D and A, the non-cash costs."
+  },
+  {
+   "file": "t17-s4.wav",
+   "text": "Four: subtract capex and the change in net working capital, the cash the business reinvests."
+  },
+  {
+   "file": "t17-s5.wav",
+   "text": "That's unlevered free cash flow: cash for all investors, before debt."
+  },
+  {
+   "file": "t17-s6.wav",
+   "text": "Interview tip: discount unlevered free cash flow at WACC, levered free cash flow at the cost of equity."
+  },
+  {
+   "file": "t17-s7.wav",
+   "text": "Learn it, then drill it, with FinancePrep."
+  }
+ ]
+}
