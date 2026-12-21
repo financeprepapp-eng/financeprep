@@ -1,19 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, IconBadge, Screen, Text, tap } from '@/components/ui';
+import { ReminderTimePicker } from '@/components/ReminderTimePicker';
+import { Button, IconBadge, Screen, Text } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { setDailyReminder } from '@/lib/reminders';
 import { useProgress } from '@/store/progress';
-import { colors, radius, shade, spacing, themed, tint } from '@/theme';
+import { colors, radius, shade, spacing, themed } from '@/theme';
 
 // Asked after the first lesson, once the guest has seen the plan and one lesson.
 // Then account (guests) and the paywall.
-
-const TIMES = ['08:00', '12:00', '19:00'];
 
 export default function Reminder() {
   const t = useT();
@@ -43,27 +42,7 @@ export default function Reminder() {
         <Text color={colors.textMuted} style={styles.center}>
           {t('reminder.askSub')}
         </Text>
-        <Text variant="overline" color={colors.textMuted}>
-          {t('onb.daily.remind')}
-        </Text>
-        <View style={styles.row}>
-          {[...TIMES, null].map((x) => {
-            const on = time === x;
-            return (
-              <Pressable
-                key={x ?? 'off'}
-                accessibilityRole="button"
-                accessibilityState={{ selected: on }}
-                onPress={() => {
-                  tap();
-                  setTime(x);
-                }}
-                style={[styles.option, on && { borderColor: colors.primary, backgroundColor: tint(colors.primary, 0.92) }]}>
-                <Text variant="bodyBold">{x ?? t('onb.daily.off')}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <ReminderTimePicker value={time} onChange={setTime} />
         {time && (
           <View style={styles.notice}>
             <Ionicons name="notifications-outline" size={20} color={shade(colors.warning, 0.3)} />
@@ -83,16 +62,6 @@ const styles = themed(() => StyleSheet.create({
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
   center: { textAlign: 'center' },
   flex: { flex: 1 },
-  row: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch' },
-  option: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
   notice: {
     flexDirection: 'row',
     gap: spacing.sm,

@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { LEGAL_LABEL, openLegal } from '@/components/LegalLinks';
+import { NativeLegalRows, NativeSettings } from '@/components/NativeSettings';
 import { Button, Card, Chip, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
 import { getPath } from '@/content';
 import { LEGAL_ORDER } from '@/content/legal';
@@ -82,11 +83,15 @@ export default function Profile() {
 
         <Button title={t('report.open')} kind="secondary" icon="stats-chart" onPress={() => router.push('/report')} />
 
-        <ThemeCard />
-
-        <LanguageCard />
-
-        <HapticsCard />
+        {NativeSettings ? (
+          <NativeSettings />
+        ) : (
+          <>
+            <ThemeCard />
+            <LanguageCard />
+            <HapticsCard />
+          </>
+        )}
 
         <Card style={styles.card}>
           <Text variant="h3">{t('profile.subscription')}</Text>
@@ -149,16 +154,20 @@ export default function Profile() {
               }
             />
           )}
-          {LEGAL_ORDER.map((d) => (
-            <Pressable
-              key={d}
-              accessibilityRole="link"
-              onPress={() => openLegal(d)}
-              style={({ pressed }) => [styles.legalRow, pressed && { opacity: 0.6 }]}>
-              <Text>{t(LEGAL_LABEL[d])}</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-            </Pressable>
-          ))}
+          {NativeLegalRows ? (
+            <NativeLegalRows />
+          ) : (
+            LEGAL_ORDER.map((d) => (
+              <Pressable
+                key={d}
+                accessibilityRole="link"
+                onPress={() => openLegal(d)}
+                style={({ pressed }) => [styles.legalRow, pressed && { opacity: 0.6 }]}>
+                <Text>{t(LEGAL_LABEL[d])}</Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              </Pressable>
+            ))
+          )}
         </Card>
 
         <Button
