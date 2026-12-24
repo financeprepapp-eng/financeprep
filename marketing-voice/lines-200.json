@@ -1,0 +1,4005 @@
+{
+"voice_profile": "Explainer Michael",
+"lines": [
+{
+"file": "d001-1-s0.wav",
+"text": "How quants compare strategies. Sharpe ratio."
+},
+{
+"file": "d001-1-s1.wav",
+"text": "One: Portfolio return, for example, ten percent a year."
+},
+{
+"file": "d001-1-s2.wav",
+"text": "Two: subtract Risk-free rate, for example, three percent."
+},
+{
+"file": "d001-1-s3.wav",
+"text": "Three: divide by Volatility, for example, fourteen percent."
+},
+{
+"file": "d001-1-s4.wav",
+"text": "Equals A Sharpe of zero point five. Ten minus three divided by fourteen."
+},
+{
+"file": "d001-1-s5.wav",
+"text": "Return per unit of risk. Higher is better."
+},
+{
+"file": "d001-1-s6.wav",
+"text": "Interview tip: above one is good, above two is rare."
+},
+{
+"file": "d001-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d001-2-s0.wav",
+"text": "Superday question number ten. A company issues one hundred dollars of debt and holds the cash. Day one balance sheet? You have ten seconds."
+},
+{
+"file": "d001-2-s1.wav",
+"text": "The answer is A, Assets plus one hundred, Liabilities plus one hundred. Cash as an asset plus one hundred, debt as a liability plus one hundred. Balanced. Follow for question eleven tomorrow."
+},
+{
+"file": "d002-1-s0.wav",
+"text": "Why PE firms love debt. Leverage."
+},
+{
+"file": "d002-1-s1.wav",
+"text": "One: Buy for one hundred. Sixty debt, forty equity."
+},
+{
+"file": "d002-1-s2.wav",
+"text": "Two: Sell for one hundred fifty later. Debt is still sixty."
+},
+{
+"file": "d002-1-s3.wav",
+"text": "Three: Equity is now ninety. One hundred fifty minus sixty."
+},
+{
+"file": "d002-1-s4.wav",
+"text": "Four: forty becomes ninety. Two point two five times versus one point five times with no debt."
+},
+{
+"file": "d002-1-s5.wav",
+"text": "Debt magnifies returns, and losses too."
+},
+{
+"file": "d002-1-s6.wav",
+"text": "Interview tip: more debt raises returns, but also the risk of default."
+},
+{
+"file": "d002-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d002-2-s0.wav",
+"text": "Superday question number eleven. Two fair dice. What's the chance the sum is seven? You have ten seconds."
+},
+{
+"file": "d002-2-s1.wav",
+"text": "The answer is A, one sixth. Six of the thirty six outcomes sum to seven: six over thirty six equals one sixth. Follow for question twelve tomorrow."
+},
+{
+"file": "d003-1-s0.wav",
+"text": "Does this deal make EPS go up or down? Accretion and dilution."
+},
+{
+"file": "d003-1-s1.wav",
+"text": "One: Buyer's EPS today. Net income divided by shares."
+},
+{
+"file": "d003-1-s2.wav",
+"text": "Two: add Target's net income. Minus the cost of financing."
+},
+{
+"file": "d003-1-s3.wav",
+"text": "Three: divide by New share count. Including new shares issued."
+},
+{
+"file": "d003-1-s4.wav",
+"text": "Four: Compare to today. Higher EPS equals accretive."
+},
+{
+"file": "d003-1-s5.wav",
+"text": "Accretive: EPS rises. Dilutive: EPS falls."
+},
+{
+"file": "d003-1-s6.wav",
+"text": "Interview tip: an all-stock deal is accretive if the buyer's P E is higher than the P E it pays."
+},
+{
+"file": "d003-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d003-2-s0.wav",
+"text": "Superday question number twelve. Which company makes the best LBO target? You have ten seconds."
+},
+{
+"file": "d003-2-s1.wav",
+"text": "The answer is D, Stable cash flow, low capex. Debt is repaid from cash flow, so stable, predictable free cash flow wins. Follow for question thirteen tomorrow."
+},
+{
+"file": "d004-1-s0.wav",
+"text": "How to update your mind with math. Bayes' theorem."
+},
+{
+"file": "d004-1-s1.wav",
+"text": "One: Start with a prior. One percent of people are sick."
+},
+{
+"file": "d004-1-s2.wav",
+"text": "Two: Get evidence. A ninety nine percent accurate test is positive."
+},
+{
+"file": "d004-1-s3.wav",
+"text": "Three: Compare both ways. Ninety nine real versus ninety nine false positives."
+},
+{
+"file": "d004-1-s4.wav",
+"text": "Equals Posterior. Fifty percent, not ninety nine percent."
+},
+{
+"file": "d004-1-s5.wav",
+"text": "Rare things stay unlikely, even after good evidence."
+},
+{
+"file": "d004-1-s6.wav",
+"text": "Interview tip: imagine ten thousand people and count. It's faster than the formula."
+},
+{
+"file": "d004-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d004-2-s0.wav",
+"text": "Superday question number thirteen. Which is NOT part of enterprise value? You have ten seconds."
+},
+{
+"file": "d004-2-s1.wav",
+"text": "The answer is D, Accounts payable. EV adds claims of capital providers. Payables are operating, not financing. Follow for question fourteen tomorrow."
+},
+{
+"file": "d005-1-s0.wav",
+"text": "How private equity actually works. A PE fund."
+},
+{
+"file": "d005-1-s1.wav",
+"text": "One: Raise money. From pensions, insurers, endowments."
+},
+{
+"file": "d005-1-s2.wav",
+"text": "Two: Buy companies. Usually with a lot of debt."
+},
+{
+"file": "d005-1-s3.wav",
+"text": "Three: Improve them. Often over three to seven years."
+},
+{
+"file": "d005-1-s4.wav",
+"text": "Four: Sell and pay back. Investors first, then the firm."
+},
+{
+"file": "d005-1-s5.wav",
+"text": "Buy, improve, sell. Repeat."
+},
+{
+"file": "d005-1-s6.wav",
+"text": "Interview tip: a fund usually runs about ten years. That's why exits matter so much."
+},
+{
+"file": "d005-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d005-2-s0.wav",
+"text": "Superday question number fourteen. A stock has twenty percent annual volatility. Rough monthly volatility? You have ten seconds."
+},
+{
+"file": "d005-2-s1.wav",
+"text": "The answer is C, about five point eight percent. Volatility scales with the square root of time: twenty percent divided by the square root of twelve equals five point eight percent. Follow for question fifteen tomorrow."
+},
+{
+"file": "d006-1-s0.wav",
+"text": "The fastest way to value a company. Trading comps."
+},
+{
+"file": "d006-1-s1.wav",
+"text": "One: Pick similar companies. Same industry, size, growth."
+},
+{
+"file": "d006-1-s2.wav",
+"text": "Two: Get their multiples. EV to EBITDA, P E."
+},
+{
+"file": "d006-1-s3.wav",
+"text": "Three: Take the median. Ignore outliers."
+},
+{
+"file": "d006-1-s4.wav",
+"text": "Four: Apply to your company. Multiple times its EBITDA."
+},
+{
+"file": "d006-1-s5.wav",
+"text": "Comps equals what the market pays today."
+},
+{
+"file": "d006-1-s6.wav",
+"text": "Interview tip: comps show market value, a DCF shows intrinsic value."
+},
+{
+"file": "d006-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d006-2-s0.wav",
+"text": "Superday question number fifteen. You invest one hundred and get three hundred back after five years. MOIC? You have ten seconds."
+},
+{
+"file": "d006-2-s1.wav",
+"text": "The answer is A, three times. MOIC equals money out divided by money in equals three hundred divided by one hundred equals three times. Follow for question sixteen tomorrow."
+},
+{
+"file": "d007-1-s0.wav",
+"text": "One equation links calls and puts. Put-call parity."
+},
+{
+"file": "d007-1-s1.wav",
+"text": "One: Buy a call. Strike one hundred."
+},
+{
+"file": "d007-1-s2.wav",
+"text": "Two: Sell a put. Same strike, same expiry."
+},
+{
+"file": "d007-1-s3.wav",
+"text": "Three: You win above one hundred. And lose below it."
+},
+{
+"file": "d007-1-s4.wav",
+"text": "Equals A forward. Like owning the stock at one hundred."
+},
+{
+"file": "d007-1-s5.wav",
+"text": "Call minus put equals stock price minus strike in today's money."
+},
+{
+"file": "d007-1-s6.wav",
+"text": "Interview tip: if the equation breaks, there's an arbitrage. It holds for European options."
+},
+{
+"file": "d007-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d007-2-s0.wav",
+"text": "Superday question number sixteen. Inventory goes up by twenty dollars. What happens to cash flow from operations? You have ten seconds."
+},
+{
+"file": "d007-2-s1.wav",
+"text": "The answer is C, Down twenty. More inventory ties up cash, so operating cash flow falls by twenty. Follow for question seventeen tomorrow."
+},
+{
+"file": "d008-1-s0.wav",
+"text": "How PE partners really get rich. Carried interest."
+},
+{
+"file": "d008-1-s1.wav",
+"text": "One: Investors get paid back. All the money they put in."
+},
+{
+"file": "d008-1-s2.wav",
+"text": "Two: Plus a hurdle. Often eight percent a year."
+},
+{
+"file": "d008-1-s3.wav",
+"text": "Three: Then the split. Eighty percent investors, twenty percent the firm."
+},
+{
+"file": "d008-1-s4.wav",
+"text": "Equals Carry: that twenty percent. On top of the management fee."
+},
+{
+"file": "d008-1-s5.wav",
+"text": "No profit, no carry."
+},
+{
+"file": "d008-1-s6.wav",
+"text": "Interview tip: on one hundred million dollars of profit, twenty percent carry is twenty million dollars, once the hurdle is cleared."
+},
+{
+"file": "d008-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d008-2-s0.wav",
+"text": "Superday question number seventeen. Roughly, what's the delta of an at-the-money call? You have ten seconds."
+},
+{
+"file": "d008-2-s1.wav",
+"text": "The answer is C, zero point five. If the stock moves one dollar, the call moves about fifty cents. Follow for question eighteen tomorrow."
+},
+{
+"file": "d009-1-s0.wav",
+"text": "Why growing companies run out of cash. Working capital."
+},
+{
+"file": "d009-1-s1.wav",
+"text": "One: Current assets. Receivables, inventory."
+},
+{
+"file": "d009-1-s2.wav",
+"text": "Two: subtract Current liabilities. Payables, accrued costs."
+},
+{
+"file": "d009-1-s3.wav",
+"text": "Three: working capital goes up. Cash gets tied up."
+},
+{
+"file": "d009-1-s4.wav",
+"text": "Four: working capital goes down. Cash gets freed."
+},
+{
+"file": "d009-1-s5.wav",
+"text": "Rising working capital equals lower free cash flow."
+},
+{
+"file": "d009-1-s6.wav",
+"text": "Interview tip: when receivables go up, cash flow goes down."
+},
+{
+"file": "d009-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d009-2-s0.wav",
+"text": "Superday question number eighteen. What does \"two and twenty\" mean? You have ten seconds."
+},
+{
+"file": "d009-2-s1.wav",
+"text": "The answer is D, two percent fee, twenty percent of profits. A yearly management fee of two percent, plus twenty percent of the profits as carry. Follow for question nineteen tomorrow."
+},
+{
+"file": "d010-1-s0.wav",
+"text": "How much does your option move? Delta."
+},
+{
+"file": "d010-1-s1.wav",
+"text": "One: Stock goes up one dollar. What does the call do?"
+},
+{
+"file": "d010-1-s2.wav",
+"text": "Two: Delta of zero point five. The call gains about fifty cents."
+},
+{
+"file": "d010-1-s3.wav",
+"text": "Three: Deep in the money. Delta close to one."
+},
+{
+"file": "d010-1-s4.wav",
+"text": "Four: Far out of the money. Delta close to zero."
+},
+{
+"file": "d010-1-s5.wav",
+"text": "Delta is also your hedge: how many shares to trade."
+},
+{
+"file": "d010-1-s6.wav",
+"text": "Interview tip: a put has a negative delta, between minus one and zero."
+},
+{
+"file": "d010-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d010-2-s0.wav",
+"text": "Superday question number nineteen. Equity value five hundred million dollars, debt two hundred million dollars, cash fifty million dollars. Enterprise value? You have ten seconds."
+},
+{
+"file": "d010-2-s1.wav",
+"text": "The answer is C, six hundred fifty million dollars. Add debt, subtract cash: five hundred plus two hundred minus fifty equals six hundred fifty. Follow for question twenty tomorrow."
+},
+{
+"file": "d011-1-s0.wav",
+"text": "The PE interview test with no Excel. The paper LBO."
+},
+{
+"file": "d011-1-s1.wav",
+"text": "One: Entry price. EBITDA times multiple."
+},
+{
+"file": "d011-1-s2.wav",
+"text": "Two: Split it. Debt and equity."
+},
+{
+"file": "d011-1-s3.wav",
+"text": "Three: Add up the cash. Five years of free cash flow repays debt."
+},
+{
+"file": "d011-1-s4.wav",
+"text": "Four: Exit. New EV minus debt left equals equity."
+},
+{
+"file": "d011-1-s5.wav",
+"text": "Then MOIC, and the IRR from memory."
+},
+{
+"file": "d011-1-s6.wav",
+"text": "Interview tip: learn these: two times in five years is fifteen percent, three times in five years is twenty five percent."
+},
+{
+"file": "d011-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d011-2-s0.wav",
+"text": "Superday question number twenty. No calculator: what is seventeen times twenty three? You have ten seconds."
+},
+{
+"file": "d011-2-s1.wav",
+"text": "The answer is C, three hundred ninety one. Twenty minus three times twenty plus three equals four hundred minus nine equals three hundred ninety one. Follow for question twenty one tomorrow."
+},
+{
+"file": "d012-1-s0.wav",
+"text": "Why one hundred dollars today beats one hundred dollars next year. Present value."
+},
+{
+"file": "d012-1-s1.wav",
+"text": "One: Money earns interest. At a rate r."
+},
+{
+"file": "d012-1-s2.wav",
+"text": "Two: Future value. One hundred times one plus r."
+},
+{
+"file": "d012-1-s3.wav",
+"text": "Three: Present value. Future cash divided by one plus r to the power of t."
+},
+{
+"file": "d012-1-s4.wav",
+"text": "Equals one hundred today. What one hundred ten next year is worth at ten percent."
+},
+{
+"file": "d012-1-s5.wav",
+"text": "Every valuation is just discounting future cash."
+},
+{
+"file": "d012-1-s6.wav",
+"text": "Interview tip: a higher discount rate means a lower present value."
+},
+{
+"file": "d012-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d012-2-s0.wav",
+"text": "Superday question number twenty one. EBITDA fifty million dollars, entry at eight times, half the price is debt. How big is the equity check? You have ten seconds."
+},
+{
+"file": "d012-2-s1.wav",
+"text": "The answer is A, two hundred million dollars. Price is eight times fifty equals four hundred. Half of that is equity: two hundred. Follow for question twenty two tomorrow."
+},
+{
+"file": "d013-1-s0.wav",
+"text": "The Greek that makes traders nervous. Gamma."
+},
+{
+"file": "d013-1-s1.wav",
+"text": "One: Delta changes. When the stock moves."
+},
+{
+"file": "d013-1-s2.wav",
+"text": "Two: Gamma. How fast delta changes."
+},
+{
+"file": "d013-1-s3.wav",
+"text": "Three: Highest at the money. Close to expiry."
+},
+{
+"file": "d013-1-s4.wav",
+"text": "Four: Short gamma. You buy high and sell low."
+},
+{
+"file": "d013-1-s5.wav",
+"text": "Delta is your speed. Gamma is your acceleration."
+},
+{
+"file": "d013-1-s6.wav",
+"text": "Interview tip: option buyers are long gamma. Option sellers are short gamma."
+},
+{
+"file": "d013-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d013-2-s0.wav",
+"text": "Superday question number twenty two. Debt costs eight percent before tax. Tax rate twenty five percent. After-tax cost of debt? You have ten seconds."
+},
+{
+"file": "d013-2-s1.wav",
+"text": "The answer is B, six percent. Interest is tax-deductible: eight percent times one minus twenty five percent equals six percent. Follow for question twenty three tomorrow."
+},
+{
+"file": "d014-1-s0.wav",
+"text": "The first table in every LBO model. Sources and uses."
+},
+{
+"file": "d014-1-s1.wav",
+"text": "One: Uses. Purchase price, old debt, fees."
+},
+{
+"file": "d014-1-s2.wav",
+"text": "Two: Sources. Where the money comes from."
+},
+{
+"file": "d014-1-s3.wav",
+"text": "Three: Debt. Term loans, bonds."
+},
+{
+"file": "d014-1-s4.wav",
+"text": "Four: Equity. The rest, from the PE fund."
+},
+{
+"file": "d014-1-s5.wav",
+"text": "Sources must always equal uses."
+},
+{
+"file": "d014-1-s6.wav",
+"text": "Interview tip: people forget the fees. Always add them to the uses."
+},
+{
+"file": "d014-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d014-2-s0.wav",
+"text": "Superday question number twenty three. Eight balls, one is heavier. Fewest weighings to surely find it on a balance? You have ten seconds."
+},
+{
+"file": "d014-2-s1.wav",
+"text": "The answer is C, two. Weigh three against three. Then one against one from the group that's left. Follow for question twenty four tomorrow."
+},
+{
+"file": "d015-1-s0.wav",
+"text": "The most famous valuation method in finance. DCF."
+},
+{
+"file": "d015-1-s1.wav",
+"text": "One: Forecast free cash flow. Usually five to ten years."
+},
+{
+"file": "d015-1-s2.wav",
+"text": "Two: Add a terminal value. Everything after the forecast."
+},
+{
+"file": "d015-1-s3.wav",
+"text": "Three: Discount it all. At the WACC."
+},
+{
+"file": "d015-1-s4.wav",
+"text": "Equals Enterprise value. What the business is worth today."
+},
+{
+"file": "d015-1-s5.wav",
+"text": "A company is worth the cash it will make, in today's money."
+},
+{
+"file": "d015-1-s6.wav",
+"text": "Interview tip: keep 'walk me through a DCF' under one minute."
+},
+{
+"file": "d015-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d015-2-s0.wav",
+"text": "Superday question number twenty four. A company goes bankrupt. Who gets paid back first? You have ten seconds."
+},
+{
+"file": "d015-2-s1.wav",
+"text": "The answer is D, Senior secured lenders. They sit at the top of the structure and have a claim on the assets. Follow for question twenty five tomorrow."
+},
+{
+"file": "d016-1-s0.wav",
+"text": "Options lose value while you sleep. Theta."
+},
+{
+"file": "d016-1-s1.wav",
+"text": "One: An option is time. Time for something to happen."
+},
+{
+"file": "d016-1-s2.wav",
+"text": "Two: One day passes. Less time, less value."
+},
+{
+"file": "d016-1-s3.wav",
+"text": "Three: Theta. The value lost per day."
+},
+{
+"file": "d016-1-s4.wav",
+"text": "Four: Fastest at the end. For at-the-money options."
+},
+{
+"file": "d016-1-s5.wav",
+"text": "Buyers pay theta. Sellers collect it."
+},
+{
+"file": "d016-1-s6.wav",
+"text": "Interview tip: long gamma usually means paying theta. That's the trade-off."
+},
+{
+"file": "d016-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d016-2-s0.wav",
+"text": "Superday question number twenty five. A stock splits two for one. What happens to the market cap? You have ten seconds."
+},
+{
+"file": "d016-2-s1.wav",
+"text": "The answer is A, It stays the same. Twice the shares at half the price. The pie is the same size. Follow for question twenty six tomorrow."
+},
+{
+"file": "d017-1-s0.wav",
+"text": "Get your money back without selling. A dividend recap."
+},
+{
+"file": "d017-1-s1.wav",
+"text": "One: Debt has been paid down. The company can borrow again."
+},
+{
+"file": "d017-1-s2.wav",
+"text": "Two: Take on new debt. At the company, not the fund."
+},
+{
+"file": "d017-1-s3.wav",
+"text": "Three: Pay a dividend. To the PE owners."
+},
+{
+"file": "d017-1-s4.wav",
+"text": "Four: Still own it. And sell it later."
+},
+{
+"file": "d017-1-s5.wav",
+"text": "Cash comes back early, so IRR goes up."
+},
+{
+"file": "d017-1-s6.wav",
+"text": "Interview tip: also name the risk. The company carries more debt again."
+},
+{
+"file": "d017-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d017-2-s0.wav",
+"text": "Superday question number twenty six. Expected number of coin flips until you see two heads in a row? You have ten seconds."
+},
+{
+"file": "d017-2-s1.wav",
+"text": "The answer is A, six. With E flips from the start: solving the recursion gives E equals six. Follow for question twenty seven tomorrow."
+},
+{
+"file": "d018-1-s0.wav",
+"text": "How much return should a stock pay you? CAPM."
+},
+{
+"file": "d018-1-s1.wav",
+"text": "One: Risk-free rate, for example, four percent on government bonds."
+},
+{
+"file": "d018-1-s2.wav",
+"text": "Two: Beta. How much it moves with the market."
+},
+{
+"file": "d018-1-s3.wav",
+"text": "Three: Equity risk premium. Extra return for stocks, for example, five percent."
+},
+{
+"file": "d018-1-s4.wav",
+"text": "Equals Cost of equity. Four percent plus one point two times five percent equals ten percent."
+},
+{
+"file": "d018-1-s5.wav",
+"text": "More market risk means a higher expected return."
+},
+{
+"file": "d018-1-s6.wav",
+"text": "Interview tip: CAPM gives the cost of equity, not the WACC."
+},
+{
+"file": "d018-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d018-2-s0.wav",
+"text": "Superday question number twenty seven. The J-curve: what do a fund's returns look like in the first years? You have ten seconds."
+},
+{
+"file": "d018-2-s1.wav",
+"text": "The answer is C, Negative. Fees and costs come first. Exits and profits come years later. Follow for question twenty eight tomorrow."
+},
+{
+"file": "d019-1-s0.wav",
+"text": "The Greek that isn't a Greek letter. Vega."
+},
+{
+"file": "d019-1-s1.wav",
+"text": "One: Implied volatility. How much movement is priced in."
+},
+{
+"file": "d019-1-s2.wav",
+"text": "Two: Vol up one point. Options get more expensive."
+},
+{
+"file": "d019-1-s3.wav",
+"text": "Three: Vega. How much more expensive."
+},
+{
+"file": "d019-1-s4.wav",
+"text": "Four: Biggest at the money. With a long time to expiry."
+},
+{
+"file": "d019-1-s5.wav",
+"text": "Buy an option, and you also buy volatility."
+},
+{
+"file": "d019-1-s6.wav",
+"text": "Interview tip: both calls and puts have positive vega when you own them."
+},
+{
+"file": "d019-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d019-2-s0.wav",
+"text": "Superday question number twenty eight. Which source of capital is usually the cheapest? You have ten seconds."
+},
+{
+"file": "d019-2-s1.wav",
+"text": "The answer is D, Senior secured debt. It gets paid first and has collateral, so lenders accept a lower return. Follow for question twenty nine tomorrow."
+},
+{
+"file": "d020-1-s0.wav",
+"text": "Buy small, get valued big. Buy and build."
+},
+{
+"file": "d020-1-s1.wav",
+"text": "One: Buy a platform, for example, at ten times EBITDA."
+},
+{
+"file": "d020-1-s2.wav",
+"text": "Two: Add small rivals, for example, at six times EBITDA."
+},
+{
+"file": "d020-1-s3.wav",
+"text": "Three: Merge them. Shared costs, more scale."
+},
+{
+"file": "d020-1-s4.wav",
+"text": "Four: Sell the whole thing. All of it at ten times."
+},
+{
+"file": "d020-1-s5.wav",
+"text": "The gap between six times and ten times is called multiple arbitrage."
+},
+{
+"file": "d020-1-s6.wav",
+"text": "Interview tip: it works best in fragmented markets, like dentists or IT services."
+},
+{
+"file": "d020-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d020-2-s0.wav",
+"text": "Superday question number twenty nine. Monty Hall: the host opens a losing door. You always switch. Chance you win? You have ten seconds."
+},
+{
+"file": "d020-2-s1.wav",
+"text": "The answer is C, two thirds. Your first pick is wrong two thirds of the time. Then switching always wins. Follow for question thirty tomorrow."
+},
+{
+"file": "d021-1-s0.wav",
+"text": "Most of a DCF's value hides here. Terminal value."
+},
+{
+"file": "d021-1-s1.wav",
+"text": "One: Forecasts end. After about five years."
+},
+{
+"file": "d021-1-s2.wav",
+"text": "Two: Method A: growth. Free cash flow times one plus g divided by WACC minus g."
+},
+{
+"file": "d021-1-s3.wav",
+"text": "Three: Method B: exit multiple. Final EBITDA times a multiple."
+},
+{
+"file": "d021-1-s4.wav",
+"text": "Four: Discount it back. It sits years in the future."
+},
+{
+"file": "d021-1-s5.wav",
+"text": "Small changes in growth move the value a lot."
+},
+{
+"file": "d021-1-s6.wav",
+"text": "Interview tip: keep long-term growth at or below GDP growth, around two to three percent."
+},
+{
+"file": "d021-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d021-2-s0.wav",
+"text": "Superday question number thirty. Sources and uses in an LBO. What must always be true? You have ten seconds."
+},
+{
+"file": "d021-2-s1.wav",
+"text": "The answer is B, Sources equals uses. Every dollar spent on the deal has to come from somewhere. Follow for question thirty one tomorrow."
+},
+{
+"file": "d022-1-s0.wav",
+"text": "What the option price is telling you. Implied volatility."
+},
+{
+"file": "d022-1-s1.wav",
+"text": "One: Take the market price. Of an option."
+},
+{
+"file": "d022-1-s2.wav",
+"text": "Two: Put it into Black-Scholes. And solve backwards."
+},
+{
+"file": "d022-1-s3.wav",
+"text": "Three: Out comes volatility. The one unknown input."
+},
+{
+"file": "d022-1-s4.wav",
+"text": "Four: Compare it. To how much the stock really moves."
+},
+{
+"file": "d022-1-s5.wav",
+"text": "Historical vol looks back. Implied vol looks forward."
+},
+{
+"file": "d022-1-s6.wav",
+"text": "Interview tip: options often trade at an implied vol above what is realized later."
+},
+{
+"file": "d022-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d022-2-s0.wav",
+"text": "Superday question number thirty one. Net income eighty million dollars, forty million shares, share price thirty dollars. What's the P E? You have ten seconds."
+},
+{
+"file": "d022-2-s1.wav",
+"text": "The answer is C, fifteen times. EPS is eighty million dollars divided by forty million shares equals two dollars. Thirty dollars divided by two dollars equals fifteen times. Follow for question thirty two tomorrow."
+},
+{
+"file": "d023-1-s0.wav",
+"text": "A or B: the two loans in most LBOs. Term loans."
+},
+{
+"file": "d023-1-s1.wav",
+"text": "One: Term loan A. Paid back steadily, five to six years."
+},
+{
+"file": "d023-1-s2.wav",
+"text": "Two: Held by banks. Lower interest."
+},
+{
+"file": "d023-1-s3.wav",
+"text": "Three: Term loan B. Paid back mostly at the end."
+},
+{
+"file": "d023-1-s4.wav",
+"text": "Four: Held by investors. Higher interest, fewer rules."
+},
+{
+"file": "d023-1-s5.wav",
+"text": "A pays down. B waits until maturity."
+},
+{
+"file": "d023-1-s6.wav",
+"text": "Interview tip: a term loan B usually amortizes just one percent a year."
+},
+{
+"file": "d023-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d023-2-s0.wav",
+"text": "Superday question number thirty two. Binary search on one thousand sorted numbers. Most checks you'll ever need? You have ten seconds."
+},
+{
+"file": "d023-2-s1.wav",
+"text": "The answer is C, ten. Each check halves the list. Two to the power of ten is one thousand twenty four. Follow for question thirty three tomorrow."
+},
+{
+"file": "d024-1-s0.wav",
+"text": "What did buyers really pay? Precedent deals."
+},
+{
+"file": "d024-1-s1.wav",
+"text": "One: Find similar deals. Same industry, recent years."
+},
+{
+"file": "d024-1-s2.wav",
+"text": "Two: Look at the price paid. Including debt."
+},
+{
+"file": "d024-1-s3.wav",
+"text": "Three: Work out the multiple. Usually EV to EBITDA."
+},
+{
+"file": "d024-1-s4.wav",
+"text": "Four: Apply it. To your company's EBITDA."
+},
+{
+"file": "d024-1-s5.wav",
+"text": "Usually higher than comps: buyers pay for control."
+},
+{
+"file": "d024-1-s6.wav",
+"text": "Interview tip: old deals can mislead. Markets and interest rates change."
+},
+{
+"file": "d024-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d024-2-s0.wav",
+"text": "Superday question number thirty three. Your portfolio company buys a smaller competitor. What's that called? You have ten seconds."
+},
+{
+"file": "d024-2-s1.wav",
+"text": "The answer is B, An add-on. An add-on is bolted onto the company you already own, called the platform. Follow for question thirty four tomorrow."
+},
+{
+"file": "d025-1-s0.wav",
+"text": "The formula that changed options trading. Black-Scholes."
+},
+{
+"file": "d025-1-s1.wav",
+"text": "One: Stock price and strike. Where you are, where you need to be."
+},
+{
+"file": "d025-1-s2.wav",
+"text": "Two: Time to expiry. How long you have."
+},
+{
+"file": "d025-1-s3.wav",
+"text": "Three: Interest rate. Money today versus later."
+},
+{
+"file": "d025-1-s4.wav",
+"text": "Four: Volatility. The only one you have to guess."
+},
+{
+"file": "d025-1-s5.wav",
+"text": "The expected return of the stock is not in the formula."
+},
+{
+"file": "d025-1-s6.wav",
+"text": "Interview tip: name an assumption that fails: volatility isn't constant in real markets."
+},
+{
+"file": "d025-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d025-2-s0.wav",
+"text": "Superday question number thirty four. A company trades at ten times EBITDA with a twenty percent EBITDA margin. EV to revenue? You have ten seconds."
+},
+{
+"file": "d025-2-s1.wav",
+"text": "The answer is A, two times. EV to revenue equals multiple times margin: ten times twenty percent equals two times. Follow for question thirty five tomorrow."
+},
+{
+"file": "d026-1-s0.wav",
+"text": "The layer between debt and equity. Mezzanine debt."
+},
+{
+"file": "d026-1-s1.wav",
+"text": "One: Below senior debt. Gets paid later."
+},
+{
+"file": "d026-1-s2.wav",
+"text": "Two: Above equity. Gets paid earlier."
+},
+{
+"file": "d026-1-s3.wav",
+"text": "Three: Higher return. For taking more risk."
+},
+{
+"file": "d026-1-s4.wav",
+"text": "Four: Often with a kicker. Warrants to join the upside."
+},
+{
+"file": "d026-1-s5.wav",
+"text": "Riskier than a loan, safer than owning shares."
+},
+{
+"file": "d026-1-s6.wav",
+"text": "Interview tip: part of the interest is often PIK, added to the debt instead of paid."
+},
+{
+"file": "d026-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d026-2-s0.wav",
+"text": "Superday question number thirty five. A stock goes up ten percent, then down ten percent. Where are you? You have ten seconds."
+},
+{
+"file": "d026-2-s1.wav",
+"text": "The answer is A, Down one percent. One point one times zero point nine equals zero point nine nine. The loss hits a bigger number. Follow for question thirty six tomorrow."
+},
+{
+"file": "d027-1-s0.wav",
+"text": "Why buyers pay more than the assets are worth. Goodwill."
+},
+{
+"file": "d027-1-s1.wav",
+"text": "One: Price paid, for example, five hundred million dollars."
+},
+{
+"file": "d027-1-s2.wav",
+"text": "Two: subtract Net assets. Three hundred fifty million dollars at fair value."
+},
+{
+"file": "d027-1-s3.wav",
+"text": "Equals Goodwill. One hundred fifty million dollars."
+},
+{
+"file": "d027-1-s4.wav",
+"text": "Four: Test it every year. Write it down if value is lost."
+},
+{
+"file": "d027-1-s5.wav",
+"text": "Goodwill equals brand, people, customers, future profits."
+},
+{
+"file": "d027-1-s6.wav",
+"text": "Interview tip: an impairment lowers net income but uses no cash."
+},
+{
+"file": "d027-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d027-2-s0.wav",
+"text": "Superday question number thirty six. A dividend recap pays you out in year two. What happens to IRR? You have ten seconds."
+},
+{
+"file": "d027-2-s1.wav",
+"text": "The answer is A, It usually goes up. You get cash back earlier, and IRR rewards speed. Follow for question thirty seven tomorrow."
+},
+{
+"file": "d028-1-s0.wav",
+"text": "How much should you bet? Kelly criterion."
+},
+{
+"file": "d028-1-s1.wav",
+"text": "One: You have an edge. You win sixty percent at even money."
+},
+{
+"file": "d028-1-s2.wav",
+"text": "Two: Bet too little. You grow too slowly."
+},
+{
+"file": "d028-1-s3.wav",
+"text": "Three: Bet too much. You go broke anyway."
+},
+{
+"file": "d028-1-s4.wav",
+"text": "Equals Kelly: twenty percent. Sixty percent minus forty percent."
+},
+{
+"file": "d028-1-s5.wav",
+"text": "Even with an edge, bet size decides if you survive."
+},
+{
+"file": "d028-1-s6.wav",
+"text": "Interview tip: many traders bet half Kelly. Less growth, but much smaller swings."
+},
+{
+"file": "d028-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d028-2-s0.wav",
+"text": "Superday question number thirty seven. Buyer's P E is twenty times. It buys a company at fifteen times, all stock. The deal is? You have ten seconds."
+},
+{
+"file": "d028-2-s1.wav",
+"text": "The answer is B, Accretive. The buyer's P E is above the P E it pays, so EPS goes up, before synergies. Follow for question thirty eight tomorrow."
+},
+{
+"file": "d029-1-s0.wav",
+"text": "The rules that come with the loan. Covenants."
+},
+{
+"file": "d029-1-s1.wav",
+"text": "One: Maintenance. Tested regularly, for example, leverage."
+},
+{
+"file": "d029-1-s2.wav",
+"text": "Two: Incurrence. Tested only when you act."
+},
+{
+"file": "d029-1-s3.wav",
+"text": "Three: Break one. Lenders can step in."
+},
+{
+"file": "d029-1-s4.wav",
+"text": "Four: Covenant-lite. No regular tests."
+},
+{
+"file": "d029-1-s5.wav",
+"text": "Covenants are an early warning system for lenders."
+},
+{
+"file": "d029-1-s6.wav",
+"text": "Interview tip: many large LBO loans today are covenant-lite."
+},
+{
+"file": "d029-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d029-2-s0.wav",
+"text": "Superday question number thirty eight. One hundred closed lockers. Person k flips every kth one, k equals one to one hundred. How many end open? You have ten seconds."
+},
+{
+"file": "d029-2-s1.wav",
+"text": "The answer is D, ten. Only perfect squares get an odd number of flips: one, four, nine, up to one hundred. Follow for question thirty nine tomorrow."
+},
+{
+"file": "d030-1-s0.wav",
+"text": "Cash in the bank that isn't revenue yet. Deferred revenue."
+},
+{
+"file": "d030-1-s1.wav",
+"text": "One: Customer pays upfront. One hundred twenty dollars for a year."
+},
+{
+"file": "d030-1-s2.wav",
+"text": "Two: Cash goes up. Plus one hundred twenty dollars."
+},
+{
+"file": "d030-1-s3.wav",
+"text": "Three: So does a liability. You still owe the service."
+},
+{
+"file": "d030-1-s4.wav",
+"text": "Four: Each month. Ten dollars moves into revenue."
+},
+{
+"file": "d030-1-s5.wav",
+"text": "Cash first, revenue later."
+},
+{
+"file": "d030-1-s6.wav",
+"text": "Interview tip: when deferred revenue goes up, so does operating cash flow."
+},
+{
+"file": "d030-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d030-2-s0.wav",
+"text": "Superday question number thirty nine. You sell a company for five hundred million dollars. Net debt is one hundred eighty million dollars. What do the owners get? You have ten seconds."
+},
+{
+"file": "d030-2-s1.wav",
+"text": "The answer is B, three hundred twenty million dollars. Lenders get paid first: five hundred minus one hundred eighty equals three hundred twenty. Follow for question forty tomorrow."
+},
+{
+"file": "d031-1-s0.wav",
+"text": "How to earn money without predicting anything. Market making."
+},
+{
+"file": "d031-1-s1.wav",
+"text": "One: Quote two prices. Buy at ninety nine, sell at one hundred one."
+},
+{
+"file": "d031-1-s2.wav",
+"text": "Two: Someone sells to you. You buy at ninety nine."
+},
+{
+"file": "d031-1-s3.wav",
+"text": "Three: Someone buys from you. You sell at one hundred one."
+},
+{
+"file": "d031-1-s4.wav",
+"text": "Equals Your profit: the spread. Two dollars, no opinion needed."
+},
+{
+"file": "d031-1-s5.wav",
+"text": "The danger: trading with someone who knows more."
+},
+{
+"file": "d031-1-s6.wav",
+"text": "Interview tip: in market-making games, move your quotes after every trade."
+},
+{
+"file": "d031-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d031-2-s0.wav",
+"text": "Superday question number forty. In a typical five-year DCF, how much of the value is terminal value? You have ten seconds."
+},
+{
+"file": "d031-2-s1.wav",
+"text": "The answer is C, Usually over half. Five years is short. Most of the value sits in the years after the forecast. Follow for question forty one tomorrow."
+},
+{
+"file": "d032-1-s0.wav",
+"text": "Three ways a buyout makes money. Value creation."
+},
+{
+"file": "d032-1-s1.wav",
+"text": "One: Grow EBITDA. More sales, better margins."
+},
+{
+"file": "d032-1-s2.wav",
+"text": "Two: Pay down debt. With the company's own cash."
+},
+{
+"file": "d032-1-s3.wav",
+"text": "Three: Sell at a higher multiple. Hope for it, don't plan on it."
+},
+{
+"file": "d032-1-s4.wav",
+"text": "Four: Split the return. How much came from each?"
+},
+{
+"file": "d032-1-s5.wav",
+"text": "EBITDA growth is the best kind: it's real."
+},
+{
+"file": "d032-1-s6.wav",
+"text": "Interview tip: in your model, keep the exit multiple equal to the entry multiple. That's conservative."
+},
+{
+"file": "d032-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d032-2-s0.wav",
+"text": "Superday question number forty one. A stock drops fifty percent. What gain gets you back to even? You have ten seconds."
+},
+{
+"file": "d032-2-s1.wav",
+"text": "The answer is D, one hundred percent. One hundred falls to fifty. From fifty, you need to double. Follow for question forty two tomorrow."
+},
+{
+"file": "d033-1-s0.wav",
+"text": "A company has more shares than you think. Diluted shares."
+},
+{
+"file": "d033-1-s1.wav",
+"text": "One: Basic shares. The ones that exist today."
+},
+{
+"file": "d033-1-s2.wav",
+"text": "Two: Options in the money. Holders can turn them into shares."
+},
+{
+"file": "d033-1-s3.wav",
+"text": "Three: subtract Shares bought back. With the money they pay in."
+},
+{
+"file": "d033-1-s4.wav",
+"text": "Equals Diluted shares. Use these for equity value."
+},
+{
+"file": "d033-1-s5.wav",
+"text": "This is called the treasury stock method."
+},
+{
+"file": "d033-1-s6.wav",
+"text": "Interview tip: options only count if the share price is above the strike."
+},
+{
+"file": "d033-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d033-2-s0.wav",
+"text": "Superday question number forty two. What usually happens to a company's old debt in an LBO? You have ten seconds."
+},
+{
+"file": "d033-2-s1.wav",
+"text": "The answer is D, It gets refinanced. Most loans must be repaid when control changes, so new debt replaces them. Follow for question forty three tomorrow."
+},
+{
+"file": "d034-1-s0.wav",
+"text": "The hidden cost of every trade. Bid-ask spread."
+},
+{
+"file": "d034-1-s1.wav",
+"text": "One: Bid. The best price buyers offer."
+},
+{
+"file": "d034-1-s2.wav",
+"text": "Two: Ask. The best price sellers want."
+},
+{
+"file": "d034-1-s3.wav",
+"text": "Three: The gap. That's the spread."
+},
+{
+"file": "d034-1-s4.wav",
+"text": "Four: Buy and sell right away. And you lose the spread."
+},
+{
+"file": "d034-1-s5.wav",
+"text": "Popular stocks: tiny spread. Rare ones: big spread."
+},
+{
+"file": "d034-1-s6.wav",
+"text": "Interview tip: spreads get wider when volatility rises, because quoting is riskier."
+},
+{
+"file": "d034-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d034-2-s0.wav",
+"text": "Superday question number forty three. Which two statements let you rebuild the third one? You have ten seconds."
+},
+{
+"file": "d034-2-s1.wav",
+"text": "The answer is C, Income statement, balance sheet. With net income and two balance sheets, you can build the cash flow statement. Follow for question forty four tomorrow."
+},
+{
+"file": "d035-1-s0.wav",
+"text": "How PE firms cash out. Exit routes."
+},
+{
+"file": "d035-1-s1.wav",
+"text": "One: Trade sale. To a company in the industry."
+},
+{
+"file": "d035-1-s2.wav",
+"text": "Two: Secondary buyout. To another PE firm."
+},
+{
+"file": "d035-1-s3.wav",
+"text": "Three: IPO. Sell on the stock market."
+},
+{
+"file": "d035-1-s4.wav",
+"text": "Four: Recap. Take cash out, keep owning."
+},
+{
+"file": "d035-1-s5.wav",
+"text": "A trade buyer can often pay more, because of synergies."
+},
+{
+"file": "d035-1-s6.wav",
+"text": "Interview tip: always think about the exit before the entry. Who buys this in five years?"
+},
+{
+"file": "d035-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d035-2-s0.wav",
+"text": "Superday question number forty four. X has a standard deviation of three, Y has four. They're independent. Std dev of X plus Y? You have ten seconds."
+},
+{
+"file": "d035-2-s1.wav",
+"text": "The answer is C, five. Add variances, not standard deviations: nine plus sixteen equals twenty five, square root five. Follow for question forty five tomorrow."
+},
+{
+"file": "d036-1-s0.wav",
+"text": "An expense that costs you nothing today. Depreciation."
+},
+{
+"file": "d036-1-s1.wav",
+"text": "One: Buy a machine. One hundred dollars cash, lasts ten years."
+},
+{
+"file": "d036-1-s2.wav",
+"text": "Two: Expense ten dollars a year. On the income statement."
+},
+{
+"file": "d036-1-s3.wav",
+"text": "Three: Lower profit. So you pay less tax."
+},
+{
+"file": "d036-1-s4.wav",
+"text": "Four: Add it back. On the cash flow statement."
+},
+{
+"file": "d036-1-s5.wav",
+"text": "No cash leaves, but it saves you taxes."
+},
+{
+"file": "d036-1-s6.wav",
+"text": "Interview tip: extra depreciation raises cash by depreciation times tax rate."
+},
+{
+"file": "d036-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d036-2-s0.wav",
+"text": "Superday question number forty five. What do covenant-lite loans mostly leave out? You have ten seconds."
+},
+{
+"file": "d036-2-s1.wav",
+"text": "The answer is D, Maintenance covenants. No regular leverage tests, so lenders can't step in as early. Follow for question forty six tomorrow."
+},
+{
+"file": "d037-1-s0.wav",
+"text": "Do these two things move together? Correlation."
+},
+{
+"file": "d037-1-s1.wav",
+"text": "One: plus one. Always move together."
+},
+{
+"file": "d037-1-s2.wav",
+"text": "Two: zero. No linear link."
+},
+{
+"file": "d037-1-s3.wav",
+"text": "Three: minus one. Always move opposite."
+},
+{
+"file": "d037-1-s4.wav",
+"text": "Four: In a portfolio. Low correlation cuts risk."
+},
+{
+"file": "d037-1-s5.wav",
+"text": "Zero correlation doesn't mean they're independent."
+},
+{
+"file": "d037-1-s6.wav",
+"text": "Interview tip: classic example: X and X squared, with X symmetric around zero."
+},
+{
+"file": "d037-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d037-2-s0.wav",
+"text": "Superday question number forty six. A company pays a forty dollar dividend. What happens to net income? You have ten seconds."
+},
+{
+"file": "d037-2-s1.wav",
+"text": "The answer is B, No change. Dividends are not an expense. They reduce cash and retained earnings. Follow for question forty seven tomorrow."
+},
+{
+"file": "d038-1-s0.wav",
+"text": "Who gets paid first in a PE fund? The waterfall."
+},
+{
+"file": "d038-1-s1.wav",
+"text": "One: Return of capital. Investors get their money back."
+},
+{
+"file": "d038-1-s2.wav",
+"text": "Two: Preferred return. Often eight percent a year."
+},
+{
+"file": "d038-1-s3.wav",
+"text": "Three: Catch-up. The firm catches up to its twenty percent."
+},
+{
+"file": "d038-1-s4.wav",
+"text": "Four: The split. Eighty percent investors, twenty percent the firm."
+},
+{
+"file": "d038-1-s5.wav",
+"text": "Each bucket fills up before the next one starts."
+},
+{
+"file": "d038-1-s6.wav",
+"text": "Interview tip: European waterfalls look at the whole fund, American ones go deal by deal."
+},
+{
+"file": "d038-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d038-2-s0.wav",
+"text": "Superday question number forty seven. Fair coin: heads you win three dollars, tails you lose one dollar. Fair price to play? You have ten seconds."
+},
+{
+"file": "d038-2-s1.wav",
+"text": "The answer is A, one dollar. Half of three minus half of one equals one. Pay less than one dollar and you have an edge. Follow for question forty eight tomorrow."
+},
+{
+"file": "d039-1-s0.wav",
+"text": "The multiple everyone quotes. P E ratio."
+},
+{
+"file": "d039-1-s1.wav",
+"text": "One: Share price, for example, sixty dollars."
+},
+{
+"file": "d039-1-s2.wav",
+"text": "Two: divide by Earnings per share, for example, three dollars."
+},
+{
+"file": "d039-1-s3.wav",
+"text": "Equals P E of twenty times. You pay twenty dollars for one dollar of profit."
+},
+{
+"file": "d039-1-s4.wav",
+"text": "Four: High P E. The market expects growth."
+},
+{
+"file": "d039-1-s5.wav",
+"text": "P E is for shareholders, after interest and taxes."
+},
+{
+"file": "d039-1-s6.wav",
+"text": "Interview tip: more debt changes the P E. That's why bankers prefer EV to EBITDA."
+},
+{
+"file": "d039-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d039-2-s0.wav",
+"text": "Superday question number forty eight. How is PIK interest paid? You have ten seconds."
+},
+{
+"file": "d039-2-s1.wav",
+"text": "The answer is B, With more debt, not cash. Paid in kind: the interest is added to the loan and due at the end. Follow for question forty nine tomorrow."
+},
+{
+"file": "d040-1-s0.wav",
+"text": "The simplest model quants still use. Linear regression."
+},
+{
+"file": "d040-1-s1.wav",
+"text": "One: Plot your data. X against Y."
+},
+{
+"file": "d040-1-s2.wav",
+"text": "Two: Draw a line. Y equals a plus b times X."
+},
+{
+"file": "d040-1-s3.wav",
+"text": "Three: Smallest squared errors. That's the best line."
+},
+{
+"file": "d040-1-s4.wav",
+"text": "Four: Check R squared. How much the line explains."
+},
+{
+"file": "d040-1-s5.wav",
+"text": "Simple, fast, and a great first step."
+},
+{
+"file": "d040-1-s6.wav",
+"text": "Interview tip: know what breaks it: outliers, and inputs that move together."
+},
+{
+"file": "d040-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d040-2-s0.wav",
+"text": "Superday question number forty nine. A company pays fifty dollars cash for capex. What hits the income statement on day one? You have ten seconds."
+},
+{
+"file": "d040-2-s1.wav",
+"text": "The answer is A, Nothing yet. Capex goes on the balance sheet first. It hits earnings later, as depreciation. Follow for question fifty tomorrow."
+},
+{
+"file": "d041-1-s0.wav",
+"text": "The money PE hasn't spent yet. Dry powder."
+},
+{
+"file": "d041-1-s1.wav",
+"text": "One: Investors commit, for example, one billion dollars to a fund."
+},
+{
+"file": "d041-1-s2.wav",
+"text": "Two: Nothing moves yet. It's only a promise."
+},
+{
+"file": "d041-1-s3.wav",
+"text": "Three: Fund finds a deal. And calls the cash."
+},
+{
+"file": "d041-1-s4.wav",
+"text": "Four: What's left. That's dry powder."
+},
+{
+"file": "d041-1-s5.wav",
+"text": "A lot of dry powder means more buyers per deal."
+},
+{
+"file": "d041-1-s6.wav",
+"text": "Interview tip: more dry powder usually pushes entry prices up."
+},
+{
+"file": "d041-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d041-2-s0.wav",
+"text": "Superday question number fifty. You roll two dice. Chance of at least one six? You have ten seconds."
+},
+{
+"file": "d041-2-s1.wav",
+"text": "The answer is D, eleven over thirty six. Chance of no six is twenty five over thirty six. One minus twenty five over thirty six equals eleven over thirty six. Follow for question fifty one tomorrow."
+},
+{
+"file": "d042-1-s0.wav",
+"text": "How do you value a company with no profit? EV to revenue."
+},
+{
+"file": "d042-1-s1.wav",
+"text": "One: EBITDA is negative. EV to EBITDA is useless."
+},
+{
+"file": "d042-1-s2.wav",
+"text": "Two: Go up the statement. Revenue is almost never negative."
+},
+{
+"file": "d042-1-s3.wav",
+"text": "Three: EV to revenue. Enterprise value per one dollar of sales."
+},
+{
+"file": "d042-1-s4.wav",
+"text": "Four: Compare growth. Faster growth, higher multiple."
+},
+{
+"file": "d042-1-s5.wav",
+"text": "The backup multiple for young, fast companies."
+},
+{
+"file": "d042-1-s6.wav",
+"text": "Interview tip: never compare EV to revenue without looking at margins and growth."
+},
+{
+"file": "d042-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d042-2-s0.wav",
+"text": "Superday question number fifty one. Which exit usually takes the longest to fully cash out? You have ten seconds."
+},
+{
+"file": "d042-2-s1.wav",
+"text": "The answer is D, IPO. After an IPO there's a lock-up, then shares are sold in stages. Follow for question fifty two tomorrow."
+},
+{
+"file": "d043-1-s0.wav",
+"text": "Your backtest looks perfect. That's the problem. Overfitting."
+},
+{
+"file": "d043-1-s1.wav",
+"text": "One: Test one thousand ideas. One will look great by luck."
+},
+{
+"file": "d043-1-s2.wav",
+"text": "Two: Add more rules. It fits the past even better."
+},
+{
+"file": "d043-1-s3.wav",
+"text": "Three: Go live. And it stops working."
+},
+{
+"file": "d043-1-s4.wav",
+"text": "Four: The fix. Test on data it has never seen."
+},
+{
+"file": "d043-1-s5.wav",
+"text": "If it looks too good, it probably is."
+},
+{
+"file": "d043-1-s6.wav",
+"text": "Interview tip: say 'out-of-sample test' before they ask for it."
+},
+{
+"file": "d043-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d043-2-s0.wav",
+"text": "Superday question number fifty two. Which method usually gives the highest valuation? You have ten seconds."
+},
+{
+"file": "d043-2-s1.wav",
+"text": "The answer is A, Precedent transactions. Buyers pay a control premium on top of the market price. Follow for question fifty three tomorrow."
+},
+{
+"file": "d044-1-s0.wav",
+"text": "Why a good fund looks bad at first. The J-curve."
+},
+{
+"file": "d044-1-s1.wav",
+"text": "One: Years one to three. Fees and costs, no exits."
+},
+{
+"file": "d044-1-s2.wav",
+"text": "Two: Returns are negative. The bottom of the J."
+},
+{
+"file": "d044-1-s3.wav",
+"text": "Three: Companies improve. Values go up."
+},
+{
+"file": "d044-1-s4.wav",
+"text": "Four: Exits begin. Cash comes back, the curve turns."
+},
+{
+"file": "d044-1-s5.wav",
+"text": "Judge a fund at the end, not in year two."
+},
+{
+"file": "d044-1-s6.wav",
+"text": "Interview tip: that's why early IRRs of a young fund mean very little."
+},
+{
+"file": "d044-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d044-2-s0.wav",
+"text": "Superday question number fifty three. You roll two dice and keep the higher one. Expected value? You have ten seconds."
+},
+{
+"file": "d044-2-s1.wav",
+"text": "The answer is D, About four point four seven. The sum over all thirty six outcomes is one hundred sixty one. One hundred sixty one divided by thirty six equals four point four seven. Follow for question fifty four tomorrow."
+},
+{
+"file": "d045-1-s0.wav",
+"text": "When one plus one is supposed to be three. Synergies."
+},
+{
+"file": "d045-1-s1.wav",
+"text": "One: Cost synergies. Cut duplicate offices and teams."
+},
+{
+"file": "d045-1-s2.wav",
+"text": "Two: Revenue synergies. Sell more to shared customers."
+},
+{
+"file": "d045-1-s3.wav",
+"text": "Three: Subtract the costs. Integration isn't free."
+},
+{
+"file": "d045-1-s4.wav",
+"text": "Four: Add to the deal math. Buyers use them to justify the price."
+},
+{
+"file": "d045-1-s5.wav",
+"text": "Cost cuts are plannable. Extra revenue is a hope."
+},
+{
+"file": "d045-1-s6.wav",
+"text": "Interview tip: bankers trust cost synergies more, because the buyer controls them."
+},
+{
+"file": "d045-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d045-2-s0.wav",
+"text": "Superday question number fifty four. Buy at eight times, sell at ten times. EBITDA stays at fifty million dollars. Value created? You have ten seconds."
+},
+{
+"file": "d045-2-s1.wav",
+"text": "The answer is B, one hundred million dollars. Two extra turns times fifty million dollars of EBITDA equals one hundred million dollars from multiple expansion. Follow for question fifty five tomorrow."
+},
+{
+"file": "d046-1-s0.wav",
+"text": "Why the casino always wins. Law of large numbers."
+},
+{
+"file": "d046-1-s1.wav",
+"text": "One: One bet. Anything can happen."
+},
+{
+"file": "d046-1-s2.wav",
+"text": "Two: one hundred bets. The average starts to settle."
+},
+{
+"file": "d046-1-s3.wav",
+"text": "Three: one million bets. Very close to expected value."
+},
+{
+"file": "d046-1-s4.wav",
+"text": "Four: Small edge, many bets. That's a business."
+},
+{
+"file": "d046-1-s5.wav",
+"text": "You need the edge and enough bets."
+},
+{
+"file": "d046-1-s6.wav",
+"text": "Interview tip: it doesn't mean a coin is 'due' for heads. Each flip is still fifty fifty."
+},
+{
+"file": "d046-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d046-2-s0.wav",
+"text": "Superday question number fifty five. Which company should you NOT value with EV to EBITDA? You have ten seconds."
+},
+{
+"file": "d046-2-s1.wav",
+"text": "The answer is B, A bank. For banks, debt is raw material. Use P E or price-to-book instead. Follow for question fifty six tomorrow."
+},
+{
+"file": "d047-1-s0.wav",
+"text": "Is the profit real or just on paper? DPI versus TVPI."
+},
+{
+"file": "d047-1-s1.wav",
+"text": "One: Paid-in capital. What investors put in."
+},
+{
+"file": "d047-1-s2.wav",
+"text": "Two: DPI. Cash paid out divided by paid in."
+},
+{
+"file": "d047-1-s3.wav",
+"text": "Three: RVPI. Value still in the fund divided by paid in."
+},
+{
+"file": "d047-1-s4.wav",
+"text": "Equals TVPI. DPI plus RVPI."
+},
+{
+"file": "d047-1-s5.wav",
+"text": "TVPI is the promise. DPI is the cash."
+},
+{
+"file": "d047-1-s6.wav",
+"text": "Interview tip: investors ask for DPI when exits are slow."
+},
+{
+"file": "d047-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d047-2-s0.wav",
+"text": "Superday question number fifty six. Twenty five horses, five per race, no stopwatch. Fewest races to find the top three? You have ten seconds."
+},
+{
+"file": "d047-2-s1.wav",
+"text": "The answer is A, seven. Five heats, one race of the winners, one final with the five still in play. Follow for question fifty seven tomorrow."
+},
+{
+"file": "d048-1-s0.wav",
+"text": "Why buyers pay more than the stock price. Control premium."
+},
+{
+"file": "d048-1-s1.wav",
+"text": "One: Share price today, for example, fifty dollars."
+},
+{
+"file": "d048-1-s2.wav",
+"text": "Two: add Premium. Often twenty to forty percent."
+},
+{
+"file": "d048-1-s3.wav",
+"text": "Equals Offer price, for example, sixty five dollars, a thirty percent premium."
+},
+{
+"file": "d048-1-s4.wav",
+"text": "Four: What you get. Control over every decision."
+},
+{
+"file": "d048-1-s5.wav",
+"text": "You're not buying shares. You're buying control."
+},
+{
+"file": "d048-1-s6.wav",
+"text": "Interview tip: that's why precedent deals usually beat trading comps."
+},
+{
+"file": "d048-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d048-2-s0.wav",
+"text": "Superday question number fifty seven. Management keeps twenty percent of its equity in the deal. Why do PE firms like that? You have ten seconds."
+},
+{
+"file": "d048-2-s1.wav",
+"text": "The answer is C, Aligned incentives. It's called a rollover. Managers win only if the deal wins. Follow for question fifty eight tomorrow."
+},
+{
+"file": "d049-1-s0.wav",
+"text": "Why the bell curve is everywhere. Central limit theorem."
+},
+{
+"file": "d049-1-s1.wav",
+"text": "One: Take random numbers. From almost any distribution."
+},
+{
+"file": "d049-1-s2.wav",
+"text": "Two: Average a lot of them. Independent ones."
+},
+{
+"file": "d049-1-s3.wav",
+"text": "Three: Do it again and again. And plot the averages."
+},
+{
+"file": "d049-1-s4.wav",
+"text": "Equals A bell curve. Whatever you started with."
+},
+{
+"file": "d049-1-s5.wav",
+"text": "Averages become normal, even if the data isn't."
+},
+{
+"file": "d049-1-s6.wav",
+"text": "Interview tip: the error shrinks with the square root of n. Four times the data, half the error."
+},
+{
+"file": "d049-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d049-2-s0.wav",
+"text": "Superday question number fifty eight. Final-year free cash flow one hundred dollars, WACC ten percent, growth two percent. Terminal value? You have ten seconds."
+},
+{
+"file": "d049-2-s1.wav",
+"text": "The answer is C, one thousand two hundred seventy five dollars. Free cash flow times one plus g divided by WACC minus g equals one hundred two divided by eight percent equals one thousand two hundred seventy five. Follow for question fifty nine tomorrow."
+},
+{
+"file": "d050-1-s0.wav",
+"text": "Two groups in every PE fund. LPs and GPs."
+},
+{
+"file": "d050-1-s1.wav",
+"text": "One: LPs: limited partners. Pensions, insurers, families."
+},
+{
+"file": "d050-1-s2.wav",
+"text": "Two: They bring the money. But don't pick the deals."
+},
+{
+"file": "d050-1-s3.wav",
+"text": "Three: GP: general partner. The PE firm itself."
+},
+{
+"file": "d050-1-s4.wav",
+"text": "Four: It makes the decisions. And earns fees plus carry."
+},
+{
+"file": "d050-1-s5.wav",
+"text": "LPs bring the cash. GPs bring the deals."
+},
+{
+"file": "d050-1-s6.wav",
+"text": "Interview tip: GPs invest their own money too, so interests are aligned."
+},
+{
+"file": "d050-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d050-2-s0.wav",
+"text": "Superday question number fifty nine. You draw two cards from a full deck. Chance both are aces? You have ten seconds."
+},
+{
+"file": "d050-2-s1.wav",
+"text": "The answer is C, one over two hundred twenty one. Four over fifty two times three over fifty one equals one over two hundred twenty one. No replacement: the second is harder. Follow for question sixty tomorrow."
+},
+{
+"file": "d051-1-s0.wav",
+"text": "How a company actually gets sold. A sell-side deal."
+},
+{
+"file": "d051-1-s1.wav",
+"text": "One: Prepare. Teaser, NDA, info memorandum."
+},
+{
+"file": "d051-1-s2.wav",
+"text": "Two: First bids. Non-binding offers come in."
+},
+{
+"file": "d051-1-s3.wav",
+"text": "Three: Due diligence. Buyers check everything."
+},
+{
+"file": "d051-1-s4.wav",
+"text": "Four: Final bids and signing. Best offer wins, then closing."
+},
+{
+"file": "d051-1-s5.wav",
+"text": "Often six to nine months from start to finish."
+},
+{
+"file": "d051-1-s6.wav",
+"text": "Interview tip: highest price doesn't always win. Certainty of closing matters too."
+},
+{
+"file": "d051-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d051-2-s0.wav",
+"text": "Superday question number sixty. EBITDA forty million dollars, debt two hundred thirty million dollars, cash thirty million dollars. Net leverage? You have ten seconds."
+},
+{
+"file": "d051-2-s1.wav",
+"text": "The answer is A, five times. Net debt is two hundred thirty minus thirty equals two hundred. Two hundred divided by forty equals five times. Follow for question sixty one tomorrow."
+},
+{
+"file": "d052-1-s0.wav",
+"text": "How much can we lose on a bad day? Value at risk."
+},
+{
+"file": "d052-1-s1.wav",
+"text": "One: Pick a level, for example, ninety five percent."
+},
+{
+"file": "d052-1-s2.wav",
+"text": "Two: Pick a time, for example, one day."
+},
+{
+"file": "d052-1-s3.wav",
+"text": "Three: Value at risk of one million dollars. You lose more than that."
+},
+{
+"file": "d052-1-s4.wav",
+"text": "Four: On five percent of days. About once a month."
+},
+{
+"file": "d052-1-s5.wav",
+"text": "Value at risk tells you how often, not how bad."
+},
+{
+"file": "d052-1-s6.wav",
+"text": "Interview tip: expected shortfall is the average loss on those bad days."
+},
+{
+"file": "d052-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d052-2-s0.wav",
+"text": "Superday question number sixty one. A machine is on the books at eighty dollars. You sell it for one hundred dollars. Pre-tax gain? You have ten seconds."
+},
+{
+"file": "d052-2-s1.wav",
+"text": "The answer is B, twenty dollars. Gain equals sale price minus book value equals one hundred minus eighty equals twenty. Follow for question sixty two tomorrow."
+},
+{
+"file": "d053-1-s0.wav",
+"text": "What happens before a PE firm buys. Due diligence."
+},
+{
+"file": "d053-1-s1.wav",
+"text": "One: Commercial. Is the market growing?"
+},
+{
+"file": "d053-1-s2.wav",
+"text": "Two: Financial. Are the profits real?"
+},
+{
+"file": "d053-1-s3.wav",
+"text": "Three: Legal and tax. Any hidden problems?"
+},
+{
+"file": "d053-1-s4.wav",
+"text": "Four: Management. Can this team deliver?"
+},
+{
+"file": "d053-1-s5.wav",
+"text": "You're looking for reasons not to buy."
+},
+{
+"file": "d053-1-s6.wav",
+"text": "Interview tip: in case studies, name the top three risks and how you'd check each one."
+},
+{
+"file": "d053-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d053-2-s0.wav",
+"text": "Superday question number sixty two. What's the angle between the clock hands at three fifteen? You have ten seconds."
+},
+{
+"file": "d053-2-s1.wav",
+"text": "The answer is A, seven point five degrees. The hour hand moved one quarter of the way from three to four: thirty divided by four equals seven point five. Follow for question sixty three tomorrow."
+},
+{
+"file": "d054-1-s0.wav",
+"text": "What junior bankers build at two A M A pitch book."
+},
+{
+"file": "d054-1-s1.wav",
+"text": "One: Who we are. Bank credentials and past deals."
+},
+{
+"file": "d054-1-s2.wav",
+"text": "Two: Market overview. Trends and recent deals."
+},
+{
+"file": "d054-1-s3.wav",
+"text": "Three: Valuation. Comps, precedents, DCF."
+},
+{
+"file": "d054-1-s4.wav",
+"text": "Four: The idea. Who to buy, sell to, or merge with."
+},
+{
+"file": "d054-1-s5.wav",
+"text": "A pitch book is a sales deck for a deal idea."
+},
+{
+"file": "d054-1-s6.wav",
+"text": "Interview tip: know one recent deal well enough to pitch it in a minute."
+},
+{
+"file": "d054-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d054-2-s0.wav",
+"text": "Superday question number sixty three. A PE fund has an eight percent hurdle rate. What does that mean? You have ten seconds."
+},
+{
+"file": "d054-2-s1.wav",
+"text": "The answer is D, Investors earn eight percent before carry. The fund managers only share in profits once investors have earned eight percent a year. Follow for question sixty four tomorrow."
+},
+{
+"file": "d055-1-s0.wav",
+"text": "Free money. For about a millisecond. Arbitrage."
+},
+{
+"file": "d055-1-s1.wav",
+"text": "One: Same thing, two prices. One hundred here, one hundred one there."
+},
+{
+"file": "d055-1-s2.wav",
+"text": "Two: Buy the cheap one. At one hundred."
+},
+{
+"file": "d055-1-s3.wav",
+"text": "Three: Sell the expensive one. At one hundred one, same moment."
+},
+{
+"file": "d055-1-s4.wav",
+"text": "Equals one dollar, no risk. Until everyone does it."
+},
+{
+"file": "d055-1-s5.wav",
+"text": "Arbitrage is why prices match across markets."
+},
+{
+"file": "d055-1-s6.wav",
+"text": "Interview tip: real arbitrage is rare. Fees, speed and execution risk eat the profit."
+},
+{
+"file": "d055-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d055-2-s0.wav",
+"text": "Superday question number sixty four. In an IPO, what does the greenshoe let underwriters do? You have ten seconds."
+},
+{
+"file": "d055-2-s1.wav",
+"text": "The answer is D, Sell up to fifteen percent more shares. It is the over-allotment option. It helps stabilize the share price. Follow for question sixty five tomorrow."
+},
+{
+"file": "d056-1-s0.wav",
+"text": "What makes a perfect buyout target? LBO candidates."
+},
+{
+"file": "d056-1-s1.wav",
+"text": "One: Stable cash flow. To pay the interest."
+},
+{
+"file": "d056-1-s2.wav",
+"text": "Two: Low capex. More cash left for debt."
+},
+{
+"file": "d056-1-s3.wav",
+"text": "Three: Strong market position. Hard to replace."
+},
+{
+"file": "d056-1-s4.wav",
+"text": "Four: Room to improve. Costs, prices, add-ons."
+},
+{
+"file": "d056-1-s5.wav",
+"text": "Boring companies make great LBOs."
+},
+{
+"file": "d056-1-s6.wav",
+"text": "Interview tip: have one real company ready that you'd buy, with three reasons."
+},
+{
+"file": "d056-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d056-2-s0.wav",
+"text": "Superday question number sixty five. Three ants on a triangle, each picks a direction at random. Chance of no collision? You have ten seconds."
+},
+{
+"file": "d056-2-s1.wav",
+"text": "The answer is D, one quarter. All left or all right: two of eight outcomes equals one quarter. Follow for question sixty six tomorrow."
+},
+{
+"file": "d057-1-s0.wav",
+"text": "How a private company goes public. An IPO."
+},
+{
+"file": "d057-1-s1.wav",
+"text": "One: Hire the banks. They run the process."
+},
+{
+"file": "d057-1-s2.wav",
+"text": "Two: File with the regulator. In the US: the S one."
+},
+{
+"file": "d057-1-s3.wav",
+"text": "Three: Roadshow. Pitch to big investors."
+},
+{
+"file": "d057-1-s4.wav",
+"text": "Four: Price and trade. Shares sold, then the first day."
+},
+{
+"file": "d057-1-s5.wav",
+"text": "The company raises money, early owners get a way out."
+},
+{
+"file": "d057-1-s6.wav",
+"text": "Interview tip: know the greenshoe. Underwriters can sell up to fifteen percent extra shares."
+},
+{
+"file": "d057-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d057-2-s0.wav",
+"text": "Superday question number sixty six. Your platform is worth ten times. You buy ten million dollars of EBITDA at six times. Value gained? You have ten seconds."
+},
+{
+"file": "d057-2-s1.wav",
+"text": "The answer is A, forty million dollars. You pay sixty. Inside the platform it's valued at one hundred. That's forty gained. Follow for question sixty seven tomorrow."
+},
+{
+"file": "d058-1-s0.wav",
+"text": "Bet on two stocks, not on the market. Pairs trading."
+},
+{
+"file": "d058-1-s1.wav",
+"text": "One: Find two similar stocks. That usually move together."
+},
+{
+"file": "d058-1-s2.wav",
+"text": "Two: The gap gets wide. One runs ahead."
+},
+{
+"file": "d058-1-s3.wav",
+"text": "Three: Short one, buy the other. Short the winner, buy the loser."
+},
+{
+"file": "d058-1-s4.wav",
+"text": "Four: The gap closes. You profit, up or down market."
+},
+{
+"file": "d058-1-s5.wav",
+"text": "You're betting on the gap, not on the direction."
+},
+{
+"file": "d058-1-s6.wav",
+"text": "Interview tip: the risk is that the gap never closes. Always plan a stop."
+},
+{
+"file": "d058-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d058-2-s0.wav",
+"text": "Superday question number sixty seven. All-debt deal. After-tax cost of debt four percent, target P E twenty times. What happens to EPS? You have ten seconds."
+},
+{
+"file": "d058-2-s1.wav",
+"text": "The answer is B, It goes up. The target's earnings yield is one over twenty equals five percent. That beats the four percent cost of debt. Follow for question sixty eight tomorrow."
+},
+{
+"file": "d059-1-s0.wav",
+"text": "Buy at eight times, sell at ten times. Multiple expansion."
+},
+{
+"file": "d059-1-s1.wav",
+"text": "One: Entry. Fifty million dollars of EBITDA times eight equals four hundred million dollars."
+},
+{
+"file": "d059-1-s2.wav",
+"text": "Two: Exit. Fifty million dollars of EBITDA times ten equals five hundred million dollars."
+},
+{
+"file": "d059-1-s3.wav",
+"text": "Three: Same profit. The company didn't change."
+},
+{
+"file": "d059-1-s4.wav",
+"text": "Equals one hundred million dollars of value. From the multiple alone."
+},
+{
+"file": "d059-1-s5.wav",
+"text": "Nice when it happens, dangerous to plan on."
+},
+{
+"file": "d059-1-s6.wav",
+"text": "Interview tip: a real reason helps: bigger, faster growing, or more recurring revenue."
+},
+{
+"file": "d059-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d059-2-s0.wav",
+"text": "Superday question number sixty eight. You flip three fair coins. Chance of exactly two heads? You have ten seconds."
+},
+{
+"file": "d059-2-s1.wav",
+"text": "The answer is B, three eighths. Three ways: HHT, HTH, THH. Out of eight outcomes: three eighths. Follow for question sixty nine tomorrow."
+},
+{
+"file": "d060-1-s0.wav",
+"text": "How do you pay for a company? Cash versus stock deals."
+},
+{
+"file": "d060-1-s1.wav",
+"text": "One: Cash. Fast and certain for the seller."
+},
+{
+"file": "d060-1-s2.wav",
+"text": "Two: Debt. Cheap, but adds risk."
+},
+{
+"file": "d060-1-s3.wav",
+"text": "Three: Stock. Seller shares the risk."
+},
+{
+"file": "d060-1-s4.wav",
+"text": "Four: The mix. Many deals combine all three."
+},
+{
+"file": "d060-1-s5.wav",
+"text": "Paying in stock can signal you think it's expensive."
+},
+{
+"file": "d060-1-s6.wav",
+"text": "Interview tip: buyers use cash and debt when they think their stock is cheap."
+},
+{
+"file": "d060-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d060-2-s0.wav",
+"text": "Superday question number sixty nine. What is \"dry powder\"? You have ten seconds."
+},
+{
+"file": "d060-2-s1.wav",
+"text": "The answer is C, Committed cash, not yet invested. Investors have promised the money. The fund just hasn't spent it yet. Follow for question seventy tomorrow."
+},
+{
+"file": "d061-1-s0.wav",
+"text": "Winners keep winning. Sometimes. Momentum."
+},
+{
+"file": "d061-1-s1.wav",
+"text": "One: Rank all stocks. By the last twelve months."
+},
+{
+"file": "d061-1-s2.wav",
+"text": "Two: Buy the winners, for example, the top ten percent."
+},
+{
+"file": "d061-1-s3.wav",
+"text": "Three: Short the losers, for example, the bottom ten percent."
+},
+{
+"file": "d061-1-s4.wav",
+"text": "Four: Repeat every month. Trading costs add up."
+},
+{
+"file": "d061-1-s5.wav",
+"text": "One of the best documented patterns in finance."
+},
+{
+"file": "d061-1-s6.wav",
+"text": "Interview tip: know the risk: momentum can crash hard when markets turn around."
+},
+{
+"file": "d061-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d061-2-s0.wav",
+"text": "Superday question number seventy. A stock trades at a P E of ten times. What's its earnings yield? You have ten seconds."
+},
+{
+"file": "d061-2-s1.wav",
+"text": "The answer is C, ten percent. Earnings yield is one over the P E: one divided by ten equals ten percent. Follow for question seventy one tomorrow."
+},
+{
+"file": "d062-1-s0.wav",
+"text": "Interest you don't pay in cash. PIK interest."
+},
+{
+"file": "d062-1-s1.wav",
+"text": "One: Loan of one hundred. At ten percent PIK."
+},
+{
+"file": "d062-1-s2.wav",
+"text": "Two: After year one. You owe one hundred ten, paid nothing."
+},
+{
+"file": "d062-1-s3.wav",
+"text": "Three: After year two. You owe one hundred twenty one."
+},
+{
+"file": "d062-1-s4.wav",
+"text": "Four: At the end. Everything is due at once."
+},
+{
+"file": "d062-1-s5.wav",
+"text": "Saves cash now, costs more later."
+},
+{
+"file": "d062-1-s6.wav",
+"text": "Interview tip: PIK stands for paid in kind."
+},
+{
+"file": "d062-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d062-2-s0.wav",
+"text": "Superday question number seventy one. How many people until a shared birthday is more likely than not? You have ten seconds."
+},
+{
+"file": "d062-2-s1.wav",
+"text": "The answer is A, twenty three. Twenty three people make two hundred fifty three pairs. The chance is about fifty point seven percent. Follow for question seventy two tomorrow."
+},
+{
+"file": "d063-1-s0.wav",
+"text": "The one chart in every valuation deck. A football field."
+},
+{
+"file": "d063-1-s1.wav",
+"text": "One: One bar per method. Comps, precedents, DCF, LBO."
+},
+{
+"file": "d063-1-s2.wav",
+"text": "Two: Each bar is a range. Low to high value."
+},
+{
+"file": "d063-1-s3.wav",
+"text": "Three: Draw today's price. One vertical line."
+},
+{
+"file": "d063-1-s4.wav",
+"text": "Four: Find the overlap. That's your valuation range."
+},
+{
+"file": "d063-1-s5.wav",
+"text": "Valuation is a range, never one number."
+},
+{
+"file": "d063-1-s6.wav",
+"text": "Interview tip: the LBO bar is often the lowest, and precedents often the highest."
+},
+{
+"file": "d063-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d063-2-s0.wav",
+"text": "Superday question number seventy two. What does DPI tell you about a PE fund? You have ten seconds."
+},
+{
+"file": "d063-2-s1.wav",
+"text": "The answer is A, Cash actually paid out. Distributions divided by paid-in capital. You can't fake cash in the bank. Follow for question seventy three tomorrow."
+},
+{
+"file": "d064-1-s0.wav",
+"text": "Testing a strategy on the past. Backtesting."
+},
+{
+"file": "d064-1-s1.wav",
+"text": "One: Write clear rules. No gut feeling."
+},
+{
+"file": "d064-1-s2.wav",
+"text": "Two: Run them on old data. Trade by trade."
+},
+{
+"file": "d064-1-s3.wav",
+"text": "Three: Subtract real costs. Fees, spread, slippage."
+},
+{
+"file": "d064-1-s4.wav",
+"text": "Four: Check for cheating. Did you use tomorrow's data?"
+},
+{
+"file": "d064-1-s5.wav",
+"text": "A good backtest can fail. A bad one almost always does."
+},
+{
+"file": "d064-1-s6.wav",
+"text": "Interview tip: know survivorship bias. Old data often leaves out companies that died."
+},
+{
+"file": "d064-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d064-2-s0.wav",
+"text": "Superday question number seventy three. Sixty percent equity at ten percent, forty percent debt at five percent after tax. WACC? You have ten seconds."
+},
+{
+"file": "d064-2-s1.wav",
+"text": "The answer is A, eight percent. Weight each cost: six percent plus two percent equals eight percent. Follow for question seventy four tomorrow."
+},
+{
+"file": "d065-1-s0.wav",
+"text": "Between a startup and a buyout. Growth equity."
+},
+{
+"file": "d065-1-s1.wav",
+"text": "One: Proven business. Real customers, real revenue."
+},
+{
+"file": "d065-1-s2.wav",
+"text": "Two: Needs money to grow. New markets, new products."
+},
+{
+"file": "d065-1-s3.wav",
+"text": "Three: Usually a minority stake. Founders keep control."
+},
+{
+"file": "d065-1-s4.wav",
+"text": "Four: Little or no debt. Returns come from growth."
+},
+{
+"file": "d065-1-s5.wav",
+"text": "Less risk than venture capital, less debt than a buyout."
+},
+{
+"file": "d065-1-s6.wav",
+"text": "Interview tip: here you get asked about growth and unit economics, not debt."
+},
+{
+"file": "d065-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d065-2-s0.wav",
+"text": "Superday question number seventy four. Break a stick at two random points. Chance the three pieces form a triangle? You have ten seconds."
+},
+{
+"file": "d065-2-s1.wav",
+"text": "The answer is C, one quarter. No piece can be longer than half the stick. That happens one quarter of the time. Follow for question seventy five tomorrow."
+},
+{
+"file": "d066-1-s0.wav",
+"text": "How wild is this stock, compared to the market? Beta."
+},
+{
+"file": "d066-1-s1.wav",
+"text": "One: Beta equals one. Moves with the market."
+},
+{
+"file": "d066-1-s2.wav",
+"text": "Two: Above one. Moves more, for example, tech."
+},
+{
+"file": "d066-1-s3.wav",
+"text": "Three: Below one. Moves less, for example, utilities."
+},
+{
+"file": "d066-1-s4.wav",
+"text": "Four: Unlever, relever. Remove debt, add your own."
+},
+{
+"file": "d066-1-s5.wav",
+"text": "Beta only measures market risk."
+},
+{
+"file": "d066-1-s6.wav",
+"text": "Interview tip: more debt means a higher levered beta."
+},
+{
+"file": "d066-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d066-2-s0.wav",
+"text": "Superday question number seventy five. Rule of seventy two: at twelve percent a year, how long until your money doubles? You have ten seconds."
+},
+{
+"file": "d066-2-s1.wav",
+"text": "The answer is B, six years. Seventy two divided by twelve equals six. It's a shortcut, but a very good one. Follow for question seventy six tomorrow."
+},
+{
+"file": "d067-1-s0.wav",
+"text": "Can't solve it? Simulate it. Monte Carlo."
+},
+{
+"file": "d067-1-s1.wav",
+"text": "One: Build a model. With random inputs."
+},
+{
+"file": "d067-1-s2.wav",
+"text": "Two: Run it many times, for example, one hundred thousand paths."
+},
+{
+"file": "d067-1-s3.wav",
+"text": "Three: Take the average. That's your answer."
+},
+{
+"file": "d067-1-s4.wav",
+"text": "Four: More paths. Four times the runs, half the error."
+},
+{
+"file": "d067-1-s5.wav",
+"text": "Used for options that have no simple formula."
+},
+{
+"file": "d067-1-s6.wav",
+"text": "Interview tip: you can estimate pi with random points in a square. Try it."
+},
+{
+"file": "d067-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d067-2-s0.wav",
+"text": "Superday question number seventy six. Last year: one hundred million dollars revenue. First half this year sixty million dollars, first half last year forty five million dollars. LTM revenue? You have ten seconds."
+},
+{
+"file": "d067-2-s1.wav",
+"text": "The answer is D, one hundred fifteen million dollars. Full year plus new half minus old half: one hundred plus sixty minus forty five equals one hundred fifteen. Follow for question seventy seven tomorrow."
+},
+{
+"file": "d068-1-s0.wav",
+"text": "Both buy companies. Totally different games. VC versus PE."
+},
+{
+"file": "d068-1-s1.wav",
+"text": "One: VC. Young startups, small stakes."
+},
+{
+"file": "d068-1-s2.wav",
+"text": "Two: Most bets fail. One winner pays for all."
+},
+{
+"file": "d068-1-s3.wav",
+"text": "Three: PE. Mature companies, full control."
+},
+{
+"file": "d068-1-s4.wav",
+"text": "Four: Few bets may fail. Debt leaves less room for error."
+},
+{
+"file": "d068-1-s5.wav",
+"text": "VC looks for the outlier. PE looks for the safe plan."
+},
+{
+"file": "d068-1-s6.wav",
+"text": "Interview tip: say why you want this one. 'I like investing' is not enough."
+},
+{
+"file": "d068-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d068-2-s0.wav",
+"text": "Superday question number seventy seven. Expected number of die rolls until you've seen all six faces? You have ten seconds."
+},
+{
+"file": "d068-2-s1.wav",
+"text": "The answer is C, fourteen point seven. Six over six plus six over five plus six over four plus six over three plus six over two plus six over one equals fourteen point seven. The last face takes longest. Follow for question seventy eight tomorrow."
+},
+{
+"file": "d069-1-s0.wav",
+"text": "Three margins every banker knows. Profit margins."
+},
+{
+"file": "d069-1-s1.wav",
+"text": "One: Gross margin. After the cost of the product."
+},
+{
+"file": "d069-1-s2.wav",
+"text": "Two: EBITDA margin. After running the business too."
+},
+{
+"file": "d069-1-s3.wav",
+"text": "Three: Net margin. After interest and taxes."
+},
+{
+"file": "d069-1-s4.wav",
+"text": "Four: Compare to peers. That's where the story is."
+},
+{
+"file": "d069-1-s5.wav",
+"text": "Revenue shows size. Margins show quality."
+},
+{
+"file": "d069-1-s6.wav",
+"text": "Interview tip: rising revenue with falling margins is always a question to ask."
+},
+{
+"file": "d069-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d069-2-s0.wav",
+"text": "Superday question number seventy eight. Who puts most of the money into a PE fund? You have ten seconds."
+},
+{
+"file": "d069-2-s1.wav",
+"text": "The answer is A, Limited partners. Pension funds, endowments, insurers. The GP usually adds a small share. Follow for question seventy nine tomorrow."
+},
+{
+"file": "d070-1-s0.wav",
+"text": "Can you predict the next step? A random walk."
+},
+{
+"file": "d070-1-s1.wav",
+"text": "One: Start at zero. Flip a coin."
+},
+{
+"file": "d070-1-s2.wav",
+"text": "Two: Heads up, tails down. One step each time."
+},
+{
+"file": "d070-1-s3.wav",
+"text": "Three: Expected position. Always zero."
+},
+{
+"file": "d070-1-s4.wav",
+"text": "Four: Typical distance. Square root of the steps."
+},
+{
+"file": "d070-1-s5.wav",
+"text": "One hundred steps: you're about ten away from zero."
+},
+{
+"file": "d070-1-s6.wav",
+"text": "Interview tip: that's why volatility scales with the square root of time."
+},
+{
+"file": "d070-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d070-2-s0.wav",
+"text": "Superday question number seventy nine. Interest expense goes up by twenty dollars. Tax rate twenty five percent. Change in unlevered free cash flow? You have ten seconds."
+},
+{
+"file": "d070-2-s1.wav",
+"text": "The answer is A, No change. Unlevered free cash flow is before interest, so financing doesn't matter. Follow for question eighty tomorrow."
+},
+{
+"file": "d071-1-s0.wav",
+"text": "Buying one piece of a big company. Carve-outs."
+},
+{
+"file": "d071-1-s1.wav",
+"text": "One: Big group sells a unit. It doesn't fit anymore."
+},
+{
+"file": "d071-1-s2.wav",
+"text": "Two: PE firm buys it. Often at a fair price."
+},
+{
+"file": "d071-1-s3.wav",
+"text": "Three: Make it stand alone. Own IT, HR, finance."
+},
+{
+"file": "d071-1-s4.wav",
+"text": "Four: Give it focus. It was ignored for years."
+},
+{
+"file": "d071-1-s5.wav",
+"text": "Hard work, but often big upside."
+},
+{
+"file": "d071-1-s6.wav",
+"text": "Interview tip: name the main risk: standalone costs are higher than expected."
+},
+{
+"file": "d071-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d071-2-s0.wav",
+"text": "Superday question number eighty. Roll a die. You can re-roll once. Expected value if you play it right? You have ten seconds."
+},
+{
+"file": "d071-2-s1.wav",
+"text": "The answer is A, four point two five. Keep four, five, six. Re-roll one, two, three. Half of five plus half of three point five equals four point two five. Follow for question eighty one tomorrow."
+},
+{
+"file": "d072-1-s0.wav",
+"text": "Same one hundred dollars spent. Very different profit. Capex versus opex."
+},
+{
+"file": "d072-1-s1.wav",
+"text": "One: Opex. Rent, salaries, marketing."
+},
+{
+"file": "d072-1-s2.wav",
+"text": "Two: Hits profit now. The full one hundred dollars today."
+},
+{
+"file": "d072-1-s3.wav",
+"text": "Three: Capex. Machines, buildings."
+},
+{
+"file": "d072-1-s4.wav",
+"text": "Four: Hits profit slowly. As depreciation over years."
+},
+{
+"file": "d072-1-s5.wav",
+"text": "Cash leaves on day one in both cases."
+},
+{
+"file": "d072-1-s6.wav",
+"text": "Interview tip: calling opex capex makes EBITDA look better. Always check."
+},
+{
+"file": "d072-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d072-2-s0.wav",
+"text": "Superday question number eighty one. What does a cash sweep do? You have ten seconds."
+},
+{
+"file": "d072-2-s1.wav",
+"text": "The answer is B, Uses extra cash to repay debt. Leftover cash goes to lenders early, so debt and interest fall faster. Follow for question eighty two tomorrow."
+},
+{
+"file": "d073-1-s0.wav",
+"text": "A fair game, in one word. Martingales."
+},
+{
+"file": "d073-1-s1.wav",
+"text": "One: You have one hundred dollars. In a fair game."
+},
+{
+"file": "d073-1-s2.wav",
+"text": "Two: Expected value next round. Still one hundred dollars."
+},
+{
+"file": "d073-1-s3.wav",
+"text": "Three: Past doesn't matter. No streaks, no patterns."
+},
+{
+"file": "d073-1-s4.wav",
+"text": "Four: No betting system helps. With limited money and time."
+},
+{
+"file": "d073-1-s5.wav",
+"text": "Your best guess for tomorrow is where you are today."
+},
+{
+"file": "d073-1-s6.wav",
+"text": "Interview tip: doubling after every loss still has zero expected value in a fair game."
+},
+{
+"file": "d073-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d073-2-s0.wav",
+"text": "Superday question number eighty two. A company buys back one hundred dollars of stock with cash. In theory, enterprise value? You have ten seconds."
+},
+{
+"file": "d073-2-s1.wav",
+"text": "The answer is C, Doesn't change. Equity value falls by one hundred dollars, cash falls by one hundred dollars. They cancel out. Follow for question eighty three tomorrow."
+},
+{
+"file": "d074-1-s0.wav",
+"text": "When a public company leaves the stock market. A take-private."
+},
+{
+"file": "d074-1-s1.wav",
+"text": "One: PE firm makes an offer. With a premium."
+},
+{
+"file": "d074-1-s2.wav",
+"text": "Two: Shareholders vote. Or tender their shares."
+},
+{
+"file": "d074-1-s3.wav",
+"text": "Three: Shares get delisted. No more quarterly pressure."
+},
+{
+"file": "d074-1-s4.wav",
+"text": "Four: Fix it in private. Then sell it or list it again."
+},
+{
+"file": "d074-1-s5.wav",
+"text": "Out of the spotlight, time to change things."
+},
+{
+"file": "d074-1-s6.wav",
+"text": "Interview tip: a low share price plus steady cash flow makes a classic target."
+},
+{
+"file": "d074-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d074-2-s0.wav",
+"text": "Superday question number eighty three. Two random numbers between zero and one. Expected value of the larger one? You have ten seconds."
+},
+{
+"file": "d074-2-s1.wav",
+"text": "The answer is D, two thirds. For n numbers it's n divided by n plus one. With two numbers: two thirds. Follow for question eighty four tomorrow."
+},
+{
+"file": "d075-1-s0.wav",
+"text": "Why companies pay less tax than they report. Deferred taxes."
+},
+{
+"file": "d075-1-s1.wav",
+"text": "One: Two sets of books. One for investors, one for tax."
+},
+{
+"file": "d075-1-s2.wav",
+"text": "Two: Faster tax depreciation. Lower taxable profit now."
+},
+{
+"file": "d075-1-s3.wav",
+"text": "Three: Pay less today. But more later."
+},
+{
+"file": "d075-1-s4.wav",
+"text": "Four: Deferred tax liability. The taxes you still owe."
+},
+{
+"file": "d075-1-s5.wav",
+"text": "It's about timing, not about paying less forever."
+},
+{
+"file": "d075-1-s6.wav",
+"text": "Interview tip: asset write-ups in a deal usually create a deferred tax liability."
+},
+{
+"file": "d075-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d075-2-s0.wav",
+"text": "Superday question number eighty four. Buy for three hundred million dollars with sixty percent debt. Repay it all, sell for three hundred million dollars. MOIC? You have ten seconds."
+},
+{
+"file": "d075-2-s1.wav",
+"text": "The answer is D, two point five times. Equity in: one hundred twenty. Equity out: three hundred. Three hundred divided by one hundred twenty equals two point five times, with zero growth. Follow for question eighty five tomorrow."
+},
+{
+"file": "d076-1-s0.wav",
+"text": "The number that makes investors leave. Drawdown."
+},
+{
+"file": "d076-1-s1.wav",
+"text": "One: Find the peak, for example, one hundred million dollars."
+},
+{
+"file": "d076-1-s2.wav",
+"text": "Two: Find the low after it, for example, seventy million dollars."
+},
+{
+"file": "d076-1-s3.wav",
+"text": "Equals Drawdown: thirty percent. From peak to bottom."
+},
+{
+"file": "d076-1-s4.wav",
+"text": "Four: To recover. You need a forty three percent gain."
+},
+{
+"file": "d076-1-s5.wav",
+"text": "Losses hurt more than the same gain helps."
+},
+{
+"file": "d076-1-s6.wav",
+"text": "Interview tip: give the Sharpe ratio and the max drawdown together."
+},
+{
+"file": "d076-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d076-2-s0.wav",
+"text": "Superday question number eighty five. Risk-free rate four percent, beta one point two, equity risk premium five percent. Cost of equity? You have ten seconds."
+},
+{
+"file": "d076-2-s1.wav",
+"text": "The answer is A, ten percent. CAPM: four percent plus one point two times five percent equals four percent plus six percent equals ten percent. Follow for question eighty six tomorrow."
+},
+{
+"file": "d077-1-s0.wav",
+"text": "How to leave a PE fund early. Secondaries."
+},
+{
+"file": "d077-1-s1.wav",
+"text": "One: Investor needs cash. But the fund runs ten years."
+},
+{
+"file": "d077-1-s2.wav",
+"text": "Two: Sells the fund stake. To a secondaries buyer."
+},
+{
+"file": "d077-1-s3.wav",
+"text": "Three: Price versus NAV. Often at a discount."
+},
+{
+"file": "d077-1-s4.wav",
+"text": "Four: Buyer gets. Older deals, faster cash back."
+},
+{
+"file": "d077-1-s5.wav",
+"text": "A second-hand market for fund stakes."
+},
+{
+"file": "d077-1-s6.wav",
+"text": "Interview tip: don't mix it up with a secondary buyout, where a whole company is sold."
+},
+{
+"file": "d077-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d077-2-s0.wav",
+"text": "Superday question number eighty six. Long a call, short a put. Same strike, same expiry. What do you have? You have ten seconds."
+},
+{
+"file": "d077-2-s1.wav",
+"text": "The answer is D, A long forward. That's put-call parity: you gain above the strike and lose below it. Follow for question eighty seven tomorrow."
+},
+{
+"file": "d078-1-s0.wav",
+"text": "Why companies buy their own stock. Share buybacks."
+},
+{
+"file": "d078-1-s1.wav",
+"text": "One: Use spare cash. Or borrow."
+},
+{
+"file": "d078-1-s2.wav",
+"text": "Two: Buy back shares. Fewer shares left."
+},
+{
+"file": "d078-1-s3.wav",
+"text": "Three: EPS goes up. Same profit, fewer slices."
+},
+{
+"file": "d078-1-s4.wav",
+"text": "Four: Watch the price. Overpaying destroys value."
+},
+{
+"file": "d078-1-s5.wav",
+"text": "Buybacks and dividends both return cash to shareholders."
+},
+{
+"file": "d078-1-s6.wav",
+"text": "Interview tip: EPS only rises if the after-tax funding cost is below the earnings yield."
+},
+{
+"file": "d078-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d078-2-s0.wav",
+"text": "Superday question number eighty seven. You invest one hundred and get one hundred twenty one back after two years. IRR? You have ten seconds."
+},
+{
+"file": "d078-2-s1.wav",
+"text": "The answer is A, ten percent. One hundred times one point one times one point one equals one hundred twenty one, so ten percent a year, compounded. Follow for question eighty eight tomorrow."
+},
+{
+"file": "d079-1-s0.wav",
+"text": "The right to buy. Not the duty. Call options."
+},
+{
+"file": "d079-1-s1.wav",
+"text": "One: Strike price, for example, one hundred dollars."
+},
+{
+"file": "d079-1-s2.wav",
+"text": "Two: You pay a premium, for example, five dollars."
+},
+{
+"file": "d079-1-s3.wav",
+"text": "Three: Stock goes to one hundred twenty dollars. Worth twenty dollars, you make fifteen dollars."
+},
+{
+"file": "d079-1-s4.wav",
+"text": "Four: Stock goes to eighty dollars. You lose only the five dollars."
+},
+{
+"file": "d079-1-s5.wav",
+"text": "Limited loss, unlimited upside."
+},
+{
+"file": "d079-1-s6.wav",
+"text": "Interview tip: break-even at expiry is the strike plus the premium. Here: one hundred five dollars."
+},
+{
+"file": "d079-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d079-2-s0.wav",
+"text": "Superday question number eighty eight. A company writes down one hundred dollars of inventory. Tax rate twenty five percent. Change in net income? You have ten seconds."
+},
+{
+"file": "d079-2-s1.wav",
+"text": "The answer is D, minus seventy five dollars. Pre-tax income falls by one hundred dollars, but taxes fall by twenty five dollars. Net: minus seventy five dollars. Follow for question eighty nine tomorrow."
+},
+{
+"file": "d080-1-s0.wav",
+"text": "Selling a company to yourself. Continuation funds."
+},
+{
+"file": "d080-1-s1.wav",
+"text": "One: Fund is near its end. But one company is a star."
+},
+{
+"file": "d080-1-s2.wav",
+"text": "Two: Set up a new fund. Run by the same PE firm."
+},
+{
+"file": "d080-1-s3.wav",
+"text": "Three: New fund buys it. With fresh money."
+},
+{
+"file": "d080-1-s4.wav",
+"text": "Four: Old investors choose. Cash out or roll over."
+},
+{
+"file": "d080-1-s5.wav",
+"text": "More time for the best assets, but there's a conflict of interest."
+},
+{
+"file": "d080-1-s6.wav",
+"text": "Interview tip: the big question is price, since the same firm is on both sides."
+},
+{
+"file": "d080-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d080-2-s0.wav",
+"text": "Superday question number eighty nine. One percent are sick. A test is ninety nine percent accurate. You test positive. Chance you're sick? You have ten seconds."
+},
+{
+"file": "d080-2-s1.wav",
+"text": "The answer is C, fifty percent. In ten thousand people: ninety nine true positives, ninety nine false positives. So fifty percent. Follow for question ninety tomorrow."
+},
+{
+"file": "d081-1-s0.wav",
+"text": "Half bond, half stock. Convertible bonds."
+},
+{
+"file": "d081-1-s1.wav",
+"text": "One: Starts as a bond. Pays interest, gets repaid."
+},
+{
+"file": "d081-1-s2.wav",
+"text": "Two: Has an option inside. Can turn into shares."
+},
+{
+"file": "d081-1-s3.wav",
+"text": "Three: Stock flies. Convert and join the upside."
+},
+{
+"file": "d081-1-s4.wav",
+"text": "Four: Stock drops. Keep the bond."
+},
+{
+"file": "d081-1-s5.wav",
+"text": "Investors accept lower interest to get the upside."
+},
+{
+"file": "d081-1-s6.wav",
+"text": "Interview tip: in a valuation, treat it as equity if the share price is above the conversion price."
+},
+{
+"file": "d081-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d081-2-s0.wav",
+"text": "Superday question number ninety. What makes a term loan B different from a term loan A? You have ten seconds."
+},
+{
+"file": "d081-2-s1.wav",
+"text": "The answer is B, Most is repaid at maturity. A term loan B amortizes about one percent a year. A term loan A pays down much faster. Follow for question ninety one tomorrow."
+},
+{
+"file": "d082-1-s0.wav",
+"text": "Insurance for your stocks. Put options."
+},
+{
+"file": "d082-1-s1.wav",
+"text": "One: You own a stock. At one hundred dollars."
+},
+{
+"file": "d082-1-s2.wav",
+"text": "Two: Buy a put. Strike ninety dollars, costs two dollars."
+},
+{
+"file": "d082-1-s3.wav",
+"text": "Three: Crash to sixty dollars. You can still sell at ninety dollars."
+},
+{
+"file": "d082-1-s4.wav",
+"text": "Four: Nothing happens. You lose the two dollars."
+},
+{
+"file": "d082-1-s5.wav",
+"text": "Like car insurance: most of the time you pay for nothing."
+},
+{
+"file": "d082-1-s6.wav",
+"text": "Interview tip: stock plus put has the same shape as a call plus cash. That's put-call parity."
+},
+{
+"file": "d082-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d082-2-s0.wav",
+"text": "Superday question number ninety one. Accounts payable goes up by fifteen dollars. What happens to cash flow? You have ten seconds."
+},
+{
+"file": "d082-2-s1.wav",
+"text": "The answer is B, Up fifteen dollars. You haven't paid your suppliers yet, so you keep fifteen dollars more cash. Follow for question ninety two tomorrow."
+},
+{
+"file": "d083-1-s0.wav",
+"text": "Why sellers keep some skin in the game. The rollover."
+},
+{
+"file": "d083-1-s1.wav",
+"text": "One: Founder sells. For one hundred million dollars."
+},
+{
+"file": "d083-1-s2.wav",
+"text": "Two: Reinvests a part, for example, twenty million dollars in the new company."
+},
+{
+"file": "d083-1-s3.wav",
+"text": "Three: Works for growth. Alongside the PE firm."
+},
+{
+"file": "d083-1-s4.wav",
+"text": "Four: Second exit. Sometimes bigger than the first."
+},
+{
+"file": "d083-1-s5.wav",
+"text": "People call it the second bite of the apple."
+},
+{
+"file": "d083-1-s6.wav",
+"text": "Interview tip: a rollover also means the PE fund needs less cash."
+},
+{
+"file": "d083-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d083-2-s0.wav",
+"text": "Superday question number ninety two. One hundred seats. Passenger one sits at random. Chance the last one gets their own seat? You have ten seconds."
+},
+{
+"file": "d083-2-s1.wav",
+"text": "The answer is B, one half. In the end only two seats matter: the first passenger's and the last's. Follow for question ninety three tomorrow."
+},
+{
+"file": "d084-1-s0.wav",
+"text": "A school grade for companies that borrow. Credit ratings."
+},
+{
+"file": "d084-1-s1.wav",
+"text": "One: triple A. The safest."
+},
+{
+"file": "d084-1-s2.wav",
+"text": "Two: triple B minus or higher. Investment grade."
+},
+{
+"file": "d084-1-s3.wav",
+"text": "Three: double B plus or lower. High yield, also called junk."
+},
+{
+"file": "d084-1-s4.wav",
+"text": "Four: Lower grade. Higher interest rate."
+},
+{
+"file": "d084-1-s5.wav",
+"text": "One notch below triple B minus changes who can buy the bond."
+},
+{
+"file": "d084-1-s6.wav",
+"text": "Interview tip: agencies look closely at leverage and interest coverage."
+},
+{
+"file": "d084-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d084-2-s0.wav",
+"text": "Superday question number ninety three. EBITDA sixty million dollars, interest twenty million dollars a year. Interest coverage? You have ten seconds."
+},
+{
+"file": "d084-2-s1.wav",
+"text": "The answer is D, three times. EBITDA divided by interest equals sixty divided by twenty equals three times. Lenders watch this number closely. Follow for question ninety four tomorrow."
+},
+{
+"file": "d085-1-s0.wav",
+"text": "How wild are the swings? Volatility."
+},
+{
+"file": "d085-1-s1.wav",
+"text": "One: Take daily returns. In percent."
+},
+{
+"file": "d085-1-s2.wav",
+"text": "Two: Standard deviation. How spread out they are."
+},
+{
+"file": "d085-1-s3.wav",
+"text": "Three: times square root of two hundred fifty two. Trading days in a year."
+},
+{
+"file": "d085-1-s4.wav",
+"text": "Equals Yearly volatility. One percent a day is about sixteen percent a year."
+},
+{
+"file": "d085-1-s5.wav",
+"text": "Volatility has no direction. Up moves count too."
+},
+{
+"file": "d085-1-s6.wav",
+"text": "Interview tip: yearly vol divided by sixteen is the daily move. Do it in your head."
+},
+{
+"file": "d085-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d085-2-s0.wav",
+"text": "Superday question number ninety four. Which metric ignores how a company is financed? You have ten seconds."
+},
+{
+"file": "d085-2-s1.wav",
+"text": "The answer is C, EBITDA. EBITDA is measured before interest, so debt doesn't change it. Follow for question ninety five tomorrow."
+},
+{
+"file": "d086-1-s0.wav",
+"text": "How much can a company borrow? Debt capacity."
+},
+{
+"file": "d086-1-s1.wav",
+"text": "One: Leverage. Debt divided by EBITDA, for example, five times."
+},
+{
+"file": "d086-1-s2.wav",
+"text": "Two: Interest coverage. EBITDA divided by interest, for example, two point five times."
+},
+{
+"file": "d086-1-s3.wav",
+"text": "Three: Cash flow after capex. Can it really pay?"
+},
+{
+"file": "d086-1-s4.wav",
+"text": "Four: Stress test. What if EBITDA drops twenty percent?"
+},
+{
+"file": "d086-1-s5.wav",
+"text": "The limit is cash flow, not ambition."
+},
+{
+"file": "d086-1-s6.wav",
+"text": "Interview tip: higher interest rates mean lower debt capacity, so lower prices."
+},
+{
+"file": "d086-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d086-2-s0.wav",
+"text": "Superday question number ninety five. Implied volatility goes up. What happens to calls and puts? You have ten seconds."
+},
+{
+"file": "d086-2-s1.wav",
+"text": "The answer is B, Both gain value. Bigger moves help anyone who owns an option. The downside is capped. Follow for question ninety six tomorrow."
+},
+{
+"file": "d087-1-s0.wav",
+"text": "One company. Three very different businesses. Sum of the parts."
+},
+{
+"file": "d087-1-s1.wav",
+"text": "One: Split it up. One piece per business."
+},
+{
+"file": "d087-1-s2.wav",
+"text": "Two: Value each piece. With its own peers' multiple."
+},
+{
+"file": "d087-1-s3.wav",
+"text": "Three: Add them up. Total enterprise value."
+},
+{
+"file": "d087-1-s4.wav",
+"text": "Four: subtract Net debt. What's left is equity value."
+},
+{
+"file": "d087-1-s5.wav",
+"text": "If the parts are worth more, activists show up."
+},
+{
+"file": "d087-1-s6.wav",
+"text": "Interview tip: use it for conglomerates, where one multiple doesn't fit all."
+},
+{
+"file": "d087-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d087-2-s0.wav",
+"text": "Superday question number ninety six. You triple your money in five years. Rough IRR? You have ten seconds."
+},
+{
+"file": "d087-2-s1.wav",
+"text": "The answer is B, About twenty five percent. Three to the power of one over five is about one point two five, so roughly twenty five percent a year. Follow for question ninety seven tomorrow."
+},
+{
+"file": "d088-1-s0.wav",
+"text": "What happens when you press buy. The order book."
+},
+{
+"file": "d088-1-s1.wav",
+"text": "One: Buyers wait below. The bids."
+},
+{
+"file": "d088-1-s2.wav",
+"text": "Two: Sellers wait above. The asks."
+},
+{
+"file": "d088-1-s3.wav",
+"text": "Three: Limit order. You wait in line at your price."
+},
+{
+"file": "d088-1-s4.wav",
+"text": "Four: Market order. You take the best price now."
+},
+{
+"file": "d088-1-s5.wav",
+"text": "Big market orders eat through the book. That's slippage."
+},
+{
+"file": "d088-1-s6.wav",
+"text": "Interview tip: most exchanges use price-time priority. Best price first, then who came first."
+},
+{
+"file": "d088-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d088-2-s0.wav",
+"text": "Superday question number ninety seven. Net assets are worth three hundred million dollars at fair value. The buyer pays four hundred fifty million dollars. Goodwill? You have ten seconds."
+},
+{
+"file": "d088-2-s1.wav",
+"text": "The answer is B, one hundred fifty million dollars. Goodwill is the price paid above the fair value of net assets. Follow for question ninety eight tomorrow."
+},
+{
+"file": "d089-1-s0.wav",
+"text": "One loan instead of three. Unitranche."
+},
+{
+"file": "d089-1-s1.wav",
+"text": "One: Old way. Senior, second lien, mezzanine."
+},
+{
+"file": "d089-1-s2.wav",
+"text": "Two: Unitranche. One loan, one lender group."
+},
+{
+"file": "d089-1-s3.wav",
+"text": "Three: One blended rate. Higher than senior debt."
+},
+{
+"file": "d089-1-s4.wav",
+"text": "Four: Fast to close. Often from private credit funds."
+},
+{
+"file": "d089-1-s5.wav",
+"text": "Simpler and faster, but it costs more."
+},
+{
+"file": "d089-1-s6.wav",
+"text": "Interview tip: private credit is a big topic right now. Have an opinion on it."
+},
+{
+"file": "d089-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d089-2-s0.wav",
+"text": "Superday question number ninety eight. You win sixty percent of even-money bets. How much does Kelly say to bet? You have ten seconds."
+},
+{
+"file": "d089-2-s1.wav",
+"text": "The answer is D, twenty percent of your bankroll. For even money, Kelly equals p minus q equals sixty percent minus forty percent equals twenty percent. Follow for question ninety nine tomorrow."
+},
+{
+"file": "d090-1-s0.wav",
+"text": "How long is your money stuck? The cash cycle."
+},
+{
+"file": "d090-1-s1.wav",
+"text": "One: Days of inventory. How long products sit around."
+},
+{
+"file": "d090-1-s2.wav",
+"text": "Two: add Days to get paid. By your customers."
+},
+{
+"file": "d090-1-s3.wav",
+"text": "Three: subtract Days until you pay. Your suppliers."
+},
+{
+"file": "d090-1-s4.wav",
+"text": "Equals Cash conversion cycle. Shorter is better."
+},
+{
+"file": "d090-1-s5.wav",
+"text": "Some retailers have a negative one: customers pay before suppliers get paid."
+},
+{
+"file": "d090-1-s6.wav",
+"text": "Interview tip: a shorter cycle means more free cash flow without more sales."
+},
+{
+"file": "d090-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d090-2-s0.wav",
+"text": "Superday question number ninety nine. TVPI equals DPI plus what? You have ten seconds."
+},
+{
+"file": "d090-2-s1.wav",
+"text": "The answer is D, RVPI. Total value equals cash already paid out plus the value still in the fund. Follow for question one hundred tomorrow."
+},
+{
+"file": "d091-1-s0.wav",
+"text": "Skill or just the market? Alpha versus beta."
+},
+{
+"file": "d091-1-s1.wav",
+"text": "One: Market is up ten percent. Your beta is one point two."
+},
+{
+"file": "d091-1-s2.wav",
+"text": "Two: Beta explains. One point two times ten percent equals twelve percent."
+},
+{
+"file": "d091-1-s3.wav",
+"text": "Three: You made fifteen percent. With a risk-free rate near zero."
+},
+{
+"file": "d091-1-s4.wav",
+"text": "Equals Alpha: three percent. What the market can't explain."
+},
+{
+"file": "d091-1-s5.wav",
+"text": "Beta is cheap. Alpha is what funds charge for."
+},
+{
+"file": "d091-1-s6.wav",
+"text": "Interview tip: a good year isn't alpha. First take out the market."
+},
+{
+"file": "d091-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d091-2-s0.wav",
+"text": "Superday question number one hundred. A customer prepays one hundred twenty dollars for a full year. Revenue recognized on day one? You have ten seconds."
+},
+{
+"file": "d091-2-s1.wav",
+"text": "The answer is A, zero dollars. It starts as deferred revenue, a liability. Revenue is earned month by month. Follow for question one hundred one tomorrow."
+},
+{
+"file": "d092-1-s0.wav",
+"text": "Investors don't pay on day one. Capital calls."
+},
+{
+"file": "d092-1-s1.wav",
+"text": "One: You commit ten million dollars. A signed promise."
+},
+{
+"file": "d092-1-s2.wav",
+"text": "Two: Fund finds a deal. And needs money."
+},
+{
+"file": "d092-1-s3.wav",
+"text": "Three: The call. Pay your share, often in ten days."
+},
+{
+"file": "d092-1-s4.wav",
+"text": "Four: Miss it. Heavy penalties."
+},
+{
+"file": "d092-1-s5.wav",
+"text": "The IRR clock usually starts when the money is called."
+},
+{
+"file": "d092-1-s6.wav",
+"text": "Interview tip: funds use credit lines to delay calls. That makes the IRR look better."
+},
+{
+"file": "d092-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d092-2-s0.wav",
+"text": "Superday question number one hundred one. Lily pads double every day and fill the lake on day forty eight. Half full on day? You have ten seconds."
+},
+{
+"file": "d092-2-s1.wav",
+"text": "The answer is C, forty seven. They double every day, so one day before full, the lake is half full. Follow for question one hundred two tomorrow."
+},
+{
+"file": "d093-1-s0.wav",
+"text": "Is this company creating value or burning it? ROIC."
+},
+{
+"file": "d093-1-s1.wav",
+"text": "One: NOPAT. Operating profit after tax."
+},
+{
+"file": "d093-1-s2.wav",
+"text": "Two: divide by Invested capital. Debt plus equity in the business."
+},
+{
+"file": "d093-1-s3.wav",
+"text": "Equals ROIC, for example, fifteen percent."
+},
+{
+"file": "d093-1-s4.wav",
+"text": "Four: Compare to WACC. Above it: value is created."
+},
+{
+"file": "d093-1-s5.wav",
+"text": "Growth only helps if ROIC beats WACC."
+},
+{
+"file": "d093-1-s6.wav",
+"text": "Interview tip: growing with ROIC below WACC destroys value. Interviewers love that one."
+},
+{
+"file": "d093-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d093-2-s0.wav",
+"text": "Superday question number one hundred two. One PE firm sells a company to another PE firm. What's that called? You have ten seconds."
+},
+{
+"file": "d093-2-s1.wav",
+"text": "The answer is D, Secondary buyout. It's one of the main exit routes, next to trade sales and IPOs. Follow for question one hundred three tomorrow."
+},
+{
+"file": "d094-1-s0.wav",
+"text": "Own an option without betting on direction. Delta hedging."
+},
+{
+"file": "d094-1-s1.wav",
+"text": "One: Buy one hundred calls on one share. Delta zero point five each."
+},
+{
+"file": "d094-1-s2.wav",
+"text": "Two: You act like fifty shares. Long the stock."
+},
+{
+"file": "d094-1-s3.wav",
+"text": "Three: Short fifty shares. Delta is now zero."
+},
+{
+"file": "d094-1-s4.wav",
+"text": "Four: Stock moves. Delta changes, hedge again."
+},
+{
+"file": "d094-1-s5.wav",
+"text": "What's left is a bet on volatility."
+},
+{
+"file": "d094-1-s6.wav",
+"text": "Interview tip: a hedged long call earns when the stock moves more than implied vol."
+},
+{
+"file": "d094-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d094-2-s0.wav",
+"text": "Superday question number one hundred three. Ten million options, strike twenty dollars, share price twenty five dollars. Net new shares with the treasury method? You have ten seconds."
+},
+{
+"file": "d094-2-s1.wav",
+"text": "The answer is B, two million. Proceeds of two hundred million dollars buy back eight million shares. Ten million minus eight million equals two million new shares. Follow for question one hundred four tomorrow."
+},
+{
+"file": "d095-1-s0.wav",
+"text": "Do IRR math in your head. The rule of seventy two."
+},
+{
+"file": "d095-1-s1.wav",
+"text": "One: Take seventy two. Always the same number."
+},
+{
+"file": "d095-1-s2.wav",
+"text": "Two: divide by The yearly return, for example, twelve percent."
+},
+{
+"file": "d095-1-s3.wav",
+"text": "Equals six years to double. Seventy two divided by twelve."
+},
+{
+"file": "d095-1-s4.wav",
+"text": "Four: Turn it around. Doubled in four years? About eighteen percent."
+},
+{
+"file": "d095-1-s5.wav",
+"text": "Double your money in N years: IRR is about seventy two divided by N."
+},
+{
+"file": "d095-1-s6.wav",
+"text": "Interview tip: perfect for a paper LBO, when you don't have a calculator."
+},
+{
+"file": "d095-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d095-2-s0.wav",
+"text": "Superday question number one hundred four. You own a call and nothing moves. Which Greek costs you money every day? You have ten seconds."
+},
+{
+"file": "d095-2-s1.wav",
+"text": "The answer is A, Theta. Theta is time decay. Options lose value as expiry gets closer. Follow for question one hundred five tomorrow."
+},
+{
+"file": "d096-1-s0.wav",
+"text": "Why bankers don't just use last year's numbers. LTM."
+},
+{
+"file": "d096-1-s1.wav",
+"text": "One: Take the full year. Last annual report."
+},
+{
+"file": "d096-1-s2.wav",
+"text": "Two: add This year so far, for example, the first half."
+},
+{
+"file": "d096-1-s3.wav",
+"text": "Three: subtract Same period last year. So nothing counts twice."
+},
+{
+"file": "d096-1-s4.wav",
+"text": "Equals Last twelve months. The most recent full year."
+},
+{
+"file": "d096-1-s5.wav",
+"text": "Fresh numbers make fair multiples."
+},
+{
+"file": "d096-1-s6.wav",
+"text": "Interview tip: also know NTM, the next twelve months. It uses forecasts."
+},
+{
+"file": "d096-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d096-2-s0.wav",
+"text": "Superday question number one hundred five. Fund profit one hundred million dollars, twenty percent carry, hurdle cleared, full catch-up. GP's carry? You have ten seconds."
+},
+{
+"file": "d096-2-s1.wav",
+"text": "The answer is D, twenty million dollars. With a full catch-up, the GP gets twenty percent of the total profit: twenty. Follow for question one hundred six tomorrow."
+},
+{
+"file": "d097-1-s0.wav",
+"text": "Is your code fast enough? Big O."
+},
+{
+"file": "d097-1-s1.wav",
+"text": "One: O of one. Look up one value in a hash map."
+},
+{
+"file": "d097-1-s2.wav",
+"text": "Two: O of log n. Binary search."
+},
+{
+"file": "d097-1-s3.wav",
+"text": "Three: O of n. Read a list once."
+},
+{
+"file": "d097-1-s4.wav",
+"text": "Four: O of n squared. Compare every pair."
+},
+{
+"file": "d097-1-s5.wav",
+"text": "One million items: a loop is fine, a double loop is not."
+},
+{
+"file": "d097-1-s6.wav",
+"text": "Interview tip: say the speed of your solution first, then how to make it better."
+},
+{
+"file": "d097-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d097-2-s0.wav",
+"text": "Superday question number one hundred six. Revenue two hundred million dollars, gross margin forty percent, operating expenses fifty million dollars. EBIT? You have ten seconds."
+},
+{
+"file": "d097-2-s1.wav",
+"text": "The answer is B, thirty million dollars. Gross profit is forty percent times two hundred equals eighty. Eighty minus fifty equals thirty. Follow for question one hundred seven tomorrow."
+},
+{
+"file": "d098-1-s0.wav",
+"text": "Are these profits real? Quality of earnings."
+},
+{
+"file": "d098-1-s1.wav",
+"text": "One: Reported EBITDA. What the seller shows you."
+},
+{
+"file": "d098-1-s2.wav",
+"text": "Two: Remove one-offs. Lawsuits, asset sales."
+},
+{
+"file": "d098-1-s3.wav",
+"text": "Three: Adjust the owner's pay. To a market salary."
+},
+{
+"file": "d098-1-s4.wav",
+"text": "Equals Adjusted EBITDA. What you should pay for."
+},
+{
+"file": "d098-1-s5.wav",
+"text": "At ten times, every fake one dollar costs you ten dollars."
+},
+{
+"file": "d098-1-s6.wav",
+"text": "Interview tip: be careful with add-backs. Ask if the cost will really never return."
+},
+{
+"file": "d098-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d098-2-s0.wav",
+"text": "Superday question number one hundred seven. How many zeros are at the end of one hundred factorial? You have ten seconds."
+},
+{
+"file": "d098-2-s1.wav",
+"text": "The answer is B, twenty four. Count the factors of five: one hundred over five plus one hundred over twenty five equals twenty plus four equals twenty four. Follow for question one hundred eight tomorrow."
+},
+{
+"file": "d099-1-s0.wav",
+"text": "A bank gets paid to say: this price is fair. Fairness opinions."
+},
+{
+"file": "d099-1-s1.wav",
+"text": "One: The board gets an offer. And must protect shareholders."
+},
+{
+"file": "d099-1-s2.wav",
+"text": "Two: It hires a bank. To check the price."
+},
+{
+"file": "d099-1-s3.wav",
+"text": "Three: The bank runs the numbers. DCF, comps, precedents."
+},
+{
+"file": "d099-1-s4.wav",
+"text": "Four: Written opinion. Fair, from a financial view."
+},
+{
+"file": "d099-1-s5.wav",
+"text": "It says fair. It doesn't say best."
+},
+{
+"file": "d099-1-s6.wav",
+"text": "Interview tip: it protects the board if shareholders sue later."
+},
+{
+"file": "d099-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d099-2-s0.wav",
+"text": "Superday question number one hundred eight. How long does a typical PE fund run? You have ten seconds."
+},
+{
+"file": "d099-2-s1.wav",
+"text": "The answer is C, About ten years. Roughly five years to invest, five to exit, plus possible extensions. Follow for question one hundred nine tomorrow."
+},
+{
+"file": "d100-1-s0.wav",
+"text": "What if the board says no? Hostile takeovers."
+},
+{
+"file": "d100-1-s1.wav",
+"text": "One: Friendly offer rejected. The board refuses to sell."
+},
+{
+"file": "d100-1-s2.wav",
+"text": "Two: Tender offer. Ask shareholders directly."
+},
+{
+"file": "d100-1-s3.wav",
+"text": "Three: Proxy fight. Vote the board out."
+},
+{
+"file": "d100-1-s4.wav",
+"text": "Four: Poison pill. Target dilutes the attacker."
+},
+{
+"file": "d100-1-s5.wav",
+"text": "Hostile means against the board, not against the shareholders."
+},
+{
+"file": "d100-1-s6.wav",
+"text": "Interview tip: know one defense: poison pill, white knight, or staggered board."
+},
+{
+"file": "d100-1-s7.wav",
+"text": "Learn it, then drill it, with FinancePrep."
+},
+{
+"file": "d100-2-s0.wav",
+"text": "Superday question number one hundred nine. Under US GAAP, what do public companies do with goodwill? You have ten seconds."
+},
+{
+"file": "d100-2-s1.wav",
+"text": "The answer is A, Test it for impairment. No yearly amortization. They check at least once a year if it lost value. Follow for question one hundred ten tomorrow."
+}
+]
+}
