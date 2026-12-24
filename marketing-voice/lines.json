@@ -168,6 +168,38 @@
   {
    "file": "t20-s1.wav",
    "text": "The answer is D, EV over EBITDA. EBITDA goes to all capital providers, so it pairs with enterprise value. Follow for question ten tomorrow."
+  },
+  {
+   "file": "t21-s0.wav",
+   "text": "Why traders care about risk, not just return: variance."
+  },
+  {
+   "file": "t21-s1.wav",
+   "text": "One: find the mean, the average outcome."
+  },
+  {
+   "file": "t21-s2.wav",
+   "text": "Two: take each outcome's distance from the mean."
+  },
+  {
+   "file": "t21-s3.wav",
+   "text": "Three: square those distances and average them, weighted by probability."
+  },
+  {
+   "file": "t21-s4.wav",
+   "text": "Equals variance. The standard deviation is its square root."
+  },
+  {
+   "file": "t21-s5.wav",
+   "text": "Same mean, more variance, means more risk."
+  },
+  {
+   "file": "t21-s6.wav",
+   "text": "Interview tip: for a fair die, the variance is thirty five twelfths, about two point nine two."
+  },
+  {
+   "file": "t21-s7.wav",
+   "text": "Learn it, then drill it, with FinancePrep."
   }
  ]
 }
