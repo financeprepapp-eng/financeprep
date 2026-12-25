@@ -1,4 +1,5 @@
 // Pure progress rules, kept free of React Native imports so they can be unit tested.
+import type { BackgroundId } from '../content/backgrounds';
 import type { BranchId, PathId } from '../content/types';
 import { dayKey, daysBetween } from '../lib/date';
 
@@ -26,6 +27,8 @@ export type Plan = {
   goal: Goal | null;
   level: Level | null;
   branch: BranchId | null;
+  /** Career so far. Missing in plans saved before this was asked. */
+  background?: BackgroundId | null;
   /** 1, 2 or 3 lessons per day. */
   dailyLessons: number;
   /** Daily reminder time "HH:MM", or null for none. */
