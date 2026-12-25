@@ -108,6 +108,8 @@ function lessonIds(us: Unit[]): string[] {
 export type PathOptions = {
   /** Placement passed: the path core does not wait for the foundations. */
   skipFoundations?: boolean;
+  /** Lessons the learner knows from an earlier career: optional, and they never block what follows. */
+  known?: ReadonlySet<string>;
 };
 
 export function sectionsFor(
@@ -149,29 +151,25 @@ export function sectionsFor(
 
 /**
  * A lesson is unlocked when everything its section requires is done and
- * the lesson before it inside the section is done.
+ * the lesson before it inside the section is done. Known lessons are always open and count as done here.
  */
-export function isUnlocked(section: Section, lessonId: string, done: (id: string) => boolean): boolean {
-  if (!section.requires.every(done)) return false;
+export function isUnlocked(section: Section, lessonId: string, done: (id: string) => boolean, known?: ReadonlySet<string>): boolean {
+  if (known?.has(lessonId)) return true;
+  const passed = (id: string) => done(id) || !!known?.has(id);
+  if (!section.requires.every(passed)) return false;
   const ids = lessonIds(section.units);
   const i = ids.indexOf(lessonId);
-  return i <= 0 || done(ids[i - 1]);
+  return i <= 0 || passed(ids[i - 1]);
 }
 
 /** Next lesson to do in a path, or null when everything is done. */
 export function nextLesson(pathId: PathId, done: (id: string) => boolean, opts: PathOptions = {}): string | null {
   const { trunk, branches } = sectionsFor(pathId, 'en', opts);
   // With foundations skipped, start at the path core rather than the first foundations lesson.
-  if (opts.skipFoundations) {
-    for (const s of [trunk[1], ...branches, trunk[0]]) {
-      for (const id of lessonIds(s.units)) if (!done(id) && isUnlocked(s, id, done)) return id;
-    }
-    return null;
-  }
-  for (const s of [...trunk, ...branches]) {
-    for (const id of lessonIds(s.units)) if (!done(id) && isUnlocked(s, id, done)) return id;
-  }
-  return null;
+  const sections = opts.skipFoundations ? [trunk[1], ...branches, trunk[0]] : [...trunk, ...branches];
+  const open = sections.flatMap((s) => lessonIds(s.units).filter((id) => !done(id) && isUnlocked(s, id, done, opts.known)));
+  // Known lessons are only suggested once everything else is done.
+  return open.find((id) => !opts.known?.has(id)) ?? open[0] ?? null;
 }
 
 /** First lesson of a path for a new learner: foundations, or the path core when skipped. */
@@ -181,7 +179,8 @@ export function firstLesson(pathId: PathId, opts: PathOptions = {}): string {
 
 export function pathProgress(pathId: PathId, done: (id: string) => boolean, opts: PathOptions = {}) {
   const { trunk, branches } = sectionsFor(pathId, 'en', opts);
-  const all = [...trunk, ...branches].flatMap((s) => lessonIds(s.units));
+  // Known lessons only count once the learner has done them anyway.
+  const all = [...trunk, ...branches].flatMap((s) => lessonIds(s.units)).filter((id) => !opts.known?.has(id) || done(id));
   const n = all.filter(done).length;
   return { done: n, total: all.length };
 }

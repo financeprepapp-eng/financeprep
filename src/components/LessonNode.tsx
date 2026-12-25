@@ -7,7 +7,7 @@ import { useT } from '@/i18n';
 import { useReducedMotion } from '@/lib/motion';
 import { colors, shade, shadow, themed, tint } from '@/theme';
 
-export type NodeState = 'done' | 'current' | 'open' | 'locked';
+export type NodeState = 'done' | 'current' | 'open' | 'locked' | 'known';
 
 /** A round 3D "coin" on the learning trail. The current lesson pulses and shows a START bubble. */
 export function LessonNode({
@@ -28,11 +28,13 @@ export function LessonNode({
   const t = useT();
   const current = state === 'current';
   const locked = state === 'locked';
-  const face = locked ? colors.surfaceAlt : state === 'open' ? colors.surface : color;
-  const lip = locked ? colors.borderStrong : state === 'open' ? tint(color, 0.6) : shade(color, 0.25);
+  // Known from an earlier career: open, but quiet, because it is optional.
+  const known = state === 'known';
+  const face = locked || known ? colors.surfaceAlt : state === 'open' ? colors.surface : color;
+  const lip = locked || known ? colors.borderStrong : state === 'open' ? tint(color, 0.6) : shade(color, 0.25);
   const ring = state === 'open' ? tint(color, 0.6) : 'transparent';
-  const iconName = state === 'done' ? 'checkmark' : locked ? 'lock-closed' : current ? 'play' : 'star';
-  const iconColor = locked ? colors.locked : state === 'open' ? color : colors.white;
+  const iconName = state === 'done' ? 'checkmark' : locked ? 'lock-closed' : known ? 'checkmark-done' : current ? 'play' : 'star';
+  const iconColor = locked || known ? colors.locked : state === 'open' ? color : colors.white;
   const lipH = Math.round(size * 0.09);
 
   const pulse = useRef(new Animated.Value(0)).current;
@@ -117,7 +119,7 @@ export function LessonNode({
       </View>
       <Text
         variant="caption"
-        color={locked ? colors.textSubtle : colors.text}
+        color={locked || known ? colors.textSubtle : colors.text}
         numberOfLines={2}
         style={[styles.label, { width: size + 64 }]}>
         {label}
