@@ -5,6 +5,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createEngine } from '../../supabase/functions/_shared/interview/engine.ts';
 import { buildRequest, createAnthropicLlm, type LlmClient, type LlmRequest, type LlmResponse } from '../../supabase/functions/_shared/interview/llm.ts';
 import { priceCall, resolveTasks, type TaskConfig } from '../../supabase/functions/_shared/interview/models.ts';
+import { LIMITS } from '../../supabase/functions/_shared/interview/limits.ts';
 import { MemoryStore } from '../../supabase/functions/_shared/interview/testing.ts';
 
 export function hasCredentials(): boolean {
@@ -48,9 +49,9 @@ export function liveSetup(opts: { maxUsd: number; screen?: boolean }) {
   const llm = metered(createAnthropicLlm(client as never, tasks), budget);
   const store = new MemoryStore();
   // The eval runs many sessions for one fake user, so the per-user limits of production do not apply.
-  store.rateState = async () => ({ callsLastMinute: 0, callsLastDay: 0, costLastDayUsd: 0 });
-  store.countSessions = async () => 0;
-  store.activeSessions = async () => [];
+  store.limits = { ...LIMITS, callsPerMinute: Infinity, callsPerDay: Infinity, costPerDayUsd: Infinity } as typeof LIMITS;
+  store.global = { costPerDayUsd: Infinity, callsPerDay: Infinity };
+  store.unlimitedSessions = true;
   const engine = createEngine({ llm, store, screen: opts.screen ?? true });
 
   /** A plain call outside the engine (simulated candidate, judge). */

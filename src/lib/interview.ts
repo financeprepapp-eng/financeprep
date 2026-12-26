@@ -74,6 +74,8 @@ export type InterviewErrorCode =
   | 'rate_minute'
   | 'rate_day'
   | 'cost_day'
+  | 'ai_budget'
+  | 'busy'
   | 'ai_busy'
   | 'ai_error'
   | 'network';

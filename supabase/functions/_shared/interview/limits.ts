@@ -15,11 +15,45 @@ export const LIMITS = {
   activeSessions: 2,
   /** A session left alone this long is closed by the next request. */
   sessionIdleMinutes: 90,
+  /** How long one reply or finish may hold a session before a second request is let in. */
+  sessionLockSeconds: 240,
 } as const;
+
+/**
+ * Cost booked for a call before it runs (USD), by task. Roughly the most a call can cost with
+ * the default models: full output budget plus a long transcript. Replaced by the real cost after
+ * the call; while it runs, the estimate counts against the user's and the app's daily limits.
+ */
+export const RESERVE_USD: Record<string, number> = {
+  interviewer: 0.08,
+  grader: 0.15,
+  screen: 0.01,
+};
+export const DEFAULT_RESERVE_USD = 0.15;
+
+/**
+ * Limits for the whole app per UTC day, across all users. The last line of defense when many
+ * accounts are used to run up the bill. Set with the secrets AI_GLOBAL_COST_PER_DAY_USD and
+ * AI_GLOBAL_CALLS_PER_DAY; a missing or invalid value falls back to the default, never to "no limit".
+ */
+export const GLOBAL_DEFAULTS = { costPerDayUsd: 20, callsPerDay: 5000 } as const;
+export type GlobalLimits = { costPerDayUsd: number; callsPerDay: number };
+
+export function globalLimits(env: (name: string) => string | undefined): GlobalLimits {
+  const num = (name: string, fallback: number) => {
+    const raw = env(name)?.trim();
+    const v = raw ? Number(raw) : NaN;
+    return Number.isFinite(v) && v >= 0 ? v : fallback;
+  };
+  return {
+    costPerDayUsd: num('AI_GLOBAL_COST_PER_DAY_USD', GLOBAL_DEFAULTS.costPerDayUsd),
+    callsPerDay: Math.floor(num('AI_GLOBAL_CALLS_PER_DAY', GLOBAL_DEFAULTS.callsPerDay)),
+  };
+}
 
 export type RateState = { callsLastMinute: number; callsLastDay: number; costLastDayUsd: number };
 
-export type RateDecision = { ok: true } | { ok: false; code: 'rate_minute' | 'rate_day' | 'cost_day'; retryAfterSec: number };
+export type RateDecision = { ok: true } | { ok: false; code: 'rate_minute' | 'rate_day' | 'cost_day' | 'global_budget'; retryAfterSec: number };
 
 export function checkRate(state: RateState, limits: typeof LIMITS = LIMITS): RateDecision {
   if (state.callsLastMinute >= limits.callsPerMinute) return { ok: false, code: 'rate_minute', retryAfterSec: 60 };
