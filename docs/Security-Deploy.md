@@ -1,0 +1,68 @@
+# Sicherheits-Fixes veröffentlichen: Schritte für Livio
+
+Die Fixes aus dem Sicherheitstest vom 26.12.2026 (Vault: `07-Status/Security-Loadtest-2026-12-26.md`) liegen im Repo (PRs 47 bis 50). Am Live-Projekt wurde **nichts** geändert. Diese Schritte brauchen deine Konten, deshalb machst du sie.
+Befehle im Projektordner ausführen. `<ref>` ist die Projekt-ID aus dem Supabase-Dashboard.
+
+**Reihenfolge einhalten:** zuerst Datenbank, dann Geheimnisse, dann Funktionen. Die neuen Funktionen laufen nicht ohne die neue Datenbank.
+
+## 1. Datenbank (Migrationen)
+
+- [ ] Projekt verbinden: `npx supabase link --project-ref <ref>`
+- [ ] Vorschau, was eingespielt wird: `npx supabase db push --dry-run`
+- [ ] Einspielen: `npx supabase db push`
+
+Neu sind vier Dateien in `supabase/migrations/` (alle `20261226…`): atomare KI-Limits, gelöschte Konten, Alter und Zeilenlimit, Abo-Reihenfolge. Falls noch keine Migration live ist, spielt der Befehl alle acht der Reihe nach ein.
+
+## 2. Geheimnisse (Secrets)
+
+Ein langes Zufallswort erzeugst du mit `openssl rand -hex 32`.
+
+- [ ] Pflicht: `npx supabase secrets set ANTHROPIC_API_KEY=… REVENUECAT_WEBHOOK_AUTH=<Zufallswort> ACCOUNT_HASH_SECRET=<Zufallswort>`
+  - `ACCOUNT_HASH_SECRET` nie mehr ändern. Sonst erkennt die App gelöschte Konten nicht wieder und vergibt das Gratis-Interview erneut.
+- [ ] Empfohlen: `npx supabase secrets set REVENUECAT_SECRET_KEY=<Secret API Key aus RevenueCat>` (löscht beim Konto-Löschen auch den Kunden bei RevenueCat)
+- [ ] Tageslimit für die ganze App, falls 20 USD und 5000 KI-Aufrufe pro Tag nicht passen: `AI_GLOBAL_COST_PER_DAY_USD=…` und `AI_GLOBAL_CALLS_PER_DAY=…`
+- [ ] Nur wenn die App auch im Browser laufen soll: `ALLOWED_ORIGINS=https://deine-domain` (mehrere mit Komma). Ohne diesen Eintrag darf keine Website die Funktionen aufrufen; die iPhone-App braucht ihn nicht.
+
+### Testkäufe (TestFlight und Apple-Prüfung)
+
+Käufe in TestFlight und bei der Apple-Prüfung sind Testkäufe (Sandbox). Sie schalten jetzt standardmässig **keine** bezahlten Interviews mehr frei. Lektionen öffnen sich auf dem Gerät trotzdem.
+
+- [ ] Während TestFlight: `npx supabase secrets set REVENUECAT_ALLOW_SANDBOX=true`
+- [ ] **Vor dem App-Store-Start wieder entfernen:** `npx supabase secrets unset REVENUECAT_ALLOW_SANDBOX`
+- [ ] Für die Apple-Prüfung stattdessen nur das Demo-Konto eintragen, das du Apple gibst: `REVENUECAT_SANDBOX_USERS=<Nutzer-ID aus Supabase, Authentication, Users>` (mehrere mit Komma)
+- [ ] In RevenueCat beim Webhook die Umgebung nach dem Start auf "Production" stellen ([Anleitung](https://www.revenuecat.com/docs/integrations/webhooks))
+
+## 3. Funktionen
+
+- [ ] `npx supabase functions deploy recruiter`
+- [ ] `npx supabase functions deploy interview`
+- [ ] `npx supabase functions deploy delete-account`
+- [ ] `npx supabase functions deploy revenuecat-webhook --no-verify-jwt`
+
+## 4. Einstellungen im Supabase-Dashboard
+
+- [ ] **E-Mail-Bestätigung einschalten:** Authentication, Sign In / Providers, Email, "Confirm email". Ohne bestätigte Adresse gibt es keine KI-Interviews.
+- [ ] **Eigenen E-Mail-Versand einrichten (M8):** Authentication, Emails, SMTP Settings. Der eingebaute Versand schafft nur wenige E-Mails pro Stunde, neue Nutzer könnten sich sonst nicht bestätigen. Du brauchst dafür ein Konto bei einem Anbieter (zum Beispiel Resend, Postmark oder Brevo) und eine eigene Absender-Domain. Danach unter Rate Limits das E-Mail-Limit anheben.
+- [ ] **CAPTCHA (H1), erst später:** Authentication, Attack Protection. **Noch nicht einschalten.** Die App hat noch kein CAPTCHA-Feld, mit eingeschaltetem CAPTCHA könnte sich niemand mehr anmelden. Dafür brauchst du ein Konto bei Cloudflare Turnstile oder hCaptcha, danach baue ich das Feld in die App.
+
+## 5. Anthropic-Konsole
+
+- [ ] Hartes Monatslimit setzen: [console.anthropic.com](https://console.anthropic.com/), Settings, Limits. Das ist die letzte Sicherung, falls alles andere versagt.
+
+## 6. Kurz prüfen
+
+- [ ] In der App ein Interview starten und eine Antwort senden.
+- [ ] Im Dashboard unter Table Editor die Tabelle `ai_usage` öffnen: pro KI-Aufruf eine Zeile mit Status `done`. Tabelle `ai_budget_daily`: eine Zeile für heute mit den Tageskosten.
+- [ ] Testkonto anlegen, Interview starten, Konto löschen, mit derselben E-Mail neu anlegen: das Gratis-Interview ist verbraucht.
+
+## Was die Limits bedeuten
+
+| Limit | Wert | Wo ändern |
+|---|---|---|
+| Gratis-Interviews pro Person | 1, auch nach Löschen und Neuanmelden (12 Monate) | `supabase/functions/_shared/interview/limits.ts` |
+| Interviews pro Sprint | 5, auch nach Löschen und Wiederherstellen des Kaufs | gleiche Datei |
+| KI-Aufrufe pro Nutzer | 6 pro Minute, 150 pro Tag, 1.50 USD pro Tag | gleiche Datei |
+| KI-Kosten ganze App | 20 USD und 5000 Aufrufe pro Tag | Secrets, siehe oben |
+| Lektionszeilen pro Nutzer | 2000 | Migration `20261226020000` |
+
+Ist das Tageslimit der App erreicht, sehen Nutzer "Tageslimit erreicht, morgen wieder". Wenn das im Normalbetrieb passiert, das Limit anheben.

@@ -23,6 +23,8 @@ export type RcEvent = {
   entitlement_ids?: string[] | null;
   expiration_at_ms?: number | null;
   purchased_at_ms?: number | null;
+  /** When the event happened at RevenueCat. Used to ignore events that arrive out of order. */
+  event_timestamp_ms?: number | null;
   product_id?: string | null;
   transferred_from?: string[];
   transferred_to?: string[];
@@ -34,6 +36,8 @@ export type ProfileRow = {
   premium_until: string | null;
   plan: string | null;
   sprint_started_at: string | null;
+  /** Time of the last subscription event applied to this profile. */
+  rc_event_at?: string | null;
 };
 
 export type ProfileUpdate = Partial<Omit<ProfileRow, 'id'>>;
@@ -74,7 +78,9 @@ export function eventAllowed(e: RcEvent, policy: SandboxPolicy): boolean {
   return ids.length > 0 && ids.every((id) => policy.users.includes(id));
 }
 
-const ms = (iso: string | null) => (iso ? Date.parse(iso) : null);
+const ms = (iso: string | null | undefined) => (iso ? Date.parse(iso) : null);
+/** A timestamp from the event, or null when it is missing or not a plausible number. */
+const stamp = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 8.64e15 ? v : null);
 // sprint_started_at stays after a refund or transfer, so a late retry of the purchase can't unlock it again.
 const REVOKED: ProfileUpdate = { is_premium: false, premium_until: null, plan: null };
 
@@ -89,7 +95,9 @@ export function profileUpdates(e: RcEvent, rows: ProfileRow[], now: number): { i
   // The sprint is recognized by product id, so a paying user gets access even if the
   // product is not attached to the entitlement in RevenueCat.
   if ((e.product_id ?? '').toLowerCase() === SPRINT_PRODUCT) {
-    const start = e.purchased_at_ms ?? now;
+    // A malformed purchase time is not guessed: the event changes nothing.
+    if (e.purchased_at_ms != null && stamp(e.purchased_at_ms) === null) return [];
+    const start = stamp(e.purchased_at_ms) ?? now;
     const known = ms(row.sprint_started_at);
     if (e.type === 'NON_RENEWING_PURCHASE' || e.type === 'REFUND_REVERSED') {
       // Late or repeated event: a newer sprint, or this one, is already recorded.
@@ -110,11 +118,20 @@ export function profileUpdates(e: RcEvent, rows: ProfileRow[], now: number): { i
   }
 
   if (e.entitlement_ids && !e.entitlement_ids.includes(ENTITLEMENT)) return [];
+  // Events can arrive late or twice. One that is older than the last applied event must not
+  // undo it (a late RENEWAL after the EXPIRATION would reopen the subscription for good).
+  const at = stamp(e.event_timestamp_ms);
+  const last = ms(row.rc_event_at);
+  if (at !== null && last !== null && at < last) return [];
+  const seen = at !== null ? { rc_event_at: new Date(at).toISOString() } : {};
   if (ACTIVE.has(e.type)) {
-    const until = e.expiration_at_ms ? new Date(e.expiration_at_ms).toISOString() : null;
-    return [{ id, update: { is_premium: true, premium_until: until, plan: 'subscription' } }];
+    const expires = stamp(e.expiration_at_ms);
+    // Access without an end date is only given when the event really has none, not when the date is unreadable.
+    if (e.expiration_at_ms != null && expires === null) return [];
+    const until = expires !== null ? new Date(expires).toISOString() : null;
+    return [{ id, update: { is_premium: true, premium_until: until, plan: 'subscription', ...seen } }];
   }
-  if (e.type === 'EXPIRATION') return [{ id, update: REVOKED }];
+  if (e.type === 'EXPIRATION') return [{ id, update: { ...REVOKED, ...seen } }];
   return [];
 }
 

@@ -165,6 +165,53 @@ end $$;
 
 reset role;
 
+-- A sprint restored on a new account after deletion continues with the mocks already used.
+insert into auth.users (id, email) values
+  ('aaaaaaaa-0000-0000-0000-000000000011', 'sprint@test.dev'),
+  ('aaaaaaaa-0000-0000-0000-000000000012', 'sprint@test.dev'),
+  ('aaaaaaaa-0000-0000-0000-000000000013', 'sprint@test.dev');
+update public.profiles set is_premium = true, plan = 'sprint', sprint_started_at = '2026-12-20T10:00:00Z', premium_until = '2027-01-17T10:00:00Z'
+  where id in ('aaaaaaaa-0000-0000-0000-000000000011', 'aaaaaaaa-0000-0000-0000-000000000012');
+set role service_role;
+do $$
+declare
+  s1 constant uuid := 'aaaaaaaa-0000-0000-0000-000000000011';
+  s2 constant uuid := 'aaaaaaaa-0000-0000-0000-000000000012';
+  s3 constant uuid := 'aaaaaaaa-0000-0000-0000-000000000013';
+  h constant text := repeat('ef', 32);
+  sprint constant timestamptz := '2026-12-20T10:00:00Z';
+  r record;
+begin
+  for i in 1..3 loop
+    select * into r from public.interview_start_session(s1, 'v1', 'ib', null, null, 'text', 'English', 5, sprint, null, null, h);
+    if r.status <> 'ok' then raise exception 'sprint mock % refused: %', i, r; end if;
+  end loop;
+  if public.account_record_deletion(s1, h) <> 3 then raise exception 'sprint deletion record wrong'; end if;
+  if public.account_record_deletion(s1, h) <> 3 then raise exception 'retried sprint deletion counted twice'; end if;
+  if (select sprint_mocks from public.deleted_account_usage where email_hash = h) <> 3 then raise exception 'sprint mocks not recorded'; end if;
+
+  -- Same sprint restored on the second account: 2 of 5 left.
+  select * into r from public.interview_start_session(s2, 'v1', 'ib', null, null, 'text', 'English', 5, sprint, null, null, h);
+  if r.status <> 'ok' or r.used <> 3 then raise exception 'restored sprint did not continue: %', r; end if;
+  select * into r from public.interview_start_session(s2, 'v1', 'ib', null, null, 'text', 'English', 5, sprint, null, null, h);
+  if r.status <> 'ok' then raise exception 'fifth sprint mock refused: %', r; end if;
+  select * into r from public.interview_start_session(s2, 'v1', 'ib', null, null, 'text', 'English', 5, sprint, null, null, h);
+  if r.status <> 'limit' or r.used <> 5 then raise exception 'sprint mocks handed out again after delete + restore: %', r; end if;
+  -- A new sprint (bought later) starts at zero.
+  select * into r from public.interview_start_session(s2, 'v1', 'ib', null, null, 'text', 'English', 5, now() + interval '1 second', null, null, h);
+  if r.status <> 'ok' or r.used <> 0 then raise exception 'new sprint blocked by the old one: %', r; end if;
+  delete from public.interview_sessions where id = r.session_id;
+
+  if public.account_record_deletion(s2, h) <> 5 then raise exception 'second sprint deletion wrong'; end if;
+  if (select sprint_mocks from public.deleted_account_usage where email_hash = h) <> 5 then raise exception 'sprint mocks not added up'; end if;
+  -- A third account without a purchase gets no free mock, and deleting it keeps the sprint record.
+  select * into r from public.interview_start_session(s3, 'v1', 'ib', null, null, 'text', 'English', 1, null, null, null, h);
+  if r.status <> 'limit' then raise exception 'free mock after two deleted accounts: %', r; end if;
+  perform public.account_record_deletion(s3, h);
+  if (select sprint_mocks || ':' || mocks_used from public.deleted_account_usage where email_hash = h) <> '5:5' then raise exception 'sprint record lost'; end if;
+end $$;
+reset role;
+
 -- Age confirmation is stored on the account (M7).
 insert into auth.users (id, email, raw_user_meta_data) values
   ('aaaaaaaa-0000-0000-0000-000000000006', 'age-yes@test.dev', '{"age_confirmed": true}'),

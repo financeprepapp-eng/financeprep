@@ -12,7 +12,9 @@ import { colors, spacing, themed } from '@/theme';
 export default function AuthCallback() {
   const t = useT();
   const params = useLocalSearchParams<{ code?: string; next?: string; error_description?: string }>();
-  const [error, setError] = useState<string | null>(params.error_description ?? null);
+  // Fixed text only. The link's own error text is never shown: anyone can put their own words
+  // into a link (security test 2026-12-26, N6).
+  const [error, setError] = useState<string | null>(params.error_description ? tr('auth.linkInvalid') : null);
 
   useEffect(() => {
     if (!params.code) {
@@ -21,7 +23,7 @@ export default function AuthCallback() {
     }
     supabase.auth.exchangeCodeForSession(params.code).then(({ error: e }) => {
       if (e) {
-        setError(e.message);
+        setError(tr('auth.linkInvalid'));
         return;
       }
       useProgress.getState().setGuest(false);

@@ -146,3 +146,39 @@ describe('paywall on lessons', () => {
     assert.equal(lessonLocked({ ...free, openForTesters: true }), false);
   });
 });
+
+// Security test 2026-12-26 (N2): a late, older event must not reopen an expired subscription.
+describe('subscription events out of order', () => {
+  const free: hook.ProfileRow = { id: A, is_premium: false, premium_until: null, plan: null, sprint_started_at: null, rc_event_at: null };
+  const sub = { app_user_id: A, product_id: 'financeprep_pro_monthly', entitlement_ids: [hook.ENTITLEMENT] };
+  const apply = (row: hook.ProfileRow, e: hook.RcEvent) => {
+    const [u] = hook.profileUpdates(e, [row], NOW);
+    return u ? { ...row, ...u.update } : row;
+  };
+
+  it('ignores a RENEWAL that is older than the EXPIRATION already applied', () => {
+    let row = apply(free, { ...sub, type: 'RENEWAL', event_timestamp_ms: START, expiration_at_ms: START + 30 * DAY });
+    assert.equal(row.is_premium, true);
+    row = apply(row, { ...sub, type: 'EXPIRATION', event_timestamp_ms: START + 31 * DAY });
+    assert.equal(row.is_premium, false);
+    assert.equal(row.rc_event_at, iso(START + 31 * DAY));
+    const late = apply(row, { ...sub, type: 'RENEWAL', event_timestamp_ms: START + DAY, expiration_at_ms: null });
+    assert.equal(late.is_premium, false, 'the old event changed nothing');
+    assert.deepEqual(hook.profileUpdates({ ...sub, type: 'RENEWAL', event_timestamp_ms: START + DAY }, [row], NOW), []);
+  });
+
+  it('still applies newer events and retries of the same event', () => {
+    let row = apply(free, { ...sub, type: 'EXPIRATION', event_timestamp_ms: START });
+    row = apply(row, { ...sub, type: 'RENEWAL', event_timestamp_ms: START + DAY, expiration_at_ms: START + 31 * DAY });
+    assert.equal(row.is_premium, true);
+    const again = apply(row, { ...sub, type: 'RENEWAL', event_timestamp_ms: START + DAY, expiration_at_ms: START + 31 * DAY });
+    assert.deepEqual(again, row);
+  });
+
+  it('never turns an unreadable date into access without an end', () => {
+    assert.deepEqual(hook.profileUpdates({ ...sub, type: 'RENEWAL', expiration_at_ms: 'abc' as never }, [free], NOW), []);
+    assert.deepEqual(hook.profileUpdates({ ...sub, type: 'RENEWAL', expiration_at_ms: Number.NaN }, [free], NOW), []);
+    // A malformed purchase time on the sprint is ignored instead of crashing the webhook.
+    assert.deepEqual(hook.profileUpdates({ type: 'NON_RENEWING_PURCHASE', app_user_id: A, product_id: hook.SPRINT_PRODUCT, purchased_at_ms: 'abc' as never }, [free], NOW), []);
+  });
+});
