@@ -1,6 +1,6 @@
 // Short feedback sounds for moments that matter: answers, lessons, streaks. No sounds on taps.
 // - original sounds, synthesized for this app (no samples, no licences),
-// - off in silent mode, never interrupt the learner's own music,
+// - play even when the phone is on silent (Livio's choice), never interrupt the learner's own music,
 // - can be turned off (Profile > Sounds).
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
@@ -39,7 +39,7 @@ const report = (e: unknown) => {
 };
 
 const setMode = () =>
-  (mode ??= setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' }).catch((e) => {
+  (mode ??= setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers' }).catch((e) => {
     report(e);
     mode = null; // try again next time
   }));
