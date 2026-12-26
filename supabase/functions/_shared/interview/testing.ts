@@ -1,67 +1,133 @@
 // In-memory store and scripted model for unit tests, the offline eval and local demos.
 // Not used by the Edge Function.
 
-import type { Access, RateState } from './limits.ts';
+import { checkRate, GLOBAL_DEFAULTS, LIMITS, type Access, type GlobalLimits } from './limits.ts';
 import type { LlmClient, LlmRequest, LlmResponse } from './llm.ts';
-import type { InterviewStore, NewSession, UsageLog } from './store.ts';
+import type { CallRequest, CallReservation, CallResult, InterviewStore, StartDecision, StartRequest } from './store.ts';
 import { TRACKS } from './tracks.ts';
 import type { Feedback, MessageMeta, Session, StoredMessage } from './types.ts';
 
 type Row = Session & { feedback: Feedback | null; endReason: string | null; createdAt: Date; engine: 'v1' | 'v2' };
 
+export type UsageEntry = {
+  userId: string;
+  sessionId: string | null;
+  feature: string;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  costUsd: number;
+  status: 'reserved' | 'done' | 'failed';
+  at: Date;
+};
+
+/**
+ * Follows the same rules as the database functions (supabase/migrations/..._atomic_ai_limits.sql).
+ * Check and write happen without an await in between, which makes them atomic in JavaScript.
+ */
 export class MemoryStore implements InterviewStore {
   sessions = new Map<string, Row>();
   msgs = new Map<string, (StoredMessage & { at: Date })[]>();
-  usage: (UsageLog & { at: Date })[] = [];
+  usage: UsageEntry[] = [];
   profile: Access = { premium: true, plan: 'subscription', sprintStartedAt: null };
   now: () => Date = () => new Date();
+  limits: typeof LIMITS = LIMITS;
+  global: GlobalLimits = { ...GLOBAL_DEFAULTS };
+  /** Earlier mocks to pretend on a track, so a local chat can open with a later question set. */
+  mockOffset = 0;
+  /** Development only (live eval, local chat): no quota, no cap on open sessions. */
+  unlimitedSessions = false;
+  private locks = new Set<string>();
   private seq = 0;
 
   async access() {
     return this.profile;
   }
-  async rateState(userId: string, now: Date): Promise<RateState> {
-    const mine = this.usage.filter((u) => u.userId === userId);
-    const within = (ms: number) => mine.filter((u) => now.getTime() - u.at.getTime() < ms);
-    return {
-      callsLastMinute: within(60_000).length,
-      callsLastDay: within(86_400_000).length,
-      costLastDayUsd: within(86_400_000).reduce((s, u) => s + u.costUsd, 0),
-    };
-  }
-  async countSessions(userId: string, since: string | null) {
-    return [...this.sessions.values()].filter((s) => s.userId === userId && (!since || s.createdAt >= new Date(since))).length;
-  }
-  async countTrackSessions(userId: string, track: string) {
-    return [...this.sessions.values()].filter((s) => s.userId === userId && s.track === track).length;
-  }
-  async activeSessions(userId: string) {
-    return [...this.sessions.values()]
-      .filter((s) => s.userId === userId && s.status === 'active')
-      .map((s) => ({ id: s.id, lastActivity: (this.msgs.get(s.id)?.at(-1)?.at ?? s.createdAt).toISOString() }));
-  }
-  async createSession(s: NewSession) {
+
+  async startSession(req: StartRequest): Promise<StartDecision> {
+    const mine = [...this.sessions.values()].filter((s) => s.userId === req.userId);
+    for (const s of mine) {
+      const last = this.msgs.get(s.id)?.at(-1)?.at ?? s.createdAt;
+      if (s.status === 'active' && req.now.getTime() - last.getTime() > req.idleMinutes * 60_000) {
+        s.status = 'finished';
+        s.endReason = 'abandoned';
+      }
+    }
+    const used = mine.filter((s) => !req.since || s.createdAt >= new Date(req.since)).length;
+    if (!this.unlimitedSessions && used >= req.limit) return { status: 'limit', used };
+    if (!this.unlimitedSessions && mine.filter((s) => s.status === 'active').length >= req.maxActive) return { status: 'active_session', used };
     const id = `session-${++this.seq}`;
     const row: Row = {
       id,
-      userId: s.userId,
-      track: s.track,
-      path: TRACKS[s.track].path,
+      userId: req.userId,
+      track: req.track,
+      path: TRACKS[req.track].path,
       status: 'active',
-      mockNumber: s.mockNumber,
-      length: s.length,
-      mode: s.mode,
-      language: s.language,
+      mockNumber: mine.filter((s) => s.track === req.track).length + 1 + this.mockOffset,
+      length: req.length,
+      mode: req.mode,
+      language: req.language,
       injectionFlags: 0,
       feedback: null,
       endReason: null,
-      createdAt: this.now(),
+      createdAt: req.now,
       engine: 'v2',
     };
     this.sessions.set(id, row);
     this.msgs.set(id, []);
-    return row;
+    return { status: 'ok', session: row, used };
   }
+
+  async reserveCall(req: CallRequest): Promise<CallReservation> {
+    const t = req.now.getTime();
+    const day = this.usage.filter((u) => t - u.at.getTime() < 86_400_000);
+    const mine = day.filter((u) => u.userId === req.userId);
+    const decision = checkRate(
+      {
+        callsLastMinute: mine.filter((u) => t - u.at.getTime() < 60_000).length,
+        callsLastDay: mine.length,
+        costLastDayUsd: mine.reduce((s, u) => s + u.costUsd, 0),
+      },
+      this.limits
+    );
+    if (!decision.ok) return decision;
+    const spent = day.reduce((s, u) => s + u.costUsd, 0);
+    if (day.length >= this.global.callsPerDay || spent + req.estimateUsd > this.global.costPerDayUsd) {
+      return { ok: false, code: 'global_budget', retryAfterSec: 3600 };
+    }
+    this.usage.push({
+      userId: req.userId,
+      sessionId: req.sessionId,
+      feature: req.feature,
+      model: 'pending',
+      inputTokens: 0,
+      outputTokens: 0,
+      costUsd: req.estimateUsd,
+      status: 'reserved',
+      at: req.now,
+    });
+    return { ok: true, callId: String(this.usage.length - 1) };
+  }
+
+  async settleCall(callId: string, result: CallResult) {
+    const row = this.usage[Number(callId)];
+    if (!row || row.status !== 'reserved') return;
+    row.status = result?.ok ? 'done' : 'failed';
+    row.costUsd = result?.costUsd ?? 0;
+    row.inputTokens = result?.inputTokens ?? 0;
+    row.outputTokens = result?.outputTokens ?? 0;
+    if (result) row.model = result.model;
+  }
+
+  async lockSession(sessionId: string, userId: string) {
+    if (this.locks.has(sessionId) || this.sessions.get(sessionId)?.userId !== userId) return false;
+    this.locks.add(sessionId);
+    return true;
+  }
+  async unlockSession(sessionId: string) {
+    this.locks.delete(sessionId);
+  }
+
   async getSession(id: string) {
     return this.sessions.get(id) ?? null;
   }
@@ -88,9 +154,6 @@ export class MemoryStore implements InterviewStore {
   }
   async sessionTokens(id: string) {
     return this.usage.filter((u) => u.sessionId === id).reduce((s, u) => s + u.inputTokens + u.outputTokens, 0);
-  }
-  async logUsage(row: UsageLog) {
-    this.usage.push({ ...row, at: this.now() });
   }
 }
 

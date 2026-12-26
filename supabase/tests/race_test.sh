@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Fires the limit functions from many connections at the same moment and checks that the limits
+# hold exactly (security test 2026-12-26, finding K1). Usage: race_test.sh <database url>
+set -euo pipefail
+URL="$1"
+N="${RACE_CLIENTS:-60}"
+q() { psql "$URL" -qAt -v ON_ERROR_STOP=1 -c "$1"; }
+# Runs one statement on N connections in parallel and prints how often it returned "$2".
+race() {
+  seq "$N" | xargs -P "$N" -I{} psql "$URL" -qAt -v ON_ERROR_STOP=1 -c "set role service_role; $1" | grep -cx "$2" || true
+}
+expect() { if [ "$2" != "$3" ]; then echo "FAIL: $1: got $2, expected $3"; exit 1; fi; echo "ok: $1 ($2 of $N)"; }
+
+U=bbbbbbbb-0000-0000-0000-000000000001
+q "insert into auth.users (id, email) values ('$U', 'race@test.dev')"
+for i in $(seq 1 "$N"); do printf "('cccccccc-0000-0000-0000-%012d', 'race%s@test.dev')\n" "$i" "$i"; done | paste -sd, | sed 's/^/insert into auth.users (id, email) values /' | psql "$URL" -q -v ON_ERROR_STOP=1
+q "delete from public.ai_budget_daily"
+
+got=$(race "select status from public.interview_start_session('$U', 'v1', 'ib', null, null, 'text', 'English', 1, null, null, null)" ok)
+expect "parallel starts of a free user" "$got" 1
+expect "sessions created" "$(q "select count(*) from public.interview_sessions where user_id = '$U'")" 1
+
+S=$(q "select id from public.interview_sessions where user_id = '$U'")
+got=$(race "select public.interview_lock_session('$S', '$U', 60)" t)
+expect "parallel replies holding one session" "$got" 1
+
+got=$(race "select status from public.ai_reserve_call('$U', '$S', 'recruiter', 0.08, 6, 150, 1.5, 1000, 100000)" ok)
+expect "parallel model calls of one user in a minute" "$got" 6
+expect "ledger rows" "$(q "select count(*) from public.ai_usage where user_id = '$U'")" 6
+
+# 60 different users at once against an app-wide budget that has room for 5 more calls.
+q "delete from public.ai_budget_daily"
+got=$(seq "$N" | xargs -P "$N" -I{} bash -c 'psql "$0" -qAt -v ON_ERROR_STOP=1 -c "set role service_role; select status from public.ai_reserve_call(format('"'"'cccccccc-0000-0000-0000-%s'"'"', lpad('"'"'{}'"'"', 12, '"'"'0'"'"'))::uuid, null, '"'"'recruiter'"'"', 0.08, 6, 150, 1.5, 0.4, 100000)"' "$URL" | grep -cx ok || true)
+expect "parallel calls of many users against the app-wide budget" "$got" 5
+expect "app-wide budget booked" "$(q "select cost_usd from public.ai_budget_daily")" 0.400000
+echo "Race tests passed"

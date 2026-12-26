@@ -12,6 +12,8 @@ const ERROR_KEYS: Record<string, MessageKey> = {
   rate_minute: 'chat.slowDown',
   rate_day: 'chat.dayLimit',
   cost_day: 'chat.dayLimit',
+  ai_budget: 'chat.dayLimit',
+  busy: 'chat.slowDown',
   ai_busy: 'chat.busy',
   ai_error: 'chat.busy',
   age: 'chat.closedAge',

@@ -47,7 +47,7 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - name: Apply migrations and run RLS tests
+      - name: Apply migrations, run RLS, limit and race tests
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
         run: bash supabase/tests/run.sh
@@ -64,4 +64,4 @@ jobs:
         run: |
           cp -r supabase/functions "$RUNNER_TEMP/functions"
           cd "$RUNNER_TEMP/functions"
-          deno check interview/index.ts recruiter/index.ts revenuecat-webhook/index.ts
+          deno check interview/index.ts recruiter/index.ts revenuecat-webhook/index.ts delete-account/index.ts

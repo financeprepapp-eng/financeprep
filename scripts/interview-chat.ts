@@ -21,8 +21,7 @@ async function main() {
   const user = 'local-user';
   // Earlier mocks are simulated so that --mock 3 gets the third question set.
   const mock = Math.max(1, Number(arg('mock', '1')));
-  const countTrack = store.countTrackSessions.bind(store);
-  store.countTrackSessions = async (u, t) => (await countTrack(u, t)) + mock - 1;
+  store.mockOffset = mock - 1;
 
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   const first = await engine.start({ userId: user, track, language: arg('language', 'English'), length: arg('length', 'short'), ageConfirmed: true });

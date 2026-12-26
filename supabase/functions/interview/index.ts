@@ -7,12 +7,16 @@
 //   npx supabase secrets set ANTHROPIC_API_KEY=... INTERVIEW_V2_ENABLED=true
 // Optional secrets: INTERVIEW_MODEL_<TASK>, INTERVIEW_EFFORT_<TASK> (TASK = INTERVIEWER, GRADER,
 // SCREEN), INTERVIEW_SCREEN=false, INTERVIEW_ALLOWED_ORIGIN, INTERVIEW_BETA_USERS (comma-separated
-// user ids that may use the function while INTERVIEW_V2_ENABLED is not "true").
+// user ids that may use the function while INTERVIEW_V2_ENABLED is not "true"),
+// AI_GLOBAL_COST_PER_DAY_USD and AI_GLOBAL_CALLS_PER_DAY (app-wide daily budget, shared with the
+// recruiter function; defaults in _shared/interview/limits.ts).
 // The API key never leaves this function. SUPABASE_* variables are provided by Supabase.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { BodyError, readJson } from '../_shared/http.ts';
 import { createEngine, InterviewError } from '../_shared/interview/engine.ts';
+import { globalLimits } from '../_shared/interview/limits.ts';
 import { createAnthropicLlm } from '../_shared/interview/llm.ts';
 import { resolveTasks } from '../_shared/interview/models.ts';
 import { TRACK_IDS, TRACKS, turnBudget } from '../_shared/interview/tracks.ts';
@@ -29,7 +33,7 @@ const admin = createClient(env('SUPABASE_URL')!, env('SUPABASE_SERVICE_ROLE_KEY'
 const engine = createEngine({
   // deno-lint-ignore no-explicit-any
   llm: createAnthropicLlm(anthropic as any, tasks),
-  store: createSupabaseStore(admin),
+  store: createSupabaseStore(admin, globalLimits(env)),
   screen: env('INTERVIEW_SCREEN') !== 'false',
   voiceEnabled: false,
 });
@@ -76,14 +80,13 @@ Deno.serve(async (req) => {
 
   if (!enabled && !betaUsers.has(user.id)) return json({ error: 'Coming soon.', code: 'coming_soon' }, 503);
 
-  const text = await req.text();
-  if (text.length > MAX_BODY_BYTES) return json({ error: 'Request too large', code: 'bad_request' }, 413);
   // deno-lint-ignore no-explicit-any
   let body: any;
   try {
-    body = JSON.parse(text);
-  } catch {
-    return json({ error: 'Invalid JSON', code: 'bad_request' }, 400);
+    body = await readJson(req, MAX_BODY_BYTES);
+  } catch (e) {
+    if (e instanceof BodyError) return json({ error: e.message, code: 'bad_request' }, e.status);
+    throw e;
   }
   if (!body || typeof body !== 'object') return json({ error: 'Invalid request', code: 'bad_request' }, 400);
 
