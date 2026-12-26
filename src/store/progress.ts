@@ -6,7 +6,7 @@ import type { BackgroundId } from '@/content/backgrounds';
 import type { PathId } from '@/content/types';
 import { dayKey } from '@/lib/date';
 
-import { applyFreezes, mergeProgress, nextStreak, xpFor, type LessonResult, type Plan, type RemoteProgress, type Streak } from './logic';
+import { applyFreezes, lessonXpAfter, mergeProgress, nextStreak, xpFor, type LessonResult, type Plan, type RemoteProgress, type Streak } from './logic';
 import { lessonOf, recordHit, recordMiss, type Mistakes } from './practice';
 
 export * from './logic';
@@ -140,7 +140,8 @@ export const useProgress = create<State>()(
             ...s.completed,
             [lessonId]: {
               score: Math.max(score, prev?.score ?? 0),
-              xp: (prev?.xp ?? 0) + xp,
+              // Capped per lesson (the server rejects more); the total XP below still gets the replay XP.
+              xp: lessonXpAfter(prev?.xp, xp),
               completedAt: new Date().toISOString(),
             },
           },

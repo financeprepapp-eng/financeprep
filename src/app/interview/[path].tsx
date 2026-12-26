@@ -16,6 +16,7 @@ import {
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { getPath, type PathId } from '@/content';
 import { useLocale, useT } from '@/i18n';
+import { errorKey } from '@/lib/interviewUi';
 import { finishInterview, RecruiterError, RUBRIC, sendAnswer, startInterview, type Feedback } from '@/lib/recruiter';
 import { RubricBars } from '@/components/RubricBars';
 import { colors, pathColors, radius, spacing, themed } from '@/theme';
@@ -38,7 +39,10 @@ export default function InterviewChat() {
   const started = useRef(false);
 
   const fail = (e: unknown) => {
-    setError(e instanceof RecruiterError ? { text: e.code === 'limit' ? t('chat.limit') : e.message, code: e.code } : { text: t('common.somethingWrong') });
+    if (!(e instanceof RecruiterError)) return setError({ text: t('common.somethingWrong') });
+    // Known codes get the translated text; anything else shows the server's own message.
+    const key = errorKey({ code: e.code, text: e.message });
+    setError({ text: key ? t(key) : e.message, code: e.code });
   };
 
   useEffect(() => {

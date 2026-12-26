@@ -1,9 +1,11 @@
 // AI recruiter: text mock interviews. Deploy: npx supabase functions deploy recruiter
-// Secrets: npx supabase secrets set ANTHROPIC_API_KEY=...
+// Secrets: npx supabase secrets set ANTHROPIC_API_KEY=... ACCOUNT_HASH_SECRET=<long random string>
+// Optional: AI_GLOBAL_COST_PER_DAY_USD, AI_GLOBAL_CALLS_PER_DAY (app-wide daily budget).
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { emailHash, isVerifiedAccount } from '../_shared/account.ts';
 import { BodyError, readJson } from '../_shared/http.ts';
 import { DEFAULT_RESERVE_USD, globalLimits, LIMITS, premiumActive, RESERVE_USD } from '../_shared/interview/limits.ts';
 import { FEEDBACK_INSTRUCTIONS, FEEDBACK_SCHEMA, mockNote, PERSONAS, RUBRIC, type PathId } from './personas.ts';
@@ -111,8 +113,9 @@ async function reserve(userId: string, feature: string, sessionId: string): Prom
   );
   if (r?.status === 'ok' && r.call_id != null) return Number(r.call_id);
   const retry = r?.retry_after ?? 60;
-  if (r?.status === 'rate_minute') throw new UserError('Too many requests. Wait a minute.', 429, 'rate_limit', retry);
-  if (r?.status === 'rate_day' || r?.status === 'cost_day') throw new UserError('Daily limit for AI interviews reached. Try again tomorrow.', 429, 'rate_limit', retry);
+  // Same codes as the v2 engine, so the app shows the same translated messages.
+  if (r?.status === 'rate_minute') throw new UserError('Too many requests. Wait a minute.', 429, 'rate_minute', retry);
+  if (r?.status === 'rate_day' || r?.status === 'cost_day') throw new UserError('Daily limit for AI interviews reached. Try again tomorrow.', 429, r.status, retry);
   if (r?.status === 'global_budget') throw new UserError('AI interviews are at capacity for today. Try again tomorrow.', 503, 'ai_budget', retry);
   throw new Error(`ai_reserve_call: ${r?.status}`);
 }
@@ -254,7 +257,7 @@ async function saveMessage(session: Session, userId: string, role: 'user' | 'ass
   must(await admin.from('interview_messages').insert({ session_id: session.id, user_id: userId, role, content }).select('id'));
 }
 
-async function start(userId: string, path: PathId, language: string) {
+async function start(userId: string, hash: string | null, path: PathId, language: string) {
   const q = await quota(userId);
   // Quota check and insert are one locked step in the database: parallel starts cannot all pass.
   const r = first(
@@ -271,6 +274,8 @@ async function start(userId: string, path: PathId, language: string) {
         p_since: q.since,
         p_max_active: null,
         p_idle_minutes: null,
+        // Mocks used by a deleted account with the same email count against the free allowance.
+        p_email_hash: hash,
       })
     ) as { status: string; session_id: string | null; mock_number: number | null; used: number }[]
   );
@@ -335,6 +340,7 @@ Deno.serve(async (req) => {
   const { data: auth } = await userClient.auth.getUser();
   const user = auth.user;
   if (!user || user.is_anonymous) return json({ error: 'Sign in to use the AI recruiter.' }, 401);
+  if (!isVerifiedAccount(user)) return json({ error: 'Confirm your email address to use the AI recruiter.', code: 'email_unconfirmed' }, 403);
 
   let body: Body;
   try {
@@ -353,7 +359,7 @@ Deno.serve(async (req) => {
   try {
     if (body.action === 'start') {
       if (typeof body.path !== 'string' || !Object.hasOwn(PERSONAS, body.path)) return json({ error: 'Unknown path' }, 400);
-      return await start(user.id, body.path, language);
+      return await start(user.id, await emailHash(user.email, Deno.env.get('ACCOUNT_HASH_SECRET')), body.path, language);
     }
 
     if (body.action === 'finish') {

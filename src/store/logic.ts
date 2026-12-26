@@ -57,6 +57,41 @@ export function placementSkips(level: Level | null, correct: number): boolean {
   return level !== null && level !== 'beginner' && correct >= 2;
 }
 
+/**
+ * Most XP one lesson can hold in the lesson record. The database rejects more
+ * (lesson_progress_xp_max), and one rejected row used to fail the whole sync. Replays still add
+ * to the total XP; only the per-lesson record is capped.
+ */
+export const MAX_LESSON_XP = 15;
+
+/** XP stored on a lesson after a run that earned `earned`. */
+export function lessonXpAfter(previous: number | undefined, earned: number): number {
+  return Math.min(MAX_LESSON_XP, Math.max(0, previous ?? 0) + Math.max(0, earned));
+}
+
+const LESSON_ID = /^[a-z0-9-]{1,40}$/;
+
+export type ProgressRow = { user_id: string; lesson_id: string; score: number; xp: number; completed_at: string };
+
+/**
+ * Lesson results as rows the server accepts: values are brought into the ranges the database
+ * enforces, and entries it would reject anyway (unknown id format) are left out. Devices can
+ * hold values from before the cap existed, so this runs on every push.
+ */
+export function progressRows(completed: Record<string, LessonResult>, userId: string, now: Date = new Date()): ProgressRow[] {
+  const rows: ProgressRow[] = [];
+  for (const [lesson_id, r] of Object.entries(completed)) {
+    if (!LESSON_ID.test(lesson_id) || !r) continue;
+    const at = Date.parse(r.completedAt);
+    const score = Number.isFinite(r.score) ? Math.min(1, Math.max(0, r.score)) : 0;
+    const xp = Number.isFinite(r.xp) ? Math.min(MAX_LESSON_XP, Math.max(0, Math.round(r.xp))) : 0;
+    // A clock that runs ahead must not block the sync (the database allows at most one day ahead).
+    const completed_at = Number.isFinite(at) && at <= now.getTime() ? new Date(at).toISOString() : now.toISOString();
+    rows.push({ user_id: userId, lesson_id, score, xp, completed_at });
+  }
+  return rows;
+}
+
 /** XP for a finished lesson: 10 base + up to 5 for accuracy. Replays give half. */
 export function xpFor(score: number, replay: boolean): number {
   const xp = 10 + Math.round(score * 5);
@@ -149,7 +184,7 @@ export function mergeProgress(s: LocalProgress, r: RemoteProgress): LocalProgres
   for (const [id, res] of Object.entries(r.completed ?? {})) {
     const mine = completed[id];
     completed[id] = mine
-      ? { score: Math.max(mine.score, res.score), xp: Math.max(mine.xp, res.xp), completedAt: mine.completedAt }
+      ? { score: Math.max(mine.score, res.score), xp: Math.min(MAX_LESSON_XP, Math.max(mine.xp, res.xp)), completedAt: mine.completedAt }
       : res;
   }
   const rs = r.streak;

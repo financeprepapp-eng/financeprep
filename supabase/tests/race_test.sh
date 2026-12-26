@@ -16,7 +16,7 @@ q "insert into auth.users (id, email) values ('$U', 'race@test.dev')"
 for i in $(seq 1 "$N"); do printf "('cccccccc-0000-0000-0000-%012d', 'race%s@test.dev')\n" "$i" "$i"; done | paste -sd, | sed 's/^/insert into auth.users (id, email) values /' | psql "$URL" -q -v ON_ERROR_STOP=1
 q "delete from public.ai_budget_daily"
 
-got=$(race "select status from public.interview_start_session('$U', 'v1', 'ib', null, null, 'text', 'English', 1, null, null, null)" ok)
+got=$(race "select status from public.interview_start_session('$U', 'v1', 'ib', null, null, 'text', 'English', 1, null, null, null, null)" ok)
 expect "parallel starts of a free user" "$got" 1
 expect "sessions created" "$(q "select count(*) from public.interview_sessions where user_id = '$U'")" 1
 

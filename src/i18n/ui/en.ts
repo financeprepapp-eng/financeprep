@@ -418,6 +418,7 @@ export const en = {
   'chat.lowConfidence': "Based on few answers, so treat the score as a rough guide.",
   'chat.slowDown': "Too fast. Wait a moment and send again.",
   'chat.dayLimit': "You have reached today's limit. Try again tomorrow.",
+  'chat.confirmEmail': "Confirm your email address first. Open the link in the email we sent you.",
   'chat.busy': "The interviewer is busy. Send again in a moment.",
   'band.strong_hire': "Strong hire",
   'band.likely_pass': "Likely pass",

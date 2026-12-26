@@ -58,6 +58,7 @@ export function createSupabaseStore(admin: SupabaseClient, global: GlobalLimits,
             p_since: req.since,
             p_max_active: req.maxActive,
             p_idle_minutes: req.idleMinutes,
+            p_email_hash: req.emailHash,
           })
         ) as { status: string; session_id: string | null; mock_number: number | null; used: number }[]
       );

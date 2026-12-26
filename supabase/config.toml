@@ -26,7 +26,14 @@ token_verifications = 30
 # Emails per hour (confirmations, password resets).
 email_sent = 2
 
-# Bot protection: enable once a Cloudflare Turnstile or hCaptcha site exists.
+[auth.email]
+# New accounts must confirm their email before they can sign in. The AI functions also refuse
+# accounts without a confirmed address (_shared/account.ts), which makes throwaway accounts costly.
+enable_confirmations = true
+
+# Bot protection: enable once a Cloudflare Turnstile or hCaptcha site exists AND the app sends a
+# captcha token on sign-up, sign-in and password reset. Turning it on before the app has the
+# widget locks everyone out. See docs/Security-Deploy.md.
 # [auth.captcha]
 # enabled = true
 # provider = "turnstile"

@@ -23,6 +23,8 @@ export type StartRequest = NewSessionInput & {
   since: string | null;
   maxActive: number;
   idleMinutes: number;
+  /** Keyed hash of the caller's email: mocks used by a deleted account with the same address count too. */
+  emailHash: string | null;
   now: Date;
 };
 

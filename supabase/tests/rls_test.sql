@@ -130,7 +130,7 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform * from public.interview_start_session('11111111-1111-1111-1111-111111111111', 'v1', 'ib', null, null, 'text', 'English', 1000, null, null, null);
+    perform * from public.interview_start_session('11111111-1111-1111-1111-111111111111', 'v1', 'ib', null, null, 'text', 'English', 1000, null, null, null, null);
     raise exception 'A created a session through the start function';
   exception when insufficient_privilege then null;
   end;
@@ -152,6 +152,16 @@ do $$ begin
   begin
     perform public.ai_lock_user('11111111-1111-1111-1111-111111111111');
     raise exception 'A took the user lock';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.account_record_deletion('11111111-1111-1111-1111-111111111111', repeat('a', 64));
+    raise exception 'A wrote a deletion record';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform * from public.deleted_account_usage;
+    raise exception 'A read the deletion records';
   exception when insufficient_privilege then null;
   end;
   begin
@@ -191,6 +201,9 @@ do $$ begin
   if exists (select 1 from public.lesson_progress where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'progress not deleted'; end if;
   if exists (select 1 from public.interview_message_private where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'private interview data not deleted'; end if;
   if exists (select 1 from public.interview_sessions where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'interview sessions not deleted'; end if;
+  -- The cost log stays, without the user and without the session.
+  if exists (select 1 from public.ai_usage where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'cost log still names the user'; end if;
+  if not exists (select 1 from public.ai_usage where user_id is null and session_id is null and feature = 'interview_interviewer' and cost_usd = 0.004) then raise exception 'cost log row lost on account deletion'; end if;
 end $$;
 
 

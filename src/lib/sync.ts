@@ -1,5 +1,5 @@
 import type { PathId } from '@/content/types';
-import { useProgress, type LessonResult } from '@/store/progress';
+import { progressRows, useProgress, type LessonResult } from '@/store/progress';
 
 import { supabase } from './supabase';
 
@@ -37,16 +37,22 @@ export async function pushProgress(userId: string) {
       streak_last_day: s.streak.lastDay,
     })
     .eq('id', userId);
-  const rows = Object.entries(s.completed).map(([lesson_id, r]) => ({
-    user_id: userId,
-    lesson_id,
-    score: r.score,
-    xp: r.xp,
-    completed_at: r.completedAt,
-  }));
-  const { error: e2 } = rows.length
+  // Values are brought into the ranges the server enforces, so one odd entry cannot fail the batch.
+  const rows = progressRows(s.completed, userId);
+  let { error: e2 } = rows.length
     ? await supabase.from('lesson_progress').upsert(rows, { onConflict: 'user_id,lesson_id' })
     : { error: null };
+  if (e2) {
+    // The server takes a batch all or nothing. Save lesson by lesson so one rejected row
+    // does not cost the backup of all the others.
+    let saved = 0;
+    for (const row of rows) {
+      const { error } = await supabase.from('lesson_progress').upsert(row, { onConflict: 'user_id,lesson_id' });
+      if (!error) saved += 1;
+    }
+    if (saved === rows.length) e2 = null;
+    else console.warn(`Progress sync: ${rows.length - saved} of ${rows.length} lessons were rejected`);
+  }
   if (e1 || e2) throw e1 ?? e2;
 }
 

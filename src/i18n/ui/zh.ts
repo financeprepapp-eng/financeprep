@@ -403,6 +403,7 @@ export const zh: Dictionary = {
   'chat.lowConfidence': "基于较少的回答，分数仅供粗略参考。",
   'chat.slowDown': "太快了。请稍等片刻再发送。",
   'chat.dayLimit': "你已达到今天的上限。请明天再试。",
+  'chat.confirmEmail': "请先确认您的邮箱地址。打开我们发送给您的邮件中的链接。",
   'chat.busy': "面试官正忙。请稍后再发送。",
   'band.strong_hire': "强烈推荐",
   'band.likely_pass': "大概率通过",

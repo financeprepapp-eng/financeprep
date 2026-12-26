@@ -80,6 +80,8 @@ export type StartInput = {
   mode?: unknown;
   /** The app confirmed on the device that the user is 16 or older (year of birth is not stored). */
   ageConfirmed?: unknown;
+  /** Keyed hash of the account's email (see _shared/account.ts), for the free-mock allowance. */
+  emailHash?: string | null;
 };
 
 export type EngineDeps = {
@@ -211,6 +213,7 @@ export function createEngine(deps: EngineDeps) {
       since: window.since,
       maxActive: LIMITS.activeSessions,
       idleMinutes: LIMITS.sessionIdleMinutes,
+      emailHash: input.emailHash ?? null,
       now: now(),
     });
     if (started.status !== 'ok') {
