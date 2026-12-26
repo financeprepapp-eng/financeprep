@@ -409,4 +409,11 @@ export const zh: Dictionary = {
   'band.likely_pass': "大概率通过",
   'band.borderline': "临界",
   'band.not_ready': "尚未准备好",
+  'tower.floor': "{n} 层",
+  'tower.toMyFloor': "回到我的楼层",
+  'tower.keepGoing': "继续学习",
+  'tower.top': "面试",
+  'tower.topSub': "与 AI 招聘官练习",
+  'tower.wings': "双塔：选择你的岗位",
+  'profile.palette.tower': "高塔",
 };

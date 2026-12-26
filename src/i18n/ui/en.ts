@@ -424,6 +424,13 @@ export const en = {
   'band.likely_pass': "Likely pass",
   'band.borderline': "Borderline",
   'band.not_ready': "Not ready yet",
+  'tower.floor': "Floor {n}",
+  'tower.toMyFloor': "To my floor",
+  'tower.keepGoing': "Keep learning",
+  'tower.top': "The interview",
+  'tower.topSub': "Practice with the AI recruiter",
+  'tower.wings': "Two towers: choose your role",
+  'profile.palette.tower': "Tower",
 };
 
 export type MessageKey = keyof typeof en;

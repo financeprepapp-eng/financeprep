@@ -410,4 +410,11 @@ export const ru: Dictionary = {
   'band.likely_pass': "Скорее пройдёт",
   'band.borderline': "На грани",
   'band.not_ready': "Пока не готов",
+  'tower.floor': "Этаж {n}",
+  'tower.toMyFloor': "На мой этаж",
+  'tower.keepGoing': "Дальше",
+  'tower.top': "Собеседование",
+  'tower.topSub': "Тренируйся с ИИ-рекрутером",
+  'tower.wings': "Две башни: выбери роль",
+  'profile.palette.tower': "Башня",
 };

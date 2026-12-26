@@ -410,4 +410,11 @@ export const fr: Dictionary = {
   'band.likely_pass': "Passage probable",
   'band.borderline': "Cas limite",
   'band.not_ready': "Pas encore prêt",
+  'tower.floor': "Étage {n}",
+  'tower.toMyFloor': "À mon étage",
+  'tower.keepGoing': "Continuer",
+  'tower.top': "L'entretien",
+  'tower.topSub': "Entraîne-toi avec le recruteur IA",
+  'tower.wings': "Deux tours : choisis ton rôle",
+  'profile.palette.tower': "Tour",
 };

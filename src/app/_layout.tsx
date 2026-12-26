@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -12,13 +13,16 @@ import { useResolvedScheme, useThemeStore } from '@/lib/theme';
 import { useHydrated } from '@/store/hydration';
 import { useProgress } from '@/store/progress';
 import { applyTheme, colors } from '@/theme';
+import { FONT_FILES } from '@/theme/fonts';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Root() {
   const { session, loading } = useAuth();
   const hydrated = useHydrated();
-  const ready = hydrated && !loading;
+  // A font that fails to load must not block the app: text then uses the system font.
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+  const ready = hydrated && !loading && (fontsLoaded || !!fontError);
   const userId = session?.user.id;
   const updatedAt = useProgress((s) => s.updatedAt);
   const reduced = useReducedMotion();

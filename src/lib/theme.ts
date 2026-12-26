@@ -27,7 +27,16 @@ export const useThemeStore = create<ThemeState>()(
       palette: DEFAULT_PALETTE,
       setPalette: (palette) => set({ palette: PALETTE_IDS.includes(palette) ? palette : DEFAULT_PALETTE }),
     }),
-    { name: 'financeprep-theme', storage: createJSONStorage(() => AsyncStorage) }
+    {
+      name: 'financeprep-theme',
+      storage: createJSONStorage(() => AsyncStorage),
+      version: 1,
+      // v1 introduced the tower look: everyone starts in its own colors, the other themes stay selectable.
+      migrate: (persisted, version) => {
+        const state = (persisted ?? {}) as Partial<ThemeState>;
+        return (version < 1 ? { ...state, palette: DEFAULT_PALETTE } : state) as ThemeState;
+      },
+    }
   )
 );
 

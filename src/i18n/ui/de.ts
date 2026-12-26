@@ -410,4 +410,11 @@ export const de: Dictionary = {
   'band.likely_pass': "Wahrscheinlich bestanden",
   'band.borderline': "Grenzfall",
   'band.not_ready': "Noch nicht bereit",
+  'tower.floor': "Etage {n}",
+  'tower.toMyFloor': "Zu meiner Etage",
+  'tower.keepGoing': "Weiterlernen",
+  'tower.top': "Das Interview",
+  'tower.topSub': "Übe mit dem KI-Recruiter",
+  'tower.wings': "Zwei Türme: Wähle deine Rolle",
+  'profile.palette.tower': "Turm",
 };
