@@ -15,7 +15,7 @@ import { dayKey } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
 import { usePremium } from '@/lib/premium';
-import { dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
+import { STREAK_MILESTONES, dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
 import { colors, ink, radius, shade, shadow, spacing, themed } from '@/theme';
 
 const HINT_ICON: Record<Exercise['type'], IconName> = {
@@ -257,8 +257,14 @@ function Feedback({ correct, explanation, note, onNext }: { correct: boolean; ex
 
 function Complete({ result, title, onboarding }: { result: Result; title: string; onboarding: boolean }) {
   const t = useT();
-  // After the first lesson in onboarding: reminder, then account (guests) and the paywall.
+  // After the first lesson in onboarding: streak, reminder, then account (guests) and the paywall.
   const done = () => {
+    // The first lesson of the day continues with the streak celebration.
+    if (result.firstToday) {
+      const scene = STREAK_MILESTONES.includes(result.streak.current) ? 'milestone' : 'plus';
+      router.replace({ pathname: '/streak', params: { scene, ...(onboarding && { next: 'reminder', xp: String(result.xp) }) } });
+      return;
+    }
     if (!onboarding) return router.back();
     router.replace({ pathname: '/reminder', params: { xp: String(result.xp) } });
   };

@@ -6,7 +6,7 @@ import type { BackgroundId } from '@/content/backgrounds';
 import type { PathId } from '@/content/types';
 import { dayKey } from '@/lib/date';
 
-import { mergeProgress, nextStreak, xpFor, type LessonResult, type Plan, type RemoteProgress, type Streak } from './logic';
+import { applyFreezes, mergeProgress, nextStreak, xpFor, type LessonResult, type Plan, type RemoteProgress, type Streak } from './logic';
 import { lessonOf, recordHit, recordMiss, type Mistakes } from './practice';
 
 export * from './logic';
@@ -25,6 +25,8 @@ type State = {
   xp: number;
   dailyXp: Record<string, number>;
   streak: Streak;
+  /** Day the "streak in danger" screen was last shown, so it shows once a day. */
+  riskShownOn: string | null;
   /** Lessons finished per day (YYYY-MM-DD), for the lesson goal. */
   lessonsDone: Record<string, number>;
   /** Missed exercises waiting in the review queue. */
@@ -47,6 +49,9 @@ type State = {
   /** A finished review session: XP and the lesson goal, but no lesson marked done. */
   completeReview: (score: number) => { xp: number; streak: Streak; firstToday: boolean };
   saveDiagnostic: (d: Diagnostic, missedExerciseIds: string[]) => void;
+  /** Lets freezes cover missed days. Returns true when one was used, so the app can show it. */
+  spendFreezes: () => boolean;
+  markRiskShown: () => void;
   mergeRemote: (r: RemoteProgress) => void;
   reset: () => void;
 };
@@ -69,6 +74,7 @@ const initial = {
   xp: 0,
   dailyXp: {} as Record<string, number>,
   streak: { current: 0, longest: 0, lastDay: null } as Streak,
+  riskShownOn: null as string | null,
   lessonsDone: {} as Record<string, number>,
   mistakes: {} as Mistakes,
   diagnostic: null as Diagnostic | null,
@@ -147,6 +153,16 @@ export const useProgress = create<State>()(
         return { xp, streak, firstToday };
       },
 
+      spendFreezes: () => {
+        const { streak } = get();
+        const next = applyFreezes(streak, dayKey());
+        if (next === streak) return false;
+        set({ streak: next, updatedAt: new Date().toISOString() });
+        return true;
+      },
+
+      markRiskShown: () => set({ riskShownOn: dayKey() }),
+
       mergeRemote: (r) => set(mergeProgress(get(), r)),
 
       reset: () => set({ ...initial }),
@@ -165,6 +181,8 @@ export const useProgress = create<State>()(
         recordAnswer,
         completeReview,
         saveDiagnostic,
+        spendFreezes,
+        markRiskShown,
         mergeRemote,
         reset,
         ...data
