@@ -17,15 +17,14 @@ async function main() {
   if (!hasCredentials()) console.error('No ANTHROPIC_API_KEY set; trying the `ant auth login` profile.\n');
 
   const { engine, store, budget } = liveSetup({ maxUsd: Number(arg('max-usd', '1')) });
-  store.profile = { premium: true, plan: 'subscription', sprintStartedAt: null };
+  store.profile = { premium: true, plan: 'subscription', sprintStartedAt: null, ageConfirmed: true };
   const user = 'local-user';
   // Earlier mocks are simulated so that --mock 3 gets the third question set.
   const mock = Math.max(1, Number(arg('mock', '1')));
-  const countTrack = store.countTrackSessions.bind(store);
-  store.countTrackSessions = async (u, t) => (await countTrack(u, t)) + mock - 1;
+  store.mockOffset = mock - 1;
 
   const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const first = await engine.start({ userId: user, track, language: arg('language', 'English'), length: arg('length', 'short'), ageConfirmed: true });
+  const first = await engine.start({ userId: user, track, language: arg('language', 'English'), length: arg('length', 'short') });
   console.log(`\n${first.aiNotice}\nTrack: ${track} · ${first.turnsLeft} answers · /end to finish\n`);
   console.log(`Interviewer [${first.stage.title}]: ${first.reply}\n`);
 

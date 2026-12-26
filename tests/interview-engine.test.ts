@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 
 import { AI_NOTICE, createEngine, InterviewError } from '../supabase/functions/_shared/interview/engine.ts';
 import { CANARY, safeLine } from '../supabase/functions/_shared/interview/guard.ts';
-import { LIMITS } from '../supabase/functions/_shared/interview/limits.ts';
+import { GLOBAL_DEFAULTS, globalLimits, LIMITS } from '../supabase/functions/_shared/interview/limits.ts';
 import { LlmError } from '../supabase/functions/_shared/interview/llm.ts';
 import { interviewerBasePrompt, parseTurn } from '../supabase/functions/_shared/interview/prompts.ts';
 import { MemoryStore, ScriptedLlm, turn, type Script } from '../supabase/functions/_shared/interview/testing.ts';
@@ -46,7 +46,7 @@ const code = async (p: Promise<unknown>) => {
 };
 
 const start = (engine: ReturnType<typeof setup>['engine'], track = 'ib', extra: Record<string, unknown> = {}) =>
-  engine.start({ userId: USER, track, ageConfirmed: true, ...extra });
+  engine.start({ userId: USER, track, ...extra });
 
 describe('example interviews, replayed end to end', () => {
   for (const f of FIXTURES) {
@@ -127,17 +127,22 @@ describe('example interviews, replayed end to end', () => {
 describe('starting an interview', () => {
   const ok: Script = () => turn('Why banking?', { stage: 'fit', move: 'greeting' });
 
-  it('rejects unknown tracks and missing age confirmation', async () => {
-    const { engine, llm } = setup(ok);
+  it('rejects unknown tracks and accounts without a stored age confirmation', async () => {
+    const { engine, llm, store } = setup(ok);
     assert.equal(await code(start(engine, 'astrology')), 'unknown_track');
-    assert.equal(await code(engine.start({ userId: USER, track: 'ib' })), 'age');
-    assert.equal(await code(engine.start({ userId: USER, track: 'ib', ageConfirmed: 'yes' })), 'age');
+    store.profile = { ...store.profile, ageConfirmed: false };
+    assert.equal(await code(start(engine)), 'age');
+    // M7: what the request claims does not matter, only what is stored on the account.
+    assert.equal(await code(engine.start({ userId: USER, track: 'ib', ageConfirmed: true } as never)), 'age');
     assert.equal(llm.requests.length, 0);
+    assert.equal(store.sessions.size, 0);
+    store.profile = { ...store.profile, ageConfirmed: true };
+    assert.equal(await code(start(engine)), 'no error');
   });
 
   it('enforces the plan: one free mock, short length', async () => {
     const { engine, store } = setup(ok);
-    store.profile = { premium: false, plan: null, sprintStartedAt: null };
+    store.profile = { premium: false, plan: null, sprintStartedAt: null, ageConfirmed: true };
     const s = await start(engine, 'ib', { length: 'full' });
     assert.equal(s.length, 'short');
     assert.equal(s.mocksLeft, 0);
@@ -268,7 +273,7 @@ describe('answering', () => {
   it('stops a user who has spent the daily cost cap', async () => {
     const { engine, store } = setup(script);
     const s = await start(engine);
-    await store.logUsage({ userId: USER, sessionId: null, feature: 'x', model: 'm', inputTokens: 0, outputTokens: 0, costUsd: LIMITS.costPerDayUsd });
+    store.usage.push({ userId: USER, sessionId: null, feature: 'x', model: 'm', inputTokens: 0, outputTokens: 0, costUsd: LIMITS.costPerDayUsd, status: 'done', at: store.now() });
     assert.equal(await code(engine.reply({ userId: USER, sessionId: s.sessionId, message: 'answer' })), 'cost_day');
   });
 
@@ -433,5 +438,144 @@ describe('voice layer (phase 2)', () => {
     assert.equal(reg.getTts('mock'), mockTts);
     assert.equal(reg.getStt('unknown'), null);
     assert.equal(reg.getTts(undefined), null);
+  });
+});
+
+// Security test 2026-12-26 (K1, H1): limits must hold when requests arrive at the same moment.
+describe('limits under parallel requests', () => {
+  const script: Script = (req) =>
+    req.task === 'grader' ? { summary: 's', criteria: [], strengths: [], improvements: [], next_steps: [] } : turn('Why banking?', { stage: 'fit' });
+
+  function fixedSetup() {
+    const store = new MemoryStore();
+    const fixed = new Date('2026-12-26T10:00:00Z');
+    store.now = () => fixed;
+    const llm = new ScriptedLlm(script);
+    return { store, llm, engine: createEngine({ llm, store, now: () => fixed }) };
+  }
+  const tally = (codes: string[]) => codes.reduce<Record<string, number>>((m, c) => ((m[c] = (m[c] ?? 0) + 1), m), {});
+
+  it('gives a free user exactly one mock for 100 starts at once', async () => {
+    const { engine, store, llm } = fixedSetup();
+    store.profile = { premium: false, plan: null, sprintStartedAt: null, ageConfirmed: true };
+    const codes = await Promise.all(Array.from({ length: 100 }, () => code(start(engine))));
+    assert.deepEqual(tally(codes), { 'no error': 1, limit: 99 });
+    assert.equal(store.sessions.size, 1);
+    assert.equal(llm.requests.length, 1);
+  });
+
+  it('never opens more sessions than allowed for parallel starts of a paying user', async () => {
+    const { engine, store, llm } = fixedSetup();
+    const codes = await Promise.all(Array.from({ length: 100 }, () => code(start(engine))));
+    assert.equal(tally(codes)['no error'], LIMITS.activeSessions);
+    assert.equal(store.sessions.size, LIMITS.activeSessions);
+    assert.equal(llm.requests.length, LIMITS.activeSessions);
+  });
+
+  it('lets one of 100 parallel replies to a session through', async () => {
+    const { engine, store, llm } = fixedSetup();
+    const s = await start(engine);
+    const before = llm.requests.length;
+    const codes = await Promise.all(Array.from({ length: 100 }, (_, i) => code(engine.reply({ userId: USER, sessionId: s.sessionId, message: `answer ${i}` }))));
+    assert.deepEqual(tally(codes), { 'no error': 1, busy: 99 });
+    assert.equal(llm.requests.length - before, 1);
+    assert.equal((await store.messages(s.sessionId)).filter((m) => m.role === 'user').length, 1);
+  });
+
+  it('grades once for 50 parallel finishes', async () => {
+    const { engine, llm } = fixedSetup();
+    const s = await start(engine);
+    await engine.reply({ userId: USER, sessionId: s.sessionId, message: 'My answer.' });
+    await Promise.all(Array.from({ length: 50 }, () => code(engine.finish({ userId: USER, sessionId: s.sessionId }))));
+    assert.equal(llm.requests.filter((r) => r.task === 'grader').length, 1);
+    // Later finishes return the stored result at no cost.
+    const again = await engine.finish({ userId: USER, sessionId: s.sessionId });
+    assert.ok(again.feedback);
+    assert.equal(llm.requests.filter((r) => r.task === 'grader').length, 1);
+  });
+
+  it('holds the per-minute limit across parallel sessions', async () => {
+    const { engine, llm } = fixedSetup();
+    const a = await start(engine);
+    const b = await start(engine);
+    const sends = Array.from({ length: 40 }, (_, i) => code(engine.reply({ userId: USER, sessionId: i % 2 ? a.sessionId : b.sessionId, message: `answer ${i}` })));
+    await Promise.all(sends);
+    for (let i = 0; i < 10; i++) await code(engine.reply({ userId: USER, sessionId: a.sessionId, message: `later ${i}` }));
+    assert.ok(llm.requests.length <= LIMITS.callsPerMinute, `${llm.requests.length} model calls in one minute`);
+  });
+
+  it('counts a call that is still running against the limits', async () => {
+    const store = new MemoryStore();
+    const fixed = new Date('2026-12-26T10:00:00Z');
+    store.now = () => fixed;
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    const llm = new ScriptedLlm(script);
+    const complete = llm.complete.bind(llm);
+    llm.complete = async (req) => {
+      await gate;
+      return complete(req);
+    };
+    const engine = createEngine({ llm, store, now: () => fixed });
+    const pending = Array.from({ length: 30 }, () => code(start(engine)));
+    await new Promise((r) => setTimeout(r, 5));
+    // Nothing has answered yet, but the bookings are already in the ledger.
+    assert.equal(store.usage.filter((u) => u.status === 'reserved').length, LIMITS.activeSessions);
+    assert.ok(store.usage.every((u) => u.costUsd > 0));
+    release();
+    await Promise.all(pending);
+    assert.equal(store.usage.filter((u) => u.status === 'reserved').length, 0);
+  });
+
+  it('stops every user once the app-wide daily budget is spent', async () => {
+    const { engine, store, llm } = fixedSetup();
+    store.global = { costPerDayUsd: 0.2, callsPerDay: 1000 };
+    store.usage.push({ userId: 'someone-else', sessionId: null, feature: 'x', model: 'm', inputTokens: 0, outputTokens: 0, costUsd: 0.19, status: 'done', at: store.now() });
+    try {
+      await start(engine);
+      assert.fail('should throw');
+    } catch (e) {
+      assert.ok(e instanceof InterviewError && e.code === 'ai_budget' && e.status === 503);
+    }
+    assert.equal(llm.requests.length, 0);
+    assert.equal(store.sessions.size, 0, 'no mock is used up');
+
+    store.global = { costPerDayUsd: 1000, callsPerDay: 1 };
+    assert.equal(await code(start(engine)), 'ai_budget');
+  });
+
+  it('does not hand out the free mock again after delete and re-register (H2)', async () => {
+    const { engine, store, llm } = fixedSetup();
+    store.profile = { premium: false, plan: null, sprintStartedAt: null, ageConfirmed: true };
+    const hash = 'a'.repeat(64);
+    const codes: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const userId = `account-${i}`;
+      codes.push(await code(engine.start({ userId, track: 'ib', emailHash: hash })));
+      store.deleteAccount(userId, hash);
+    }
+    assert.deepEqual(codes, ['no error', 'limit', 'limit', 'limit', 'limit']);
+    assert.equal(llm.requests.length, 1);
+    // The cost of the deleted account is still in the ledger, without the user.
+    assert.equal(store.usage.length, 1);
+    assert.equal(store.usage[0].userId, '');
+    // A different mailbox still gets its free mock.
+    assert.equal(await code(engine.start({ userId: 'someone-new', track: 'ib', emailHash: 'b'.repeat(64) })), 'no error');
+  });
+
+  it('books a failed call as a call without cost', async () => {
+    const store = new MemoryStore();
+    const engine = createEngine({ llm: new ScriptedLlm(() => new LlmError('upstream', 'down')), store });
+    assert.equal(await code(start(engine)), 'ai_error');
+    assert.deepEqual(store.usage.map((u) => [u.status, u.costUsd]), [['failed', 0]]);
+  });
+
+  it('reads the app-wide budget from the environment and never turns it off by mistake', () => {
+    const env = (vars: Record<string, string>) => (name: string) => vars[name];
+    assert.deepEqual(globalLimits(env({})), GLOBAL_DEFAULTS);
+    assert.deepEqual(globalLimits(env({ AI_GLOBAL_COST_PER_DAY_USD: '50', AI_GLOBAL_CALLS_PER_DAY: '9000.7' })), { costPerDayUsd: 50, callsPerDay: 9000 });
+    for (const bad of ['', 'abc', '-1', 'Infinity', 'NaN']) {
+      assert.deepEqual(globalLimits(env({ AI_GLOBAL_COST_PER_DAY_USD: bad, AI_GLOBAL_CALLS_PER_DAY: bad })), GLOBAL_DEFAULTS, bad);
+    }
   });
 });

@@ -6,7 +6,7 @@ import type { BackgroundId } from '@/content/backgrounds';
 import type { PathId } from '@/content/types';
 import { dayKey } from '@/lib/date';
 
-import { mergeProgress, nextStreak, xpFor, type LessonResult, type Plan, type RemoteProgress, type Streak } from './logic';
+import { applyFreezes, lessonXpAfter, mergeProgress, nextStreak, xpFor, type LessonResult, type Plan, type RemoteProgress, type Streak } from './logic';
 import { lessonOf, recordHit, recordMiss, type Mistakes } from './practice';
 
 export * from './logic';
@@ -25,6 +25,8 @@ type State = {
   xp: number;
   dailyXp: Record<string, number>;
   streak: Streak;
+  /** Day the "streak in danger" screen was last shown, so it shows once a day. */
+  riskShownOn: string | null;
   /** Lessons finished per day (YYYY-MM-DD), for the lesson goal. */
   lessonsDone: Record<string, number>;
   /** Missed exercises waiting in the review queue. */
@@ -34,7 +36,11 @@ type State = {
   planStartedOn: string | null;
   /** Bumped on each local change, used to know what to sync. */
   updatedAt: string | null;
+  /** Account this device's progress was last synced for. null: guest progress, not tied to anyone yet. */
+  ownerId: string | null;
 
+  /** Ties the progress on this device to an account (see ownedByOther in logic.ts). */
+  setOwner: (userId: string) => void;
   choosePaths: (paths: PathId[]) => void;
   setActivePath: (p: PathId) => void;
   setGuest: (g: boolean) => void;
@@ -47,6 +53,9 @@ type State = {
   /** A finished review session: XP and the lesson goal, but no lesson marked done. */
   completeReview: (score: number) => { xp: number; streak: Streak; firstToday: boolean };
   saveDiagnostic: (d: Diagnostic, missedExerciseIds: string[]) => void;
+  /** Lets freezes cover missed days. Returns true when one was used, so the app can show it. */
+  spendFreezes: () => boolean;
+  markRiskShown: () => void;
   mergeRemote: (r: RemoteProgress) => void;
   reset: () => void;
 };
@@ -69,17 +78,21 @@ const initial = {
   xp: 0,
   dailyXp: {} as Record<string, number>,
   streak: { current: 0, longest: 0, lastDay: null } as Streak,
+  riskShownOn: null as string | null,
   lessonsDone: {} as Record<string, number>,
   mistakes: {} as Mistakes,
   diagnostic: null as Diagnostic | null,
   planStartedOn: null as string | null,
   updatedAt: null as string | null,
+  ownerId: null as string | null,
 };
 
 export const useProgress = create<State>()(
   persist(
     (set, get) => ({
       ...initial,
+
+      setOwner: (ownerId) => set({ ownerId }),
 
       choosePaths: (paths) =>
         set({ paths, activePath: paths[0] ?? null, onboarded: paths.length > 0, updatedAt: new Date().toISOString() }),
@@ -134,7 +147,8 @@ export const useProgress = create<State>()(
             ...s.completed,
             [lessonId]: {
               score: Math.max(score, prev?.score ?? 0),
-              xp: (prev?.xp ?? 0) + xp,
+              // Capped per lesson (the server rejects more); the total XP below still gets the replay XP.
+              xp: lessonXpAfter(prev?.xp, xp),
               completedAt: new Date().toISOString(),
             },
           },
@@ -147,6 +161,16 @@ export const useProgress = create<State>()(
         return { xp, streak, firstToday };
       },
 
+      spendFreezes: () => {
+        const { streak } = get();
+        const next = applyFreezes(streak, dayKey());
+        if (next === streak) return false;
+        set({ streak: next, updatedAt: new Date().toISOString() });
+        return true;
+      },
+
+      markRiskShown: () => set({ riskShownOn: dayKey() }),
+
       mergeRemote: (r) => set(mergeProgress(get(), r)),
 
       reset: () => set({ ...initial }),
@@ -156,6 +180,7 @@ export const useProgress = create<State>()(
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({
+        setOwner,
         choosePaths,
         setActivePath,
         setGuest,
@@ -165,6 +190,8 @@ export const useProgress = create<State>()(
         recordAnswer,
         completeReview,
         saveDiagnostic,
+        spendFreezes,
+        markRiskShown,
         mergeRemote,
         reset,
         ...data

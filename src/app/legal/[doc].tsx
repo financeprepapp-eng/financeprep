@@ -1,15 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen, Text } from '@/components/ui';
 import { isLegalDocId, LEGAL_DOCS } from '@/content/legal';
 import { useLocale, useT } from '@/i18n';
-import { colors, radius, spacing, themed } from '@/theme';
+import { colors, minTouch, radius, skin, spacing, themed } from '@/theme';
 
 export default function LegalScreen() {
   const t = useT();
   const locale = useLocale();
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
   const { doc } = useLocalSearchParams<{ doc?: string }>();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -23,10 +27,11 @@ export default function LegalScreen() {
   const d = LEGAL_DOCS[doc];
 
   return (
-    <Screen>
-      <View style={styles.top}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
-          <Ionicons name="close" size={28} color={colors.textMuted} />
+    <Screen edges={['bottom']} glow={false} style={styles.screen}>
+      {focused && <StatusBar style="light" />}
+      <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close} hitSlop={4} style={styles.close}>
+          <Ionicons name="close" size={24} color="#FFFFFF" />
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
@@ -72,9 +77,11 @@ export default function LegalScreen() {
 
 const styles = themed(() =>
   StyleSheet.create({
-  top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  content: { padding: spacing.xl, gap: spacing.md, paddingBottom: 64 },
-  draft: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.warningSoft },
+  screen: { backgroundImage: 'none', backgroundColor: colors.bg },
+  top: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, backgroundColor: skin.steel, borderBottomWidth: 5, borderBottomColor: skin.stone },
+  close: { width: minTouch, height: minTouch, borderRadius: minTouch / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: skin.steelSoft },
+  content: { padding: spacing.xl, gap: spacing.md, paddingBottom: 64, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  draft: { padding: spacing.md, borderRadius: radius.md, borderWidth: 2, borderColor: colors.warning, backgroundColor: colors.warningSoft },
   section: { gap: spacing.sm, marginTop: spacing.md },
   bullet: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1 },

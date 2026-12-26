@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
 
 import { AuthForm } from '@/components/AuthForm';
-import { Button, Screen, Text } from '@/components/ui';
+import { ReceptionScreen } from '@/components/tower/Reception';
+import { Button, Text } from '@/components/ui';
 import { useT } from '@/i18n';
 import { signUp } from '@/lib/auth';
 import { useProgress } from '@/store/progress';
-import { colors, spacing, themed } from '@/theme';
+import { colors } from '@/theme';
 
 export default function SignUp() {
   const t = useT();
@@ -18,13 +18,14 @@ export default function SignUp() {
     onboarding ? router.replace({ pathname: '/paywall', params: { from: 'onboarding' } }) : router.replace('/learn');
 
   return (
-    <Screen area="welcome" style={styles.screen}>
-      <View style={styles.header}>
-        <Text variant="title">{t('auth.saveProgress')}</Text>
+    <ReceptionScreen
+      title={t('auth.saveProgress')}
+      crew="nova-happy"
+      text={
         <Text color={colors.textMuted}>
           {onboarding ? t('onb.account.text', { xp: xp ?? '0' }) : t('auth.signUpText')}
         </Text>
-      </View>
+      }>
       <AuthForm
         submitLabel={t('common.createAccount')}
         signUp
@@ -45,11 +46,6 @@ export default function SignUp() {
           }}
         />
       </AuthForm>
-    </Screen>
+    </ReceptionScreen>
   );
 }
-
-const styles = themed(() => StyleSheet.create({
-  screen: { padding: spacing.xl, gap: spacing.xl },
-  header: { gap: spacing.sm, marginTop: spacing.xl },
-}));

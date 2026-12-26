@@ -96,9 +96,6 @@ insert into public.interview_message_private (message_id, user_id, data)
 insert into public.ai_usage (user_id, feature, model, cost_usd, session_id) values
   ('11111111-1111-1111-1111-111111111111', 'interview_interviewer', 'm', 0.004, '44444444-4444-4444-4444-444444444444');
 do $$ begin
-  if (select calls_minute from public.interview_rate_state('11111111-1111-1111-1111-111111111111')) <> 1 then raise exception 'rate state wrong'; end if;
-  if (select cost_day from public.interview_rate_state('11111111-1111-1111-1111-111111111111')) <> 0.004 then raise exception 'rate cost wrong'; end if;
-  if (select calls_day from public.interview_rate_state('99999999-9999-9999-9999-999999999999')) <> 0 then raise exception 'rate state of unknown user'; end if;
   if (select sessions from public.interview_track_summary where track = 'pe-paper-lbo') <> 1 then raise exception 'track summary wrong'; end if;
   begin
     insert into public.interview_sessions (user_id, path, engine) values ('11111111-1111-1111-1111-111111111111', 'ib', 'v2');
@@ -123,8 +120,53 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform * from public.interview_rate_state('11111111-1111-1111-1111-111111111111');
-    raise exception 'A called the rate function';
+    perform * from public.ai_reserve_call('11111111-1111-1111-1111-111111111111', null, 'x', 0, 1000, 1000, 1000, 1000, 1000);
+    raise exception 'A booked an AI call';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ai_settle_call(1, 'm', 0, 0, 0, true);
+    raise exception 'A settled an AI call';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform * from public.interview_start_session('11111111-1111-1111-1111-111111111111', 'v1', 'ib', null, null, 'text', 'English', 1000, null, null, null, null);
+    raise exception 'A created a session through the start function';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.interview_lock_session('44444444-4444-4444-4444-444444444444', '11111111-1111-1111-1111-111111111111', 60);
+    raise exception 'A locked a session';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.interview_unlock_session('44444444-4444-4444-4444-444444444444');
+    raise exception 'A unlocked a session';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.interview_add_flag('44444444-4444-4444-4444-444444444444');
+    raise exception 'A changed injection flags';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ai_lock_user('11111111-1111-1111-1111-111111111111');
+    raise exception 'A took the user lock';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.account_record_deletion('11111111-1111-1111-1111-111111111111', repeat('a', 64));
+    raise exception 'A wrote a deletion record';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform * from public.deleted_account_usage;
+    raise exception 'A read the deletion records';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform * from public.ai_budget_daily;
+    raise exception 'A read the app-wide budget';
   exception when insufficient_privilege then null;
   end;
   begin
@@ -159,6 +201,9 @@ do $$ begin
   if exists (select 1 from public.lesson_progress where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'progress not deleted'; end if;
   if exists (select 1 from public.interview_message_private where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'private interview data not deleted'; end if;
   if exists (select 1 from public.interview_sessions where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'interview sessions not deleted'; end if;
+  -- The cost log stays, without the user and without the session.
+  if exists (select 1 from public.ai_usage where user_id = '11111111-1111-1111-1111-111111111111') then raise exception 'cost log still names the user'; end if;
+  if not exists (select 1 from public.ai_usage where user_id is null and session_id is null and feature = 'interview_interviewer' and cost_usd = 0.004) then raise exception 'cost log row lost on account deletion'; end if;
 end $$;
 
 

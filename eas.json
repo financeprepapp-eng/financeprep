@@ -5,18 +5,26 @@
   },
   "build": {
     "development": {
+      "environment": "development",
       "developmentClient": true,
       "distribution": "internal",
       "env": { "APP_VARIANT": "development" }
     },
     "preview": {
+      "environment": "preview",
       "distribution": "internal"
     },
     "production": {
+      "environment": "production",
       "autoIncrement": true
+    },
+    "testflight": {
+      "extends": "production",
+      "env": { "EXPO_PUBLIC_TEST_BUILD": "1" }
     }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "testflight": {}
   }
 }

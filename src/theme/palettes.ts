@@ -1,4 +1,5 @@
-// Color themes ("palettes"). Each one recolors the brand tokens and gives every app area its
+// Color themes ("palettes"). The look is always the tower (see DESIGN.md); a palette recolors
+// its materials (`skin`) and the interface. Each one recolors the brand tokens and gives every app area its
 // own background: a soft vertical gradient (top → bottom) in light mode and a deep tinted one
 // in dark mode. Pure data, no React Native imports (contrast is checked in tests).
 //
@@ -7,9 +8,9 @@
 // (4.5:1), and button labels on it (white in light mode, near-black in dark mode via
 // onColor()) reach 4.5:1 too.
 
-export type PaletteId = 'aurora' | 'ocean' | 'emerald';
-export const PALETTE_IDS: PaletteId[] = ['aurora', 'ocean', 'emerald'];
-export const DEFAULT_PALETTE: PaletteId = 'aurora';
+export type PaletteId = 'tower' | 'aurora' | 'ocean' | 'emerald';
+export const PALETTE_IDS: PaletteId[] = ['tower', 'aurora', 'ocean', 'emerald'];
+export const DEFAULT_PALETTE: PaletteId = 'tower';
 
 /** Screen groups that get their own background. */
 export type Area = 'base' | 'welcome' | 'onboarding' | 'learn' | 'interview' | 'profile' | 'lesson' | 'paywall';
@@ -30,6 +31,8 @@ export type BrandTokens = {
   primary: string;
   primaryDark: string;
   primarySoft: string;
+  /** Fill of the main button. White text must stay readable on it. */
+  cta: string;
   navy: string;
   navySoft: string;
   /** Two accent colors for the ambient glow orbs. */
@@ -37,8 +40,22 @@ export type BrandTokens = {
   glowB: string;
 };
 
+/** Building materials. The same in light and dark mode: at night the lights stay on. */
+export type Skin = {
+  /** Dark metal: header bar, name plates, facade, elevator shaft. White text on it. */
+  steel: string;
+  /** Unlit windows and closed floors. */
+  steelSoft: string;
+  /** Floor slabs and window frames. */
+  stone: string;
+  /** Elevator frame and desk tops, and their shadow side. */
+  wood: string;
+  woodDark: string;
+};
+
 export type PaletteDef = {
   id: PaletteId;
+  skin: Skin;
   /** Swatch colors shown in the picker. */
   swatch: readonly [string, string, string];
   light: BrandTokens;
@@ -48,8 +65,67 @@ export type PaletteDef = {
   paths: Record<'foundations' | 'ib' | 'pe' | 'quant' | 'quant-trader' | 'quant-researcher', string>;
 };
 
+const tower: PaletteDef = {
+  id: 'tower',
+  swatch: ['#123C45', '#E58A74', '#FFC45C'],
+  skin: { steel: '#123C45', steelSoft: '#1D4E59', stone: '#E9D9C6', wood: '#A9793F', woodDark: '#7A5426' },
+  light: {
+    bg: '#F6EADA',
+    surface: '#FFF9EE',
+    surfaceAlt: '#F0E2CD',
+    border: '#E3D0B4',
+    borderStrong: '#C9AC84',
+    textMuted: '#5B4C3B',
+    textSubtle: '#64543F',
+    primary: '#17606C',
+    primaryDark: '#10474F',
+    primarySoft: '#DCEBE8',
+    cta: '#C6402B',
+    navy: '#0C2C33',
+    navySoft: '#1D4E59',
+    glowA: '#E58A74',
+    glowB: '#FFC45C',
+  },
+  dark: {
+    bg: '#08191F',
+    surface: '#102D36',
+    surfaceAlt: '#173B45',
+    border: '#24505B',
+    borderStrong: '#386977',
+    textMuted: '#A9C3C6',
+    textSubtle: '#9DB8BC',
+    primary: '#7CC7CC',
+    primaryDark: '#B5E2E3',
+    primarySoft: '#14424C',
+    cta: '#C6402B',
+    navy: '#06151B',
+    navySoft: '#1D4E59',
+    glowA: '#E58A74',
+    glowB: '#FFC45C',
+  },
+  areas: {
+    base: { light: ['#F6EADA', '#FBF3E7'], dark: ['#0C252D', '#08191F'] },
+    welcome: { light: ['#CFE6DF', '#FFF0CF'], dark: ['#0F3039', '#08191F'] },
+    onboarding: { light: ['#D6E9E3', '#FBF0DC'], dark: ['#0F3039', '#08191F'] },
+    learn: { light: ['#CFE6DF', '#FFF0CF'], dark: ['#0F3039', '#08191F'] },
+    interview: { light: ['#FCE3D2', '#FBF1E3'], dark: ['#123640', '#08191F'] },
+    profile: { light: ['#FBE6CF', '#FBF3E7'], dark: ['#123640', '#08191F'] },
+    lesson: { light: ['#F2E3CF', '#F6EADA'], dark: ['#102D36', '#08191F'] },
+    paywall: { light: ['#FFE3BD', '#FBF1E3'], dark: ['#3A2417', '#08191F'] },
+  },
+  paths: {
+    foundations: '#2B7466',
+    ib: '#17606C',
+    pe: '#8A4B22',
+    quant: '#B03F2C',
+    'quant-trader': '#B03F2C',
+    'quant-researcher': '#7A4668',
+  },
+};
+
 const aurora: PaletteDef = {
   id: 'aurora',
+  skin: { steel: '#241A5C', steelSoft: '#372B7C', stone: '#E4DCF5', wood: '#8A6BB8', woodDark: '#5A4390' },
   swatch: ['#5B45E0', '#E86AA6', '#F2B544'],
   light: {
     bg: '#F6F4FE',
@@ -62,6 +138,7 @@ const aurora: PaletteDef = {
     primary: '#5B45E0',
     primaryDark: '#3E2BB0',
     primarySoft: '#EEEBFD',
+    cta: '#5B45E0',
     navy: '#1A1240',
     navySoft: '#2E2466',
     glowA: '#8B6CFF',
@@ -78,6 +155,7 @@ const aurora: PaletteDef = {
     primary: '#9A88FF',
     primaryDark: '#C4BAFF',
     primarySoft: '#241D4D',
+    cta: '#5B45E0',
     navy: '#120D2C',
     navySoft: '#2A2258',
     glowA: '#6C4CFF',
@@ -105,6 +183,7 @@ const aurora: PaletteDef = {
 
 const ocean: PaletteDef = {
   id: 'ocean',
+  skin: { steel: '#0B3A5C', steelSoft: '#164F78', stone: '#DCE8EC', wood: '#5F8796', woodDark: '#3C6272' },
   swatch: ['#0A6F8F', '#2BB3C0', '#7FA7FF'],
   light: {
     bg: '#F2F8FA',
@@ -117,6 +196,7 @@ const ocean: PaletteDef = {
     primary: '#0A6F8F',
     primaryDark: '#06526A',
     primarySoft: '#E1F2F7',
+    cta: '#0A6F8F',
     navy: '#062530',
     navySoft: '#0E3A48',
     glowA: '#2BB3C0',
@@ -133,6 +213,7 @@ const ocean: PaletteDef = {
     primary: '#35B3D1',
     primaryDark: '#9EDCEE',
     primarySoft: '#0F2F3A',
+    cta: '#0A6F8F',
     navy: '#04161C',
     navySoft: '#0F3440',
     glowA: '#1AA6B5',
@@ -160,6 +241,7 @@ const ocean: PaletteDef = {
 
 const emerald: PaletteDef = {
   id: 'emerald',
+  skin: { steel: '#123F2E', steelSoft: '#1D5641', stone: '#E8E2C8', wood: '#A8873A', woodDark: '#765C20' },
   swatch: ['#0B7A55', '#D9A520', '#1F3B33'],
   light: {
     bg: '#F4F8F5',
@@ -172,6 +254,7 @@ const emerald: PaletteDef = {
     primary: '#0B7A55',
     primaryDark: '#075A3E',
     primarySoft: '#E2F4EB',
+    cta: '#0B7A55',
     navy: '#0B2219',
     navySoft: '#163A2C',
     glowA: '#24B47E',
@@ -188,6 +271,7 @@ const emerald: PaletteDef = {
     primary: '#2FB383',
     primaryDark: '#96E0BF',
     primarySoft: '#0F2F22',
+    cta: '#0B7A55',
     navy: '#06130D',
     navySoft: '#123526',
     glowA: '#169C6B',
@@ -213,4 +297,4 @@ const emerald: PaletteDef = {
   },
 };
 
-export const PALETTES: Record<PaletteId, PaletteDef> = { aurora, ocean, emerald };
+export const PALETTES: Record<PaletteId, PaletteDef> = { tower, aurora, ocean, emerald };

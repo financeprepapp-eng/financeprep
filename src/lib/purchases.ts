@@ -1,51 +1,76 @@
-import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
+import { create } from 'zustand';
 
-import { entitlementActive, isSprintProduct } from './sprint';
+import { accessUntil, isSprintProduct, purchaseProblem, usableApiKey, type PurchaseProblem } from './sprint';
 
-/** RevenueCat entitlement id that unlocks premium. Must match the RevenueCat dashboard. */
-export const ENTITLEMENT = 'premium';
-
-// Public SDK keys (safe in the app). Set them in .env once the RevenueCat project exists.
-const API_KEY = Platform.select({
-  ios: process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY,
-  android: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY,
-});
+// Public SDK keys (safe in the app). Set them in .env and, for builds, as EAS environment variables.
+const API_KEY = usableApiKey(
+  Platform.select({
+    ios: process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY,
+    android: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY,
+  }),
+  __DEV__
+);
 
 export const purchasesAvailable = Platform.OS !== 'web' && !!API_KEY;
 
+/** Access according to the store, for instant unlock before the webhook lands. */
+export const useStoreAccess = create<{ until: number; loading: boolean }>(() => ({ until: 0, loading: purchasesAvailable }));
+
 let configured = false;
-const readyListeners = new Set<() => void>();
+/** The account RevenueCat is logged in to, null while signed out or switching. */
+let currentUser: string | null = null;
+let queue: Promise<void> = Promise.resolve();
+
+const setInfo = (info: CustomerInfo) => useStoreAccess.setState({ until: accessUntil(info) });
 
 /**
- * Configures RevenueCat for a signed-in user. The Supabase user id is the RevenueCat
- * app user id, so the webhook can update the right profile.
+ * Connects RevenueCat to the signed-in user. The Supabase user id is the RevenueCat app user id,
+ * so the webhook can update the right profile and purchases can be restored (one-time purchases
+ * are not on the store receipt). Without an account RevenueCat stays off: nothing can be bought then.
  */
-export async function configurePurchases(userId: string | null) {
-  if (!purchasesAvailable) return;
+export function configurePurchases(userId: string | null): Promise<void> {
+  if (!purchasesAvailable) return Promise.resolve();
+  // One switch at a time, so a quick sign-out and sign-in can't mix up accounts.
+  queue = queue.then(() => switchUser(userId));
+  return queue;
+}
+
+async function switchUser(userId: string | null) {
+  if (userId === currentUser && (configured || !userId)) {
+    useStoreAccess.setState({ loading: false });
+    return;
+  }
+  currentUser = null;
+  useStoreAccess.setState({ until: 0, loading: true });
   try {
-    if (!configured) {
-      Purchases.configure({ apiKey: API_KEY!, appUserID: userId ?? undefined });
+    if (!userId) {
+      if (configured) await Purchases.logOut();
+    } else if (!configured) {
+      Purchases.configure({ apiKey: API_KEY!, appUserID: userId });
       configured = true;
-      readyListeners.forEach((l) => l());
-    } else if (userId) {
-      await Purchases.logIn(userId);
+      currentUser = userId;
+      Purchases.addCustomerInfoUpdateListener((info) => {
+        if (currentUser) setInfo(info);
+      });
+      setInfo(await Purchases.getCustomerInfo());
     } else {
-      await Purchases.logOut();
+      const { customerInfo } = await Purchases.logIn(userId);
+      currentUser = userId;
+      setInfo(customerInfo);
     }
   } catch (e) {
     console.warn('RevenueCat setup failed', e);
+  } finally {
+    useStoreAccess.setState({ loading: false });
   }
 }
 
-export function hasPremium(info: CustomerInfo | null) {
-  return entitlementActive(info?.entitlements.active[ENTITLEMENT]);
-}
-
-/** The one-time 4-week sprint package of the current offering, if the store has it. */
-export function sprintPackage(pkgs: PurchasesPackage[]): PurchasesPackage | undefined {
-  return pkgs.find((p) => isSprintProduct(p.product.identifier));
+/** Makes sure a purchase or restore lands on this account, also when the first login failed offline. */
+async function requireUser(userId: string) {
+  await configurePurchases(userId);
+  if (currentUser !== userId) throw new Error('RevenueCat is not connected to this account');
 }
 
 /** Paid tiers (decided 2026-12-01, switched off for the sprint offer, see config/offer). */
@@ -62,46 +87,44 @@ export function tierOf(pkg: PurchasesPackage): Tier | null {
   return null;
 }
 
-export async function getPackages(): Promise<PurchasesPackage[]> {
-  if (!configured) return [];
+export async function getPackages(userId: string): Promise<PurchasesPackage[]> {
+  await requireUser(userId);
   const offerings = await Purchases.getOfferings();
   return offerings.current?.availablePackages ?? [];
 }
 
-/** Returns true when premium is active after the purchase, false if the user cancelled. */
-export async function buy(pkg: PurchasesPackage): Promise<boolean> {
+/** The one-time 4-week sprint package: from the current offering, else from any other. */
+export async function getSprintPackage(userId: string): Promise<PurchasesPackage | null> {
+  await requireUser(userId);
+  const { current, all } = await Purchases.getOfferings();
+  const pkgs = [current, ...Object.values(all)].flatMap((o) => o?.availablePackages ?? []);
+  return pkgs.find((p) => isSprintProduct(p.product.identifier)) ?? null;
+}
+
+/** 'locked': the store took the payment but the entitlement is not active (yet). */
+export type BuyResult = 'active' | 'locked' | PurchaseProblem;
+
+export async function buy(pkg: PurchasesPackage, userId: string): Promise<BuyResult> {
   try {
+    await requireUser(userId);
     const { customerInfo } = await Purchases.purchasePackage(pkg);
-    return hasPremium(customerInfo);
+    setInfo(customerInfo);
+    return accessUntil(customerInfo) > Date.now() ? 'active' : 'locked';
   } catch (e) {
-    if ((e as { userCancelled?: boolean }).userCancelled) return false;
-    throw e;
+    const problem = purchaseProblem(e);
+    if (problem === 'failed') console.warn('Purchase failed', e);
+    return problem;
   }
 }
 
-export async function restore(): Promise<boolean> {
-  return hasPremium(await Purchases.restorePurchases());
-}
-
-/** Live entitlement from the store, for instant unlock before the webhook lands. */
-export function useStorePremium() {
-  const [active, setActive] = useState(false);
-  const [ready, setReady] = useState(configured);
-  useEffect(() => {
-    const l = () => setReady(true);
-    readyListeners.add(l);
-    return () => {
-      readyListeners.delete(l);
-    };
-  }, []);
-  useEffect(() => {
-    if (!ready) return;
-    const listener = (info: CustomerInfo) => setActive(hasPremium(info));
-    Purchases.getCustomerInfo().then(listener).catch(() => {});
-    Purchases.addCustomerInfoUpdateListener(listener);
-    return () => {
-      Purchases.removeCustomerInfoUpdateListener(listener);
-    };
-  }, [ready]);
-  return active;
+/** 'none': the restore worked, but this account has no running access. */
+export async function restore(userId: string): Promise<'active' | 'none' | PurchaseProblem> {
+  try {
+    await requireUser(userId);
+    const info = await Purchases.restorePurchases();
+    setInfo(info);
+    return accessUntil(info) > Date.now() ? 'active' : 'none';
+  } catch (e) {
+    return purchaseProblem(e);
+  }
 }

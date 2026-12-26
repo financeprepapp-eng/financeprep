@@ -81,6 +81,12 @@ export function getLesson(id: string, locale: Locale = 'en') {
   return catalog(locale).lessonIndex.get(id);
 }
 
+/** True when this lesson is the last open one in its unit. Check it before marking the lesson done. */
+export function finishesUnit(lessonId: string, done: (id: string) => boolean): boolean {
+  const unit = getLesson(lessonId)?.unit;
+  return !!unit && !done(lessonId) && unit.lessons.every((l) => l.id === lessonId || done(l.id));
+}
+
 export type Section = {
   key: string;
   kind: 'foundations' | 'core' | 'path' | 'branch';

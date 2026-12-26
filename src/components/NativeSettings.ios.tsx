@@ -21,19 +21,22 @@ import { Card } from '@/components/ui';
 import { LEGAL_ORDER } from '@/content/legal';
 import { deviceLocale, LOCALE_NAMES, LOCALES, useLocaleStore, useT, type Locale } from '@/i18n';
 import { haptics, useHapticsStore } from '@/lib/haptics';
+import { playSound, useSoundStore } from '@/lib/sounds';
 import { THEME_CHOICES, useThemeStore, type ThemeChoice } from '@/lib/theme';
 import { colors, minTouch, scheme } from '@/theme';
 
 /** Picker tag for "follow the device language", which the store keeps as null. */
 const DEVICE = 'device';
 
-/** Appearance, language and haptics in one group, like a section in the iOS Settings app. */
+/** Appearance, language, sounds and haptics in one group, like a section in the iOS Settings app. */
 export function NativeSettings() {
   const t = useT();
   const theme = useThemeStore((s) => s.choice);
   const setTheme = useThemeStore((s) => s.setChoice);
   const language = useLocaleStore((s) => s.choice);
   const setLanguage = useLocaleStore((s) => s.setChoice);
+  const soundsOn = useSoundStore((s) => s.enabled);
+  const setSounds = useSoundStore((s) => s.setEnabled);
   const hapticsOn = useHapticsStore((s) => s.enabled);
   const setHaptics = useHapticsStore((s) => s.setEnabled);
   const row = [frame({ minHeight: minTouch })];
@@ -80,6 +83,21 @@ export function NativeSettings() {
               ))}
             </Picker>
           </HStack>
+
+          <Divider />
+
+          <Toggle
+            isOn={soundsOn}
+            onIsOnChange={(on) => {
+              setSounds(on);
+              if (on) playSound('correct');
+            }}
+            modifiers={[...row, tint(colors.success)]}>
+            <Text modifiers={title}>{t('profile.sounds')}</Text>
+            <Text modifiers={[foregroundStyle(colors.textMuted), font({ textStyle: 'footnote' })]}>
+              {t('profile.soundsHint')}
+            </Text>
+          </Toggle>
 
           <Divider />
 

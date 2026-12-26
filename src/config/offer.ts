@@ -22,3 +22,9 @@ export const OFFER = {
 } as const;
 
 export const sprintMode = OFFER.mode === 'sprint';
+
+/**
+ * True only in builds from the `testflight` profile in eas.json. Lifts the free-lesson limit
+ * while RevenueCat has no key, because testers could not buy the sprint. With a key the paywall works as usual. Never ship it to the App Store.
+ */
+export const testBuild = process.env.EXPO_PUBLIC_TEST_BUILD === '1';

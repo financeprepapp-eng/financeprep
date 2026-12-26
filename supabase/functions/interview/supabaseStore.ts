@@ -1,7 +1,7 @@
 // InterviewStore on Supabase Postgres, using the service role. The app never writes these tables.
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
-import { premiumActive } from '../_shared/interview/limits.ts';
+import { LIMITS, premiumActive, type GlobalLimits } from '../_shared/interview/limits.ts';
 import type { InterviewStore } from '../_shared/interview/store.ts';
 import { TRACKS } from '../_shared/interview/tracks.ts';
 import type { MessageMeta, Session, StoredMessage, TrackId } from '../_shared/interview/types.ts';
@@ -30,73 +30,101 @@ function toSession(r: any) {
   return { ...session, feedback: r.feedback ?? null, endReason: r.end_reason ?? null };
 }
 
-export function createSupabaseStore(admin: SupabaseClient): InterviewStore {
+type ProfileAccess = { is_premium: boolean | null; premium_until: string | null; plan: string | null; sprint_started_at: string | null; age_confirmed_at: string | null };
+
+const first = <T>(rows: T | T[] | null): T | undefined => (Array.isArray(rows) ? rows[0] : (rows ?? undefined));
+
+export function createSupabaseStore(admin: SupabaseClient, global: GlobalLimits, limits: typeof LIMITS = LIMITS): InterviewStore {
   return {
     async access(userId) {
-      const { data } = await admin.from('profiles').select('is_premium, premium_until, plan, sprint_started_at').eq('id', userId).maybeSingle();
-      return { premium: premiumActive(data, new Date()), plan: data?.plan ?? null, sprintStartedAt: data?.sprint_started_at ?? null };
+      // A failed read must stop the request, not downgrade or upgrade the plan silently.
+      const data = must(await admin.from('profiles').select('is_premium, premium_until, plan, sprint_started_at, age_confirmed_at').eq('id', userId).maybeSingle()) as ProfileAccess | null;
+      return { premium: premiumActive(data, new Date()), plan: data?.plan ?? null, sprintStartedAt: data?.sprint_started_at ?? null, ageConfirmed: !!data?.age_confirmed_at };
     },
 
-    async rateState(userId) {
-      const rows = must(await admin.rpc('interview_rate_state', { p_user: userId }));
-      const r = (Array.isArray(rows) ? rows[0] : rows) ?? {};
-      return { callsLastMinute: r.calls_minute ?? 0, callsLastDay: r.calls_day ?? 0, costLastDayUsd: Number(r.cost_day ?? 0) };
-    },
-
-    async countSessions(userId, since) {
-      let q = admin.from('interview_sessions').select('id', { count: 'exact', head: true }).eq('user_id', userId);
-      if (since) q = q.gte('created_at', since);
-      const { count, error } = await q;
-      if (error) throw new Error(error.message);
-      return count ?? 0;
-    },
-
-    async countTrackSessions(userId, track) {
-      const { count, error } = await admin
-        .from('interview_sessions')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', userId)
-        .eq('track', track);
-      if (error) throw new Error(error.message);
-      return count ?? 0;
-    },
-
-    async activeSessions(userId) {
-      const sessions = must(
-        await admin.from('interview_sessions').select('id, created_at').eq('user_id', userId).eq('status', 'active').eq('engine', 'v2')
-      ) as { id: string; created_at: string }[];
-      const out: { id: string; lastActivity: string }[] = [];
-      for (const s of sessions) {
-        const { data } = await admin
-          .from('interview_messages')
-          .select('created_at')
-          .eq('session_id', s.id)
-          .order('id', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        out.push({ id: s.id, lastActivity: data?.created_at ?? s.created_at });
-      }
-      return out;
-    },
-
-    async createSession(s) {
-      const row = must(
-        await admin
-          .from('interview_sessions')
-          .insert({
-            user_id: s.userId,
-            path: TRACKS[s.track].path,
-            track: s.track,
-            engine: 'v2',
-            mock_number: s.mockNumber,
-            length: s.length,
-            mode: s.mode,
-            language: s.language,
+    async startSession(req) {
+      // One database function: quota, cap on open sessions and the insert under a per-user lock.
+      const r = first(
+        must(
+          await admin.rpc('interview_start_session', {
+            p_user: req.userId,
+            p_engine: 'v2',
+            p_path: TRACKS[req.track].path,
+            p_track: req.track,
+            p_length: req.length,
+            p_mode: req.mode,
+            p_language: req.language,
+            p_limit: req.limit,
+            p_since: req.since,
+            p_max_active: req.maxActive,
+            p_idle_minutes: req.idleMinutes,
+            p_email_hash: req.emailHash,
           })
-          .select(SESSION_COLUMNS)
-          .single()
+        ) as { status: string; session_id: string | null; mock_number: number | null; used: number }[]
       );
-      return toSession(row);
+      if (!r) throw new Error('interview_start_session returned nothing');
+      if (r.status === 'limit' || r.status === 'active_session') return { status: r.status, used: r.used };
+      if (r.status !== 'ok' || !r.session_id) throw new Error(`interview_start_session: ${r.status}`);
+      const session: Session = {
+        id: r.session_id,
+        userId: req.userId,
+        track: req.track,
+        path: TRACKS[req.track].path,
+        status: 'active',
+        mockNumber: r.mock_number ?? 1,
+        length: req.length,
+        mode: req.mode,
+        language: req.language,
+        injectionFlags: 0,
+      };
+      return { status: 'ok', session, used: r.used };
+    },
+
+    async reserveCall(req) {
+      // One database function: limits and the ledger row under a per-user lock. Any error throws,
+      // so a broken limit check stops the model call (fail closed).
+      const r = first(
+        must(
+          await admin.rpc('ai_reserve_call', {
+            p_user: req.userId,
+            p_session: req.sessionId,
+            p_feature: req.feature,
+            p_reserve_usd: req.estimateUsd,
+            p_per_minute: limits.callsPerMinute,
+            p_per_day: limits.callsPerDay,
+            p_user_cost_day: limits.costPerDayUsd,
+            p_global_cost_day: global.costPerDayUsd,
+            p_global_calls_day: global.callsPerDay,
+          })
+        ) as { status: string; call_id: number | string | null; retry_after: number | null }[]
+      );
+      if (!r) throw new Error('ai_reserve_call returned nothing');
+      if (r.status === 'ok' && r.call_id != null) return { ok: true, callId: String(r.call_id) };
+      if (r.status === 'rate_minute' || r.status === 'rate_day' || r.status === 'cost_day' || r.status === 'global_budget') {
+        return { ok: false, code: r.status, retryAfterSec: r.retry_after ?? 60 };
+      }
+      throw new Error(`ai_reserve_call: ${r.status}`);
+    },
+
+    async settleCall(callId, result) {
+      // A failed update must not break the interview: the row then keeps its (higher) estimate.
+      const { error } = await admin.rpc('ai_settle_call', {
+        p_call: Number(callId),
+        p_model: result?.model ?? null,
+        p_input_tokens: result?.inputTokens ?? 0,
+        p_output_tokens: result?.outputTokens ?? 0,
+        p_cost_usd: result?.costUsd ?? 0,
+        p_ok: result?.ok === true,
+      });
+      if (error) console.error('ai_settle_call failed', error.message);
+    },
+
+    async lockSession(sessionId, userId) {
+      return must(await admin.rpc('interview_lock_session', { p_session: sessionId, p_user: userId, p_seconds: limits.sessionLockSeconds })) === true;
+    },
+
+    async unlockSession(sessionId) {
+      must(await admin.rpc('interview_unlock_session', { p_session: sessionId }));
     },
 
     async getSession(id) {
@@ -111,10 +139,7 @@ export function createSupabaseStore(admin: SupabaseClient): InterviewStore {
     },
 
     async addFlag(sessionId) {
-      const row = must(await admin.from('interview_sessions').select('injection_flags').eq('id', sessionId).single()) as { injection_flags: number };
-      const next = (row.injection_flags ?? 0) + 1;
-      must(await admin.from('interview_sessions').update({ injection_flags: next }).eq('id', sessionId).select('id'));
-      return next;
+      return Number(must(await admin.rpc('interview_add_flag', { p_session: sessionId })) ?? 0);
     },
 
     async closeSession(id, result) {
@@ -123,6 +148,8 @@ export function createSupabaseStore(admin: SupabaseClient): InterviewStore {
           .from('interview_sessions')
           .update({ status: 'finished', feedback: result.feedback, score: result.score, end_reason: result.endReason, ended_at: new Date().toISOString() })
           .eq('id', id)
+          // Never overwrite a result that is already stored.
+          .eq('status', 'active')
           .select('id')
       );
     },
@@ -159,18 +186,5 @@ export function createSupabaseStore(admin: SupabaseClient): InterviewStore {
       return rows.reduce((s, r) => s + (r.input_tokens ?? 0) + (r.output_tokens ?? 0), 0);
     },
 
-    async logUsage(u) {
-      // A failed log line must not break the interview, but it must be visible.
-      const { error } = await admin.from('ai_usage').insert({
-        user_id: u.userId,
-        feature: u.feature,
-        model: u.model,
-        input_tokens: u.inputTokens,
-        output_tokens: u.outputTokens,
-        cost_usd: u.costUsd,
-        session_id: u.sessionId,
-      });
-      if (error) console.error('ai_usage insert failed', error.message);
-    },
   };
 }

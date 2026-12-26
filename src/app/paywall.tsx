@@ -1,16 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { PurchasesPackage } from 'react-native-purchases';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LegalLinks } from '@/components/LegalLinks';
-import { Button, Screen, Text, tap } from '@/components/ui';
+import { Crew, Sky } from '@/components/tower';
+import { CardFloor, KeyCard } from '@/components/tower/KeyCard';
+import { Button, Text, tap } from '@/components/ui';
 import { OFFER, sprintMode } from '@/config/offer';
 import { useAuth } from '@/lib/auth';
-import { useT, type MessageKey } from '@/i18n';
-import { buy, getPackages, purchasesAvailable, restore, sprintPackage, tierOf, type Tier } from '@/lib/purchases';
-import { colors, onColor, radius, spacing, themed, tint } from '@/theme';
+import { useLocale, useT, type MessageKey } from '@/i18n';
+import { usePremium } from '@/lib/premium';
+import { buy, getPackages, getSprintPackage, purchasesAvailable, restore, tierOf, type BuyResult, type Tier } from '@/lib/purchases';
+import { LAMP_INK, LAMP_ROOM, colors, ink, minTouch, radius, scheme, skin, spacing, themed, tint } from '@/theme';
 
 type Icon = keyof typeof Ionicons.glyphMap;
 
@@ -51,92 +56,94 @@ const SPRINT_PERKS: { icon: Icon; text: MessageKey }[] = [
   { icon: 'stats-chart', text: 'sprint.perk.report' },
 ];
 
+const RESULT_TEXT: Record<Exclude<BuyResult, 'cancelled'>, MessageKey> = {
+  active: 'sprint.welcome',
+  locked: 'sprint.locked',
+  pending: 'sprint.pending',
+  offline: 'sprint.offline',
+  notAllowed: 'sprint.notAllowed',
+  otherAccount: 'sprint.otherAccount',
+  failed: 'sprint.failed',
+};
+
 function SprintPaywall() {
   const { session } = useAuth();
+  const userId = session?.user.id;
   const t = useT();
+  const locale = useLocale();
+  const premium = usePremium();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const onboarding = from === 'onboarding';
   const [pkg, setPkg] = useState<PurchasesPackage | null>(null);
   const [loading, setLoading] = useState(purchasesAvailable);
+  const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!purchasesAvailable || !session) {
+    if (!purchasesAvailable || !userId) {
       setLoading(false);
       return;
     }
-    getPackages()
-      .then((p) => setPkg(sprintPackage(p) ?? null))
-      .catch(() => setMessage(t('paywall.loadFailed')))
-      .finally(() => setLoading(false));
-  }, [session]);
+    let cancelled = false;
+    setLoading(true);
+    getSprintPackage(userId)
+      .catch((e) => {
+        console.warn('Sprint offer failed to load', e);
+        return null;
+      })
+      .then((p) => {
+        if (cancelled) return;
+        setPkg(p);
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, attempt]);
 
   const close = () => (onboarding || from === 'limit' || !router.canGoBack() ? router.replace('/learn') : router.back());
 
   const purchase = async () => {
-    if (!pkg) return;
+    if (!pkg || !userId) return;
     setBusy(true);
     setMessage(null);
-    try {
-      if (await buy(pkg)) {
-        setMessage(t('sprint.welcome'));
-        setTimeout(close, 800);
-      }
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : t('paywall.purchaseFailed'));
-    } finally {
-      setBusy(false);
-    }
+    const result = await buy(pkg, userId);
+    if (result !== 'cancelled') setMessage(t(RESULT_TEXT[result]));
+    setBusy(false);
   };
 
   const doRestore = async () => {
+    if (!userId) return;
     setBusy(true);
     setMessage(null);
-    try {
-      setMessage((await restore()) ? t('paywall.restored') : t('paywall.noSubscription'));
-    } catch {
-      setMessage(t('paywall.restoreFailed'));
-    } finally {
-      setBusy(false);
-    }
+    const result = await restore(userId);
+    if (result === 'active') setMessage(t('sprint.restored'));
+    else if (result === 'none') setMessage(t('sprint.noneFound'));
+    else if (result === 'otherAccount') setMessage(t('sprint.otherAccount'));
+    else if (result !== 'cancelled') setMessage(t('paywall.restoreFailed'));
+    setBusy(false);
   };
 
   return (
-    <Screen area="paywall">
-      <View style={styles.top}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
-          <Ionicons name="close" size={28} color={colors.textMuted} />
-        </Pressable>
-      </View>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.badge}>
-          <Ionicons name="rocket" size={36} color={onColor(colors.primary)} />
-        </View>
-        {from === 'limit' && (
-          <Text variant="bodyBold" color={colors.primary} style={styles.center}>
-            {t('sprint.freeUsed')}
-          </Text>
-        )}
-        <Text variant="title" style={styles.center}>
-          {t('sprint.title')}
-        </Text>
-        <Text color={colors.textMuted} style={styles.center}>
-          {t('sprint.subtitle')}
-        </Text>
-        <View style={[styles.tier, { borderColor: colors.primary, backgroundColor: tint(colors.primary, 0.92) }]}>
-          {SPRINT_PERKS.map((b) => (
-            <View key={b.text} style={styles.benefit}>
-              <Ionicons name={b.icon} size={18} color={colors.primary} />
-              <Text variant="small" style={styles.flex}>
-                {t(b.text)}
-              </Text>
-            </View>
+    <Evening onClose={close} notice={from === 'limit' ? t('sprint.freeUsed') : undefined}>
+        <KeyCard overline={t('entry.keyCard')} title={t('sprint.title')} text={t('sprint.subtitle')} stripe={colors.glowA} style={styles.card}>
+          {SPRINT_PERKS.map((b, i) => (
+            <CardFloor key={b.text} icon={b.icon} title={t(b.text)} last={i === SPRINT_PERKS.length - 1} />
           ))}
-        </View>
+        </KeyCard>
         <Text variant="caption" color={colors.textMuted} style={styles.center}>
           {t('sprint.free')}
         </Text>
+
+        {/* Above the buttons, so it is visible without scrolling on small phones. */}
+        {message && (
+          <View style={styles.message}>
+            <Text variant="bodyBold" color={LAMP_INK} style={styles.center} accessibilityLiveRegion="polite">
+              {message}
+            </Text>
+          </View>
+        )}
 
         {!session ? (
           <View style={styles.block}>
@@ -148,7 +155,17 @@ function SprintPaywall() {
               onPress={() => router.replace({ pathname: '/sign-up', params: onboarding ? { from: 'onboarding' } : {} })}
             />
           </View>
-        ) : loading ? (
+        ) : premium.active ? (
+          // No second purchase while one runs: it would not add its days on top.
+          <View style={styles.block}>
+            <Text variant="bodyBold" style={styles.center}>
+              {premium.until
+                ? t('sprint.active', { date: premium.until.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) })
+                : t('profile.premiumActive')}
+            </Text>
+            <Button title={t('common.continue')} onPress={close} />
+          </View>
+        ) : loading || premium.loading ? (
           <ActivityIndicator color={colors.primary} />
         ) : (
           <View style={styles.block}>
@@ -158,14 +175,20 @@ function SprintPaywall() {
                   {t('sprint.title')}
                 </Text>
                 {/* Price always comes from the store (test: CHF 49 once). */}
-                <Text variant="bodyBold">{pkg.product.priceString}</Text>
+                <Text variant="h2" accessibilityRole="text">
+                  {pkg.product.priceString}
+                </Text>
               </View>
             ) : (
               <Text color={colors.textMuted} style={styles.center}>
-                {t('paywall.priceSoon')}
+                {t(purchasesAvailable ? 'sprint.unavailable' : 'paywall.priceSoon')}
               </Text>
             )}
-            <Button title={t('sprint.buy')} onPress={purchase} loading={busy} disabled={!pkg} />
+            {pkg || !purchasesAvailable ? (
+              <Button title={t('sprint.buy')} onPress={purchase} loading={busy} disabled={!pkg} />
+            ) : (
+              <Button title={t('sprint.retry')} onPress={() => setAttempt((n) => n + 1)} disabled={busy} />
+            )}
             {purchasesAvailable && <Button title={t('paywall.restore')} kind="ghost" onPress={doRestore} disabled={busy} />}
             <Text variant="caption" color={colors.textMuted} style={styles.center}>
               {t('sprint.oneTime')}
@@ -173,16 +196,45 @@ function SprintPaywall() {
             <LegalLinks docs={['terms', 'privacy', 'refund']} />
           </View>
         )}
-        {(onboarding || from === 'limit') && (
+        {(onboarding || from === 'limit') && !premium.active && (
           <Button title={t('paywall.continueFree')} kind="ghost" color={colors.textMuted} onPress={close} />
         )}
-        {message && (
-          <Text variant="bodyBold" style={styles.center}>
-            {message}
-          </Text>
-        )}
+    </Evening>
+  );
+}
+
+/** The tower in the evening, with the key card in front of it. Everything below scrolls along. */
+function Evening({ onClose, notice, children }: { onClose: () => void; notice?: string; children: ReactNode }) {
+  const t = useT();
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
+  const small = useWindowDimensions().height < 700;
+  return (
+    <View style={styles.screen}>
+      {focused && <StatusBar style="light" />}
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}>
+        <View style={[styles.scene, { paddingTop: insets.top + spacing.sm }]}>
+          <Sky phase={scheme === 'dark' ? 'night' : 'evening'} cityHeight={190} />
+          <View style={styles.top}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose} hitSlop={4} style={styles.close}>
+              <Ionicons name="close" size={24} color="#FFFFFF" />
+            </Pressable>
+            {notice && (
+              <Text variant="bodyBold" color="#FFFFFF" style={styles.flex}>
+                {notice}
+              </Text>
+            )}
+          </View>
+          <View pointerEvents="none" style={styles.tower}>
+            <View style={styles.cornice} />
+            <View style={[styles.room, { height: small ? 118 : 146 }]}>
+              <Crew pose="bix-happy" height={small ? 108 : 132} style={styles.bix} />
+            </View>
+          </View>
+        </View>
+        <View style={styles.content}>{children}</View>
       </ScrollView>
-    </Screen>
+    </View>
   );
 }
 
@@ -208,7 +260,7 @@ function TiersPaywall() {
       setLoading(false);
       return;
     }
-    getPackages()
+    getPackages(session.user.id)
       .then((p) => {
         setPackages(p);
         const pro = p.filter((x) => tierOf(x) === 'pro');
@@ -220,19 +272,15 @@ function TiersPaywall() {
 
   const purchase = async () => {
     const pkg = packages.find((p) => p.identifier === selected);
-    if (!pkg) return;
+    if (!pkg || !session) return;
     setBusy(true);
     setMessage(null);
-    try {
-      if (await buy(pkg)) {
-        setMessage(t('paywall.welcome'));
-        setTimeout(close, 800);
-      }
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : t('paywall.purchaseFailed'));
-    } finally {
-      setBusy(false);
-    }
+    const result = await buy(pkg, session.user.id);
+    if (result === 'active') {
+      setMessage(t('paywall.welcome'));
+      setTimeout(close, 800);
+    } else if (result !== 'cancelled') setMessage(t('paywall.purchaseFailed'));
+    setBusy(false);
   };
 
   // Onboarding has no screen underneath, so leaving goes to the learn tab.
@@ -249,34 +297,17 @@ function TiersPaywall() {
   const tierPackages = packages.filter((p) => tierOf(p) === tier && (OFFER.annualPlan || p.packageType !== 'ANNUAL'));
 
   const doRestore = async () => {
+    if (!session) return;
     setBusy(true);
     setMessage(null);
-    try {
-      setMessage((await restore()) ? t('paywall.restored') : t('paywall.noSubscription'));
-    } catch {
-      setMessage(t('paywall.restoreFailed'));
-    } finally {
-      setBusy(false);
-    }
+    const result = await restore(session.user.id);
+    setMessage(t(result === 'active' ? 'paywall.restored' : result === 'none' ? 'paywall.noSubscription' : 'paywall.restoreFailed'));
+    setBusy(false);
   };
 
   return (
-    <Screen area="paywall">
-      <View style={styles.top}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={close} hitSlop={12}>
-          <Ionicons name="close" size={28} color={colors.textMuted} />
-        </Pressable>
-      </View>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.badge}>
-          <Ionicons name="diamond" size={36} color={onColor(colors.primary)} />
-        </View>
-        <Text variant="title" style={styles.center}>
-          {t('paywall.title')}
-        </Text>
-        <Text color={colors.textMuted} style={styles.center}>
-          {t('paywall.subtitle')}
-        </Text>
+    <Evening onClose={close}>
+        <KeyCard overline={t('entry.keyCard')} title={t('paywall.title')} text={t('paywall.subtitle')} stripe={colors.glowA} style={styles.card} />
 
         <View style={styles.tiers}>
           {TIERS.map((tr) => {
@@ -287,9 +318,9 @@ function TiersPaywall() {
                 accessibilityRole="radio"
                 accessibilityState={{ selected: on }}
                 onPress={() => pickTier(tr.id)}
-                style={[styles.tier, on && { borderColor: tr.color, backgroundColor: tint(tr.color, 0.92) }]}>
+                style={[styles.tier, on && { borderColor: tr.color, backgroundColor: tint(tr.color, 0.86) }]}>
                 <View style={styles.tierHead}>
-                  <Text variant="h3" color={tr.color}>
+                  <Text variant="h3" color={ink(tr.color, tint(tr.color, 0.86))}>
                     {t(tr.name)}
                   </Text>
                   <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={22} color={on ? tr.color : colors.locked} />
@@ -369,27 +400,29 @@ function TiersPaywall() {
           <Button title={t('paywall.continueFree')} kind="ghost" color={colors.textMuted} onPress={close} />
         )}
         {message && (
-          <Text variant="bodyBold" style={styles.center}>
-            {message}
-          </Text>
+          <View style={styles.message}>
+            <Text variant="bodyBold" color={LAMP_INK} style={styles.center}>
+              {message}
+            </Text>
+          </View>
         )}
-      </ScrollView>
-    </Screen>
+    </Evening>
   );
 }
 
 const styles = themed(() => StyleSheet.create({
-  top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  content: { padding: spacing.xl, gap: spacing.lg },
-  badge: {
-    alignSelf: 'center',
-    width: 72,
-    height: 72,
-    borderRadius: radius.xl,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  scene: { overflow: 'hidden' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, minHeight: minTouch },
+  close: { width: minTouch, height: minTouch, borderRadius: minTouch / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: skin.steel },
+  tower: { alignSelf: 'center', width: 216, marginTop: spacing.md },
+  cornice: { height: 12, marginHorizontal: -10, backgroundColor: skin.stone },
+  room: { alignItems: 'center', borderWidth: 6, borderTopWidth: 0, borderBottomWidth: 0, borderColor: skin.stone, backgroundColor: LAMP_ROOM, overflow: 'hidden' },
+  bix: { marginTop: 8 },
+  content: { paddingHorizontal: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  // The card covers the lower part of the scene.
+  card: { marginTop: -48 },
+  message: { padding: spacing.md, borderRadius: radius.md, borderWidth: 2, borderColor: skin.stone, backgroundColor: LAMP_ROOM },
   center: { textAlign: 'center' },
   flex: { flex: 1 },
   tiers: { gap: spacing.md },
@@ -397,8 +430,9 @@ const styles = themed(() => StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.lg,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderBottomWidth: 6,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
   },
   tierHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -407,10 +441,11 @@ const styles = themed(() => StyleSheet.create({
   plan: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
   },
   planOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },

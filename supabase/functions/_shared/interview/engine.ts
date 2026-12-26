@@ -3,7 +3,7 @@
 
 import { emptyFeedback, normalizeFeedback } from './feedback.ts';
 import { checkInterviewerSay, detectInjection, escapeForPrompt, MAX_INJECTION_FLAGS, mentionsDistress, mentionsUnderage, safeLine, sanitizeCandidateMessage } from './guard.ts';
-import { allowedLength, checkRate, LIMITS, quotaWindow } from './limits.ts';
+import { allowedLength, DEFAULT_RESERVE_USD, LIMITS, quotaWindow, RESERVE_USD } from './limits.ts';
 import { LlmError, parseJson, type LlmClient, type LlmRequest, type LlmResponse } from './llm.ts';
 import {
   graderPrompt,
@@ -37,6 +37,8 @@ export type ErrorCode =
   | 'rate_minute'
   | 'rate_day'
   | 'cost_day'
+  | 'ai_budget'
+  | 'busy'
   | 'ai_busy'
   | 'ai_error';
 
@@ -76,8 +78,8 @@ export type StartInput = {
   language?: unknown;
   length?: unknown;
   mode?: unknown;
-  /** The app confirmed on the device that the user is 16 or older (year of birth is not stored). */
-  ageConfirmed?: unknown;
+  /** Keyed hash of the account's email (see _shared/account.ts), for the free-mock allowance. */
+  emailHash?: string | null;
 };
 
 export type EngineDeps = {
@@ -99,16 +101,33 @@ export function createEngine(deps: EngineDeps) {
   const { llm, store } = deps;
   const now = deps.now ?? (() => new Date());
 
-  /** Runs one model call and logs its cost, also when the call ends in a refusal or is cut off. */
+  /**
+   * Runs one model call. The call is booked against the limits before the model is asked
+   * (check and booking are one atomic step in the store) and the booking is replaced by the real
+   * cost afterwards, also when the call ends in a refusal or is cut off.
+   */
   async function call(req: LlmRequest, userId: string, sessionId: string | null): Promise<LlmResponse> {
-    const log = (r: LlmResponse) => store.logUsage({ ...r.usage, userId, sessionId, feature: `interview_${req.task}`, model: r.model });
+    const booking = await store.reserveCall({
+      userId,
+      sessionId,
+      feature: `interview_${req.task}`,
+      estimateUsd: RESERVE_USD[req.task] ?? DEFAULT_RESERVE_USD,
+      now: now(),
+    });
+    if (!booking.ok) {
+      if (booking.code === 'global_budget') {
+        throw new InterviewError('ai_budget', 503, 'AI interviews are at capacity for today. Try again tomorrow.', { retryAfterSec: booking.retryAfterSec });
+      }
+      const msg = booking.code === 'rate_minute' ? 'Too many requests. Wait a minute and try again.' : 'Daily limit for AI interviews reached. Try again tomorrow.';
+      throw new InterviewError(booking.code, 429, msg, { retryAfterSec: booking.retryAfterSec });
+    }
     try {
       const res = await llm.complete(req);
-      await log(res);
+      await store.settleCall(booking.callId, { ...res.usage, model: res.model, ok: true });
       return res;
     } catch (e) {
       const partial = (e as { response?: LlmResponse }).response;
-      if (partial) await log(partial);
+      await store.settleCall(booking.callId, partial ? { ...partial.usage, model: partial.model, ok: false } : null);
       throw e;
     }
   }
@@ -121,11 +140,15 @@ export function createEngine(deps: EngineDeps) {
     return new InterviewError('ai_error', 502, 'The interviewer could not answer. Try again.');
   }
 
-  async function guardRate(userId: string) {
-    const decision = checkRate(await store.rateState(userId, now()));
-    if (!decision.ok) {
-      const msg = decision.code === 'rate_minute' ? 'Too many requests. Wait a minute and try again.' : 'Daily limit for AI interviews reached. Try again tomorrow.';
-      throw new InterviewError(decision.code, 429, msg, { retryAfterSec: decision.retryAfterSec });
+  /** Runs `work` while holding the session, so replies and finishes of one session never overlap. */
+  async function exclusive<T>(sessionId: string, userId: string, work: () => Promise<T>): Promise<T> {
+    if (!(await store.lockSession(sessionId, userId))) {
+      throw new InterviewError('busy', 409, 'Your previous message is still being processed.', { retryAfterSec: 5 });
+    }
+    try {
+      return await work();
+    } finally {
+      await store.unlockSession(sessionId).catch(() => {});
     }
   }
 
@@ -169,32 +192,35 @@ export function createEngine(deps: EngineDeps) {
 
   async function start(input: StartInput): Promise<TurnResult> {
     if (!isTrackId(input.track)) throw new InterviewError('unknown_track', 400, 'Unknown interview track.');
-    if (input.ageConfirmed !== true) throw new InterviewError('age', 403, 'AI interviews are for users aged 16 and over.');
     const track = TRACKS[input.track];
     const language = resolveLanguage(input.language);
     const mode: InterviewMode = input.mode === 'voice' && deps.voiceEnabled ? 'voice' : 'text';
-    await guardRate(input.userId);
 
     const access = await store.access(input.userId);
+    // The confirmation is read from the account, never from the request: a caller cannot claim it.
+    if (access.ageConfirmed !== true) throw new InterviewError('age', 403, 'AI interviews are for users aged 16 and over.');
     const window = quotaWindow(access, now());
-    const used = await store.countSessions(input.userId, window.since);
-    if (used >= window.limit) {
+    const length = allowedLength(access, input.length === 'full' ? 'full' : 'short');
+    // Quota check, cap on open sessions and the insert are one atomic step in the store.
+    const started = await store.startSession({
+      userId: input.userId,
+      track: track.id,
+      length,
+      mode,
+      language,
+      limit: window.limit,
+      since: window.since,
+      maxActive: LIMITS.activeSessions,
+      idleMinutes: LIMITS.sessionIdleMinutes,
+      emailHash: input.emailHash ?? null,
+      now: now(),
+    });
+    if (started.status !== 'ok') {
+      if (started.status === 'active_session') throw new InterviewError('active_session', 409, 'Finish your open interview first.');
       throw new InterviewError('limit', 402, access.premium ? 'All mock interviews of your plan are used.' : 'Free mock interview used.', { premium: access.premium });
     }
-
-    // Abandoned sessions are closed without a grade; more than a couple of open ones is not allowed.
-    const idleMs = LIMITS.sessionIdleMinutes * 60_000;
-    let open = 0;
-    for (const s of await store.activeSessions(input.userId)) {
-      if (now().getTime() - new Date(s.lastActivity).getTime() > idleMs) {
-        await store.closeSession(s.id, { feedback: null, score: null, endReason: 'abandoned' });
-      } else open += 1;
-    }
-    if (open >= LIMITS.activeSessions) throw new InterviewError('active_session', 409, 'Finish your open interview first.');
-
-    const length = allowedLength(access, input.length === 'full' ? 'full' : 'short');
-    const mockNumber = (await store.countTrackSessions(input.userId, track.id)) + 1;
-    const session = await store.createSession({ userId: input.userId, track: track.id, mockNumber, length, mode, language });
+    const session = started.session;
+    const used = started.used;
     try {
       let result = await interviewerTurn(session, track, []);
       // An unusable opening is retried once; a session without a first question is worthless.
@@ -229,12 +255,18 @@ export function createEngine(deps: EngineDeps) {
   }
 
   async function reply(input: { userId: string; sessionId: unknown; message: unknown }): Promise<TurnResult> {
-    const session = await load(input.userId, input.sessionId);
-    if (session.status !== 'active') throw new InterviewError('finished', 409, 'This interview is finished.');
-    const track = TRACKS[session.track];
+    const first = await load(input.userId, input.sessionId);
+    if (first.status !== 'active') throw new InterviewError('finished', 409, 'This interview is finished.');
     const text = sanitizeCandidateMessage(input.message);
     if (!text) throw new InterviewError('empty', 400, 'Empty message.');
-    await guardRate(input.userId);
+    return exclusive(first.id, input.userId, () => replyLocked(input.userId, first.id, text));
+  }
+
+  async function replyLocked(userId: string, sessionId: string, text: string): Promise<TurnResult> {
+    // Read again now that the session is ours: another request may have changed it in between.
+    const session = await load(userId, sessionId);
+    if (session.status !== 'active') throw new InterviewError('finished', 409, 'This interview is finished.');
+    const track = TRACKS[session.track];
 
     const history = await store.messages(session.id);
     const budget = turnBudget(track, session.length);
@@ -322,8 +354,15 @@ export function createEngine(deps: EngineDeps) {
   }
 
   async function finish(input: { userId: string; sessionId: unknown }): Promise<FinishResult> {
-    const session = await load(input.userId, input.sessionId);
+    const first = await load(input.userId, input.sessionId);
     // Finishing twice returns the stored result and costs nothing.
+    if (first.status !== 'active') return { sessionId: first.id, feedback: first.feedback, endReason: first.endReason ?? 'completed' };
+    return exclusive(first.id, input.userId, () => finishLocked(input.userId, first.id));
+  }
+
+  async function finishLocked(userId: string, sessionId: string): Promise<FinishResult> {
+    // Read again now that the session is ours: a parallel finish may have graded it already.
+    const session = await load(userId, sessionId);
     if (session.status !== 'active') return { sessionId: session.id, feedback: session.feedback, endReason: session.endReason ?? 'completed' };
     const track = TRACKS[session.track];
     const history = await store.messages(session.id);
@@ -335,7 +374,6 @@ export function createEngine(deps: EngineDeps) {
       await store.closeSession(session.id, { feedback, score: feedback.score, endReason });
       return { sessionId: session.id, feedback, endReason };
     }
-    await guardRate(input.userId);
     let feedback: Feedback;
     try {
       const res = await call(

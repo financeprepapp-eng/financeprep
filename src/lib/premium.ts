@@ -1,25 +1,24 @@
 import { useEffect, useState } from 'react';
 
 import { useAuth } from './auth';
-import { useStorePremium } from './purchases';
+import { useStoreAccess } from './purchases';
 import { supabase } from './supabase';
 
 /**
  * Premium status. Source of truth is profiles.is_premium, which only the
  * RevenueCat webhook (service role) can change. The store entitlement is
  * also checked so a purchase unlocks right away.
+ * `until` is null when access has no end date.
  */
 export function usePremium() {
   const { session } = useAuth();
   const userId = session?.user.id;
-  const store = useStorePremium();
-  const [state, setState] = useState({ active: false, loading: true });
+  const store = useStoreAccess();
+  // End of access per account as a timestamp (0 = none), so one user's access never shows for another.
+  const [profile, setProfile] = useState<{ userId: string; until: number } | null>(null);
 
   useEffect(() => {
-    if (!userId) {
-      setState({ active: false, loading: false });
-      return;
-    }
+    if (!userId) return;
     let cancelled = false;
     supabase
       .from('profiles')
@@ -28,14 +27,17 @@ export function usePremium() {
       .maybeSingle()
       .then(({ data }) => {
         if (cancelled) return;
-        const until = data?.premium_until ? new Date(data.premium_until) : null;
-        const active = !!data?.is_premium && (!until || until > new Date());
-        setState({ active, loading: false });
+        const until = !data?.is_premium ? 0 : data.premium_until ? Date.parse(data.premium_until) : Infinity;
+        setProfile({ userId, until });
       });
     return () => {
       cancelled = true;
     };
   }, [userId]);
 
-  return { active: state.active || store, loading: state.loading };
+  if (!userId) return { active: false, loading: false, until: null };
+  const mine = profile?.userId === userId ? profile : null;
+  const until = Math.max(mine?.until ?? 0, store.until);
+  const active = until > Date.now();
+  return { active, loading: !active && (!mine || store.loading), until: active && until !== Infinity ? new Date(until) : null };
 }

@@ -2,14 +2,22 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { firstLesson, getLesson, isUnlocked, nextLesson, pathProgress, sectionsFor } from '../src/content';
+import { finishesUnit, firstLesson, getLesson, isUnlocked, nextLesson, pathProgress, sectionsFor } from '../src/content';
 import { daysBetween } from '../src/lib/date';
 import { isNumberCorrect, parseNumber } from '../src/lib/grading';
 import {
+  applyFreezes,
   dailyGoalXp,
+  flameTier,
+  lessonXpAfter,
+  MAX_LESSON_XP,
   mergeProgress,
   nextStreak,
+  ownedByOther,
   placementSkips,
+  progressRows,
+  streakAtRisk,
+  streakWeek,
   visibleStreak,
   xpFor,
   type LocalProgress,
@@ -25,22 +33,58 @@ describe('dates', () => {
 
 describe('streaks', () => {
   const empty = { current: 0, longest: 0, lastDay: null };
-  it('starts at 1', () => assert.deepEqual(nextStreak(empty, '2026-11-28'), { current: 1, longest: 1, lastDay: '2026-11-28' }));
+  it('starts at 1', () => assert.deepEqual(nextStreak(empty, '2026-11-28'), { current: 1, longest: 1, lastDay: '2026-11-28', freezes: 1 }));
   it('does not double count the same day', () => {
     const s = nextStreak(empty, '2026-11-28');
     assert.equal(nextStreak(s, '2026-11-28'), s);
   });
   it('grows on consecutive days', () => {
     const s = nextStreak({ current: 4, longest: 4, lastDay: '2026-11-27' }, '2026-11-28');
-    assert.deepEqual(s, { current: 5, longest: 5, lastDay: '2026-11-28' });
+    assert.deepEqual(s, { current: 5, longest: 5, lastDay: '2026-11-28', freezes: 1 });
   });
   it('resets after a missed day but keeps the longest', () => {
     const s = nextStreak({ current: 4, longest: 9, lastDay: '2026-11-25' }, '2026-11-28');
-    assert.deepEqual(s, { current: 1, longest: 9, lastDay: '2026-11-28' });
+    assert.deepEqual(s, { current: 1, longest: 9, lastDay: '2026-11-28', freezes: 1 });
   });
   it('shows 0 when broken', () => {
     assert.equal(visibleStreak({ current: 3, longest: 3, lastDay: '2026-11-27' }, '2026-11-28'), 3);
-    assert.equal(visibleStreak({ current: 3, longest: 3, lastDay: '2026-11-26' }, '2026-11-28'), 0);
+    assert.equal(visibleStreak({ current: 3, longest: 3, lastDay: '2026-11-26', freezes: 0 }, '2026-11-28'), 0);
+    assert.equal(visibleStreak({ current: 3, longest: 3, lastDay: '2026-11-25', freezes: 1 }, '2026-11-28'), 0);
+  });
+  it('a freeze covers a missed day without counting it', () => {
+    const s = { current: 4, longest: 4, lastDay: '2026-11-26', freezes: 1 };
+    assert.equal(visibleStreak(s, '2026-11-28'), 4);
+    const saved = applyFreezes(s, '2026-11-28');
+    assert.deepEqual(saved, { current: 4, longest: 4, lastDay: '2026-11-27', freezes: 0, frozenDays: ['2026-11-27'] });
+    assert.equal(applyFreezes(saved, '2026-11-28'), saved);
+    assert.equal(nextStreak(saved, '2026-11-28').current, 5);
+    assert.deepEqual(nextStreak(s, '2026-11-28'), nextStreak(saved, '2026-11-28'));
+  });
+  it('keeps freezes when they cannot save the streak', () => {
+    const s = { current: 4, longest: 4, lastDay: '2026-11-20', freezes: 2 };
+    assert.equal(applyFreezes(s, '2026-11-28'), s);
+    assert.deepEqual(nextStreak(s, '2026-11-28'), { current: 1, longest: 4, lastDay: '2026-11-28', freezes: 2 });
+  });
+  it('earns a freeze every 7 days, up to 2', () => {
+    assert.equal(nextStreak({ current: 6, longest: 6, lastDay: '2026-11-27', freezes: 0 }, '2026-11-28').freezes, 1);
+    assert.equal(nextStreak({ current: 13, longest: 13, lastDay: '2026-11-27', freezes: 2 }, '2026-11-28').freezes, 2);
+  });
+  it('is at risk only in the evening of an unfinished day', () => {
+    const s = { current: 3, longest: 3, lastDay: '2026-11-27' };
+    assert.equal(streakAtRisk(s, '2026-11-28', 18), false);
+    assert.equal(streakAtRisk(s, '2026-11-28', 19), true);
+    assert.equal(streakAtRisk({ ...s, lastDay: '2026-11-28' }, '2026-11-28', 21), false);
+    assert.equal(streakAtRisk(empty, '2026-11-28', 21), false);
+  });
+  it('changes the flame at 30 and 100 days', () => {
+    assert.deepEqual([1, 29, 30, 99, 100].map(flameTier), ['fire', 'fire', 'blue', 'blue', 'violet']);
+  });
+  it('lists the week from Monday with done and frozen days', () => {
+    // 2026-11-28 is a Saturday.
+    const w = streakWeek({ ...empty, frozenDays: ['2026-11-27'] }, { '2026-11-26': 1, '2026-11-28': 2 }, '2026-11-28');
+    assert.equal(w[0].day, '2026-11-23');
+    assert.deepEqual(w.map((d) => d.state), ['open', 'open', 'open', 'done', 'frozen', 'done', 'open']);
+    assert.equal(streakWeek(empty, {}, '2026-11-29')[0].day, '2026-11-23');
   });
 });
 
@@ -178,5 +222,72 @@ describe('sync merge', () => {
     assert.deepEqual(m.paths, ['quant']);
     assert.equal(m.activePath, 'quant');
     assert.equal(m.onboarded, true);
+  });
+});
+
+it('finishesUnit is true only for the last open lesson of a unit, once', () => {
+  const ids = getLesson('f1-l1')!.unit.lessons.map((l) => l.id);
+  const last = ids[ids.length - 1];
+  const done = new Set(ids.slice(0, -1));
+  assert.equal(finishesUnit(last, (id) => done.has(id)), true);
+  assert.equal(finishesUnit(ids[0], () => false), false);
+  assert.equal(finishesUnit(last, () => true), false); // a replay
+  assert.equal(finishesUnit('nope', () => true), false);
+});
+
+// Security test 2026-12-26 (H3): a replayed lesson pushed its XP over what the server accepts,
+// and the server then rejected the whole batch.
+describe('lesson XP the server accepts', () => {
+  it('caps the XP stored on a lesson, however often it is replayed', () => {
+    let xp = lessonXpAfter(undefined, xpFor(1, false));
+    assert.equal(xp, 15);
+    for (let i = 0; i < 5; i++) xp = lessonXpAfter(xp, xpFor(1, true));
+    assert.equal(xp, MAX_LESSON_XP);
+    assert.equal(lessonXpAfter(10, xpFor(0.4, true)), 15);
+    assert.equal(lessonXpAfter(undefined, 12), 12);
+  });
+
+  it('turns stored results into rows inside the server limits', () => {
+    const now = new Date('2026-12-26T12:00:00Z');
+    const rows = progressRows(
+      {
+        'f1-l1': { score: 1, xp: 23, completedAt: '2026-12-20T10:00:00.000Z' },
+        'f1-l2': { score: 1.4, xp: -3, completedAt: '2031-01-01T00:00:00.000Z' },
+        'f1-l3': { score: Number.NaN, xp: 7.6, completedAt: 'yesterday' },
+        'Bad Id!': { score: 1, xp: 10, completedAt: '2026-12-20T10:00:00.000Z' },
+      },
+      'user-1',
+      now
+    );
+    assert.deepEqual(rows, [
+      { user_id: 'user-1', lesson_id: 'f1-l1', score: 1, xp: 15, completed_at: '2026-12-20T10:00:00.000Z' },
+      { user_id: 'user-1', lesson_id: 'f1-l2', score: 1, xp: 0, completed_at: now.toISOString() },
+      { user_id: 'user-1', lesson_id: 'f1-l3', score: 0, xp: 8, completed_at: now.toISOString() },
+    ]);
+    for (const r of rows) assert.ok(r.xp >= 0 && r.xp <= 15 && r.score >= 0 && r.score <= 1 && /^[a-z0-9-]{1,40}$/.test(r.lesson_id));
+  });
+
+  it('does not bring an oversized value back when merging with the server', () => {
+    const local: LocalProgress = {
+      paths: ['ib'],
+      activePath: 'ib',
+      onboarded: true,
+      completed: { 'f1-l1': { score: 1, xp: 23, completedAt: '2026-12-20T10:00:00.000Z' } },
+      xp: 23,
+      streak: { current: 1, longest: 1, lastDay: '2026-12-20' },
+    };
+    const merged = mergeProgress(local, { completed: { 'f1-l1': { score: 0.8, xp: 15, completedAt: '2026-12-19T10:00:00.000Z' } }, xp: 15 });
+    assert.equal(merged.completed['f1-l1'].xp, 15);
+    assert.equal(merged.xp, 23, 'total XP keeps the replay XP');
+  });
+});
+
+// Security test 2026-12-26 (M5): progress left on a device must not end up in another account.
+describe('whose progress is on the device', () => {
+  it('guest progress is adopted, the same account continues, another account starts clean', () => {
+    assert.equal(ownedByOther(null, 'user-a'), false);
+    assert.equal(ownedByOther(undefined, 'user-a'), false);
+    assert.equal(ownedByOther('user-a', 'user-a'), false);
+    assert.equal(ownedByOther('user-a', 'user-b'), true);
   });
 });

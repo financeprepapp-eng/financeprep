@@ -6,13 +6,20 @@
 //   npx supabase functions deploy interview
 //   npx supabase secrets set ANTHROPIC_API_KEY=... INTERVIEW_V2_ENABLED=true
 // Optional secrets: INTERVIEW_MODEL_<TASK>, INTERVIEW_EFFORT_<TASK> (TASK = INTERVIEWER, GRADER,
-// SCREEN), INTERVIEW_SCREEN=false, INTERVIEW_ALLOWED_ORIGIN, INTERVIEW_BETA_USERS (comma-separated
-// user ids that may use the function while INTERVIEW_V2_ENABLED is not "true").
+// SCREEN), INTERVIEW_SCREEN=false, ALLOWED_ORIGINS (web origins that may call the function), INTERVIEW_BETA_USERS (comma-separated
+// user ids that may use the function while INTERVIEW_V2_ENABLED is not "true"),
+// ACCOUNT_HASH_SECRET (long random string, the same for all functions),
+// AI_GLOBAL_COST_PER_DAY_USD and AI_GLOBAL_CALLS_PER_DAY (app-wide daily budget, shared with the
+// recruiter function; defaults in _shared/interview/limits.ts).
 // The API key never leaves this function. SUPABASE_* variables are provided by Supabase.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { emailHash, isVerifiedAccount } from '../_shared/account.ts';
+import { allowedOrigins, withCors } from '../_shared/cors.ts';
+import { BodyError, readJson } from '../_shared/http.ts';
 import { createEngine, InterviewError } from '../_shared/interview/engine.ts';
+import { globalLimits } from '../_shared/interview/limits.ts';
 import { createAnthropicLlm } from '../_shared/interview/llm.ts';
 import { resolveTasks } from '../_shared/interview/models.ts';
 import { TRACK_IDS, TRACKS, turnBudget } from '../_shared/interview/tracks.ts';
@@ -29,21 +36,18 @@ const admin = createClient(env('SUPABASE_URL')!, env('SUPABASE_SERVICE_ROLE_KEY'
 const engine = createEngine({
   // deno-lint-ignore no-explicit-any
   llm: createAnthropicLlm(anthropic as any, tasks),
-  store: createSupabaseStore(admin),
+  store: createSupabaseStore(admin, globalLimits(env)),
   screen: env('INTERVIEW_SCREEN') !== 'false',
   voiceEnabled: false,
 });
 
-const cors = {
-  'Access-Control-Allow-Origin': env('INTERVIEW_ALLOWED_ORIGIN') ?? '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+// Browser origins that may call this function (secret ALLOWED_ORIGINS). Default: none.
+const ORIGINS = allowedOrigins(env('ALLOWED_ORIGINS') ?? env('INTERVIEW_ALLOWED_ORIGIN'));
 
 const MAX_BODY_BYTES = 16_000;
 
 function json(body: unknown, status = 200, extra: Record<string, string> = {}) {
-  return new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra } });
 }
 
 /** Track list for the picker. No prompts, references or rubric anchors leave the server. */
@@ -62,8 +66,9 @@ function catalog() {
   });
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+Deno.serve((req) => withCors(req, ORIGINS, handle));
+
+async function handle(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   // Identify the caller from their Supabase JWT. Anonymous sessions are not accounts.
@@ -73,17 +78,17 @@ Deno.serve(async (req) => {
   const { data: auth } = await userClient.auth.getUser();
   const user = auth.user;
   if (!user || user.is_anonymous) return json({ error: 'Sign in to use the AI recruiter.', code: 'auth' }, 401);
+  if (!isVerifiedAccount(user)) return json({ error: 'Confirm your email address to use the AI recruiter.', code: 'email_unconfirmed' }, 403);
 
   if (!enabled && !betaUsers.has(user.id)) return json({ error: 'Coming soon.', code: 'coming_soon' }, 503);
 
-  const text = await req.text();
-  if (text.length > MAX_BODY_BYTES) return json({ error: 'Request too large', code: 'bad_request' }, 413);
   // deno-lint-ignore no-explicit-any
   let body: any;
   try {
-    body = JSON.parse(text);
-  } catch {
-    return json({ error: 'Invalid JSON', code: 'bad_request' }, 400);
+    body = await readJson(req, MAX_BODY_BYTES);
+  } catch (e) {
+    if (e instanceof BodyError) return json({ error: e.message, code: 'bad_request' }, e.status);
+    throw e;
   }
   if (!body || typeof body !== 'object') return json({ error: 'Invalid request', code: 'bad_request' }, 400);
 
@@ -99,7 +104,7 @@ Deno.serve(async (req) => {
             language: body.language,
             length: body.length,
             mode: body.mode,
-            ageConfirmed: body.ageConfirmed,
+            emailHash: await emailHash(user.email, env('ACCOUNT_HASH_SECRET')),
           })
         );
       case 'reply':
@@ -121,4 +126,4 @@ Deno.serve(async (req) => {
     console.error(e);
     return json({ error: 'Server error', code: 'server' }, 500);
   }
-});
+}

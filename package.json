@@ -8,6 +8,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.119.2",
     "expo": "~58.1.0",
+    "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.22",
     "expo-device": "~58.0.5",
@@ -59,7 +60,8 @@
     "test:db": "bash supabase/tests/run.sh",
     "interview:chat": "tsx scripts/interview-chat.ts",
     "interview:prompts": "tsx scripts/interview-prompts.ts",
-    "eval:interview": "tsx scripts/eval-interview.ts"
+    "eval:interview": "tsx scripts/eval-interview.ts",
+    "eas-build-pre-install": "node scripts/check-build-env.mjs"
   },
   "private": true
 }
