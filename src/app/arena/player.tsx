@@ -4,13 +4,13 @@ import { Redirect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
-import { ArenaErrorCard, ArenaHeader, PlayerAvatar, QUIZ_ICON, quizColor } from '@/components/arena';
+import { ArenaBanner, ArenaErrorCard, ArenaHeader, PlayerAvatar, ProofSheet, QUIZ_ICON, quizColor, RarityTag, useMonthName } from '@/components/arena';
 import { Sprite, type CrewId } from '@/components/Sprite';
 import { Button, Card, Screen, Text, tap } from '@/components/ui';
 import { FLAGS } from '@/config/flags';
 import { useT } from '@/i18n';
 import { equip, getArena, updatePlayer, type ArenaState } from '@/lib/arena';
-import { ARENA_FLAMES, ARENA_ITEMS, itemLabel, type ArenaQuiz, type FlameItem, type FrameItem } from '@/lib/arenaUi';
+import { ARENA_FLAMES, ARENA_ITEMS, bannerParts, itemLabel, lookName, type ArenaQuiz, type FlameItem, type FrameItem } from '@/lib/arenaUi';
 import { colors, radius, spacing, themed } from '@/theme';
 
 const FIGURES: CrewId[] = ['bix', 'ava', 'kai', 'nova', 'rio', 'theo'];
@@ -25,6 +25,8 @@ function Player() {
   const [state, setState] = useState<ArenaState | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const [proof, setProof] = useState(false);
+  const monthName = useMonthName();
 
   const run = useCallback((job: () => Promise<ArenaState>) => {
     setBusy(true);
@@ -38,6 +40,8 @@ function Player() {
   useEffect(load, [load]);
 
   const p = state?.player;
+  // Newest first.
+  const banners = (state?.items ?? []).filter((x) => x.kind === 'banner').sort((a, b) => (b.month ?? '').localeCompare(a.month ?? '') || a.item.localeCompare(b.item));
   const title = p && itemLabel('title', p.title);
   return (
     <Screen area="profile">
@@ -49,9 +53,13 @@ function Player() {
         ) : (
           <>
             <View style={styles.hero}>
-              <PlayerAvatar figure={p.figure} frame={p.frame} size={132} />
+              {p.banner && <ArenaBanner item={p.banner} />}
+              <View style={p.banner && styles.onBanner}>
+                <PlayerAvatar figure={p.figure} frame={p.frame} size={132} crown={p.crown} />
+              </View>
               <Text variant="title">{p.name}</Text>
               {title && <Text color={colors.textMuted}>{t(title)}</Text>}
+              {p.banner && <Button title={t('arena.proof.show')} kind="ghost" icon="shield-checkmark" onPress={() => setProof(true)} />}
               <Button title={t('arena.newName')} kind="secondary" icon="dice" disabled={busy} onPress={() => run(() => updatePlayer({ reroll: true }))} />
             </View>
 
@@ -92,6 +100,40 @@ function Player() {
               <Text variant="small" color={colors.textMuted}>
                 {t(p.visible ? 'arena.showMeHint' : 'arena.hidden')}
               </Text>
+            </Card>
+
+            <Card style={styles.card}>
+              <Text variant="h3">{t('arena.myBanners')}</Text>
+              {!banners.length && <Text color={colors.textMuted}>{t('arena.noBanners')}</Text>}
+              {banners.map((x) => {
+                const worn = p.banner === x.item;
+                const { look, place } = bannerParts(x.item);
+                return (
+                  <Pressable
+                    key={x.item}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: worn }}
+                    disabled={busy}
+                    onPress={() => {
+                      tap();
+                      run(() => equip('banner', worn ? null : x.item));
+                    }}
+                    style={[styles.bannerItem, worn && styles.on]}>
+                    <ArenaBanner item={x.item} still={!worn} />
+                    <View style={styles.row}>
+                      <Text variant="bodyBold" style={styles.flex}>
+                        {t('arena.bannerName', { look: lookName(look, t), n: place })}
+                      </Text>
+                      {x.rarity && <RarityTag rarity={x.rarity} />}
+                    </View>
+                    {x.month && (
+                      <Text variant="caption" color={colors.textMuted}>
+                        {monthName(x.month)}, {t('arena.owners', { n: x.owners ?? 0 })}
+                      </Text>
+                    )}
+                  </Pressable>
+                );
+              })}
             </Card>
 
             <Card style={styles.card}>
@@ -139,6 +181,7 @@ function Player() {
           </>
         )}
       </ScrollView>
+      {proof && p && <ProofSheet name={p.name} onClose={() => setProof(false)} />}
     </Screen>
   );
 }
@@ -146,6 +189,8 @@ function Player() {
 const styles = themed(() => StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg },
   hero: { alignItems: 'center', gap: spacing.sm },
+  onBanner: { marginTop: -76 },
+  bannerItem: { gap: spacing.xs, padding: spacing.sm, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border },
   card: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },

@@ -32,7 +32,7 @@ export class ArenaError extends Error {
 
 const FIGURES = ['bix', 'ava', 'kai', 'nova', 'rio', 'theo'];
 const PERIODS = ['week', 'last_week', 'month', 'all'];
-const KINDS = ['frame', 'flame', 'title'];
+const KINDS = ['banner', 'frame', 'flame', 'title'];
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /** A whole quiz needs about 21 requests, so this is room for every honest player. */
 export const PER_MINUTE = 60;
@@ -124,6 +124,13 @@ export function createArena(db: ArenaDb, rand: RandomInt = secureInt) {
           p_quiz: oneOf(body.quiz, QUIZ_IDS, 'quiz'),
           p_period: oneOf(body.period, PERIODS, 'period'),
         });
+
+      case 'proof': {
+        if (typeof body.name !== 'string' || body.name.length > 40) throw bad('name');
+        const proof = await db.rpc('arena_proof', { p_user: userId, p_name: body.name });
+        if (!proof) throw new ArenaError('No such prize', 'not_found', 404);
+        return proof;
+      }
 
       case 'profile': {
         const change: Player = {};

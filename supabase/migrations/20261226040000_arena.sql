@@ -17,6 +17,7 @@ create table public.arena_players (
   figure text not null default 'bix' check (figure in ('bix', 'ava', 'kai', 'nova', 'rio', 'theo')),
   -- Off until the player says yes. Only visible players appear in rankings and win places.
   visible boolean not null default false,
+  banner text,
   frame text,
   flame text,
   title text,
@@ -47,6 +48,8 @@ create table public.arena_attempts (
   -- ok: counts. review: looks unusual, waits for a person. blocked: a person decided it does not count.
   status text not null default 'ok' check (status in ('ok', 'review', 'blocked')),
   flags text[] not null default '{}',
+  -- Set by the second, stricter check before a top 3 prize, or by a person.
+  checked_at timestamptz,
   unique (user_id, round_id)
 );
 create index arena_attempts_ranking on public.arena_attempts (round_id, score desc, ms) where finished_at is not null and status = 'ok';
@@ -74,13 +77,39 @@ create table public.arena_rewards (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
   round_id bigint not null references public.arena_rounds (id) on delete cascade,
-  kind text not null check (kind in ('frame', 'flame', 'title')),
+  kind text not null check (kind in ('banner', 'frame', 'flame', 'title')),
   item text not null,
-  place integer not null check (place > 0),
+  place integer not null check (place between 1 and 3),
   created_at timestamptz not null default now(),
   seen_at timestamptz,
-  unique (user_id, round_id, kind)
+  -- Set when the prize is taken back. The row stays as a record.
+  revoked_at timestamptz
 );
+create unique index arena_rewards_once on public.arena_rewards (user_id, round_id, kind) where revoked_at is null;
+
+-- Record of every prize decision. Rows can be added, never changed or removed, not even by the
+-- service role. Deleting an account only clears the user id.
+create table public.arena_log (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default clock_timestamp(),
+  round_id bigint references public.arena_rounds (id) on delete set null,
+  user_id uuid references auth.users (id) on delete set null,
+  action text not null check (action in ('held', 'cleared', 'blocked', 'awarded', 'revoked')),
+  detail text not null default ''
+);
+
+-- The banner looks in the order they come out. Every month takes the next one, and a look never
+-- comes back (unique), so old banners get rare. New looks are added as rows, without an app update
+-- when their pictures are in the public storage bucket `arena`.
+create table public.arena_looks (
+  id integer generated always as identity primary key,
+  look text not null unique check (look ~ '^[a-z]{3,20}$'),
+  first_month date unique,
+  -- Later than first_month only when no new look was ready in time.
+  last_month date,
+  check ((first_month is null) = (last_month is null) and last_month >= first_month)
+);
+insert into public.arena_looks (look) values ('cosmos'), ('metal'), ('skyline');
 
 -- Fixed one-minute windows per user, for the rate limit.
 create table public.arena_hits (
@@ -96,11 +125,14 @@ alter table public.arena_attempts enable row level security;
 alter table public.arena_questions enable row level security;
 alter table public.arena_rewards enable row level security;
 alter table public.arena_hits enable row level security;
+alter table public.arena_log enable row level security;
+alter table public.arena_looks enable row level security;
 
 revoke all on public.arena_players, public.arena_rounds, public.arena_attempts, public.arena_questions,
-  public.arena_rewards, public.arena_hits from public, anon, authenticated;
+  public.arena_rewards, public.arena_hits, public.arena_log, public.arena_looks from public, anon, authenticated, service_role;
 grant all on public.arena_players, public.arena_rounds, public.arena_attempts, public.arena_questions,
-  public.arena_rewards, public.arena_hits to service_role;
+  public.arena_rewards, public.arena_hits, public.arena_looks to service_role;
+grant select, insert on public.arena_log to service_role;
 
 grant select on public.arena_players, public.arena_rounds, public.arena_rewards to authenticated;
 -- Without status, flags and templates: they would tell a cheater what was noticed.
@@ -304,30 +336,112 @@ language sql stable set search_path = '' as $$
   where a.round_id = p_round and a.finished_at is not null and a.status = 'ok' and p.visible and a.score > 0
 $$;
 
--- Hands out the rewards of one round. Safe to run again: nobody gets one twice.
---   1st place: gold frame, the title of the quiz, the flame colour of the quiz
---   2nd and 3rd: silver frame, the flame colour of the quiz
---   best tenth: bronze frame
+-- Second check before a prize: stricter than arena_finish and only for runs that would win.
+-- A suspicious run waits for a person and the next one moves up and is checked too.
+-- Returns false while a waiting run could still take a top 3 place. After 7 days without a
+-- decision the prizes go out without it.
+create function public.arena_check_top(p_round bigint) returns boolean
+language plpgsql set search_path = '' as $$
+declare
+  a public.arena_attempts;
+  v_flags text[];
+  v_fast integer;
+  v_quick integer;
+  v_answered integer;
+  v_spread numeric;
+  v_third integer;
+begin
+  loop
+    select x.* into a from public.arena_places(p_round) w
+      join public.arena_attempts x on x.round_id = p_round and x.user_id = w.user_id
+      where w.place <= 3 and x.checked_at is null order by w.place limit 1 for update of x;
+    exit when not found;
+    select count(*) filter (where q.points > 0 and q.ms < 2000), count(*) filter (where q.points > 0 and q.ms < 3500),
+           count(*) filter (where q.choice is not null), stddev_pop(q.ms) filter (where q.choice is not null)
+      into v_fast, v_quick, v_answered, v_spread from public.arena_questions q where q.attempt_id = a.id;
+    v_flags := '{}';
+    if v_fast >= 2 or v_quick >= 4 then v_flags := array_append(v_flags, 'top_fast'); end if;
+    if v_answered >= 8 and a.correct >= 8 and v_spread < 700 then v_flags := array_append(v_flags, 'top_same_pace'); end if;
+    -- Perfect on the very first try: often a second account that has seen the quiz before.
+    if a.correct = 10 and not exists (select 1 from public.arena_attempts x where x.user_id = a.user_id and x.id <> a.id
+      and x.finished_at < a.started_at) then v_flags := array_append(v_flags, 'first_perfect'); end if;
+    update public.arena_attempts x set checked_at = now(), flags = x.flags || v_flags,
+      status = case when cardinality(v_flags) > 0 then 'review' else x.status end where x.id = a.id;
+    if cardinality(v_flags) > 0 then
+      insert into public.arena_log (round_id, user_id, action, detail) values (p_round, a.user_id, 'held', array_to_string(v_flags, ','));
+    end if;
+  end loop;
+  if exists (select 1 from public.arena_rounds r where r.id = p_round and r.ends_at < now() - interval '7 days') then return true; end if;
+  select min(x.score) into v_third from public.arena_places(p_round) w
+    join public.arena_attempts x on x.round_id = p_round and x.user_id = w.user_id where w.place <= 3 having count(*) >= 3;
+  return not exists (select 1 from public.arena_attempts x join public.arena_players p on p.user_id = x.user_id
+    where x.round_id = p_round and x.status = 'review' and p.visible and x.score > 0 and x.score >= coalesce(v_third, 0));
+end $$;
+
+-- The look of a month (by the last day of the week). The first call in a month takes the next
+-- unused look for good. Without a new one the latest look stays for one more month.
+create function public.arena_look(p_ends_at timestamptz) returns text
+language plpgsql set search_path = '' as $$
+declare
+  v_month date := date_trunc('month', (p_ends_at - interval '1 second') at time zone 'utc')::date;
+  v text;
+begin
+  select l.look into v from public.arena_looks l where v_month between l.first_month and l.last_month;
+  if found then return v; end if;
+  perform pg_advisory_xact_lock(hashtext('arena_look'));
+  select l.look into v from public.arena_looks l where v_month between l.first_month and l.last_month;
+  if found then return v; end if;
+  update public.arena_looks l set first_month = v_month, last_month = v_month
+    where l.id = (select n.id from public.arena_looks n where n.first_month is null order by n.id limit 1) returning l.look into v;
+  if not found then
+    update public.arena_looks l set last_month = v_month
+      where l.id = (select n.id from public.arena_looks n order by n.last_month desc limit 1) returning l.look into v;
+  end if;
+  return v;
+end $$;
+
+-- A banner in a collection: how rare it is and how many players own it.
+-- new: can still be won. rare: gone. epic: gone for 3 months or more. legend: for 12 or more.
+create function public.arena_banner(p_item text) returns jsonb
+language sql stable set search_path = '' as $$
+  select jsonb_build_object('month', to_char(l.first_month, 'YYYY-MM'),
+    'owners', (select count(distinct w.user_id) from public.arena_rewards w where w.kind = 'banner' and w.item = p_item and w.revoked_at is null),
+    'rarity', case when m.gone <= 0 then 'new' when m.gone < 3 then 'rare' when m.gone < 12 then 'epic' else 'legend' end)
+  from public.arena_looks l, lateral (select (extract(year from a) * 12 + extract(month from a))::integer as gone
+    from age(date_trunc('month', now() at time zone 'utc'), l.last_month::timestamp) a) m
+  where l.look = split_part(p_item, '-', 1)
+$$;
+
+-- Hands out the prizes of one round, only to the top 3. Safe to run again: nobody gets one twice.
+--   1st: the biggest banner, gold frame, the title and the flame colour of the quiz
+--   2nd: second banner, silver frame     3rd: third banner, bronze frame
 -- With fewer than 5 players nobody wins, so a place is never empty of meaning.
 create function public.arena_award(p_round bigint) returns void
 language sql set search_path = '' as $$
   with won as (
-    select w.user_id, w.place, r.quiz
+    select w.user_id, w.place, r.quiz, public.arena_look(r.ends_at) as look
     from public.arena_places(p_round) w join public.arena_rounds r on r.id = p_round
-    where w.players >= 5 and (w.place <= 3 or w.place <= ceil(w.players / 10.0))
+    where w.players >= 5 and w.place <= 3
+  ), given as (
+    insert into public.arena_rewards (user_id, round_id, kind, item, place)
+    select user_id, p_round, 'banner', look || '-' || place, place from won
+    union all
+    select user_id, p_round, 'frame', (array['gold', 'silver', 'bronze'])[place], place from won
+    union all
+    select user_id, p_round, 'flame', case quiz when 'general' then 'rose' when 'quant' then 'violet' when 'ib' then 'blue' else 'green' end, place
+    from won where place = 1
+    union all
+    select user_id, p_round, 'title', quiz, place from won where place = 1
+    on conflict do nothing
+    returning user_id, kind, item, place
   )
-  insert into public.arena_rewards (user_id, round_id, kind, item, place)
-  select user_id, p_round, 'frame', case when place = 1 then 'gold' when place <= 3 then 'silver' else 'bronze' end, place from won
-  union all
-  select user_id, p_round, 'flame', case quiz when 'general' then 'rose' when 'quant' then 'violet' when 'ib' then 'blue' else 'green' end, place
-  from won where place <= 3
-  union all
-  select user_id, p_round, 'title', quiz, place from won where place = 1
-  on conflict do nothing
+  insert into public.arena_log (round_id, user_id, action, detail)
+  select p_round, user_id, 'awarded', place || ' ' || kind || ':' || item from given
 $$;
 
--- Closes every week that ended more than an hour ago. Called on the way by the function, so no
--- scheduled job is needed. Also drops the texts of old questions, which nobody needs any more.
+-- Closes every week that ended more than an hour ago and whose top 3 passed the second check.
+-- Called on the way by the function, so no scheduled job is needed. Also drops the texts of old
+-- questions, which nobody needs any more.
 create function public.arena_close_rounds() returns void
 language plpgsql set search_path = '' as $$
 declare
@@ -337,6 +451,7 @@ begin
     select r.id from public.arena_rounds r where r.closed_at is null and r.ends_at < now() - interval '1 hour'
     for update skip locked
   loop
+    continue when not public.arena_check_top(v_round);
     perform public.arena_award(v_round);
     update public.arena_rounds r set closed_at = now() where r.id = v_round;
     delete from public.arena_questions q using public.arena_attempts a, public.arena_rounds r
@@ -344,18 +459,65 @@ begin
   end loop;
 end $$;
 
--- A person's decision about a marked run. Cleared runs get the rewards they earned.
+-- A person's decision about a run, at any time. Cleared runs get the prizes they earned. Blocked
+-- runs lose them, also weeks later, and the players behind them move up.
 create function public.arena_review(p_attempt uuid, p_ok boolean) returns void
 language plpgsql set search_path = '' as $$
 declare
-  v_round bigint;
+  a public.arena_attempts;
 begin
-  update public.arena_attempts a set status = case when p_ok then 'ok' else 'blocked' end
-  where a.id = p_attempt returning a.round_id into v_round;
-  if p_ok and exists (select 1 from public.arena_rounds r where r.id = v_round and r.closed_at is not null) then
-    perform public.arena_award(v_round);
+  update public.arena_attempts x set status = case when p_ok then 'ok' else 'blocked' end, checked_at = now()
+  where x.id = p_attempt returning x.* into a;
+  if not found then raise exception 'arena attempt not found'; end if;
+  insert into public.arena_log (round_id, user_id, action) values (a.round_id, a.user_id, case when p_ok then 'cleared' else 'blocked' end);
+  if not exists (select 1 from public.arena_rounds r where r.id = a.round_id and r.closed_at is not null) then return; end if;
+
+  if not p_ok then
+    with gone as (
+      update public.arena_rewards w set revoked_at = now()
+      where w.round_id = a.round_id and w.revoked_at is null and (w.user_id = a.user_id
+        or exists (select 1 from public.arena_places(a.round_id) n where n.user_id = w.user_id and n.place < w.place))
+      returning w.user_id, w.kind, w.item, w.place
+    )
+    insert into public.arena_log (round_id, user_id, action, detail)
+    select a.round_id, user_id, 'revoked', place || ' ' || kind || ':' || item from gone;
   end if;
+  perform public.arena_award(a.round_id);
+  -- Nobody keeps wearing what they no longer own.
+  update public.arena_players p set
+    banner = case when public.arena_owns(p.user_id, 'banner', p.banner) then p.banner end,
+    frame = case when public.arena_owns(p.user_id, 'frame', p.frame) then p.frame end,
+    flame = case when public.arena_owns(p.user_id, 'flame', p.flame) then p.flame end,
+    title = case when public.arena_owns(p.user_id, 'title', p.title) then p.title end
+  where p.user_id in (select w.user_id from public.arena_rewards w where w.round_id = a.round_id and w.revoked_at is not null);
 end $$;
+
+create function public.arena_owns(p_user uuid, p_kind text, p_item text) returns boolean
+language sql stable set search_path = '' as $$
+  select exists (select 1 from public.arena_rewards w
+    where w.user_id = p_user and w.kind = p_kind and w.item = p_item and w.revoked_at is null)
+$$;
+
+-- The crown: only for the winners of last week, so it moves on every Monday.
+create function public.arena_crown(p_user uuid) returns boolean
+language sql stable set search_path = '' as $$
+  select exists (select 1 from public.arena_rewards w join public.arena_rounds r on r.id = w.round_id
+    where w.user_id = p_user and w.place = 1 and w.revoked_at is null
+      and r.ends_at = date_trunc('week', now() at time zone 'utc') at time zone 'utc')
+$$;
+
+-- Proof that the banner a player wears is real: who won it, where and when, with a unique number.
+-- Null when there is none or the player is hidden.
+create function public.arena_proof(p_user uuid, p_name text) returns jsonb
+language sql stable set search_path = '' as $$
+  select jsonb_build_object('name', p.name, 'quiz', r.quiz, 'place', w.place, 'item', w.item,
+    'endsAt', r.ends_at, 'number', upper(left(r.quiz, 1)) || '-' || to_char(r.starts_at at time zone 'utc', 'IYYY-IW') || '-' || w.id) || public.arena_banner(w.item)
+  from public.arena_players p
+    join public.arena_rewards w on w.user_id = p.user_id and w.kind = 'banner' and w.item = p.banner and w.revoked_at is null
+    join public.arena_rounds r on r.id = w.round_id
+  where p.name = p_name and (p.visible or p.user_id = p_user)
+  order by r.ends_at desc, w.id desc limit 1
+$$;
 
 -- Ranking of one quiz. p_period: week, last_week, month (best 3 weeks that end in this month)
 -- or all (best 10 weeks). Only name, figure, look and points leave the database, no ids.
@@ -388,7 +550,7 @@ language sql stable set search_path = '' as $$
     'players', coalesce(max(k.players), 0),
     'me', (select jsonb_build_object('place', m.place, 'points', m.points) from ranked m where m.user_id = p_user),
     'rows', coalesce(jsonb_agg(jsonb_build_object('place', k.place, 'points', k.points, 'name', p.name, 'figure', p.figure,
-      'frame', p.frame, 'title', p.title, 'me', k.user_id = p_user) order by k.place, p.name) filter (where k.place <= 100), '[]'::jsonb))
+      'banner', p.banner, 'frame', p.frame, 'title', p.title, 'crown', public.arena_crown(p.user_id), 'me', k.user_id = p_user) order by k.place, p.name) filter (where k.place <= 100), '[]'::jsonb))
   from ranked k join public.arena_players p on p.user_id = k.user_id
 $$;
 
@@ -413,23 +575,24 @@ begin
   end loop;
   return jsonb_build_object(
     'player', (select jsonb_build_object('name', p.name, 'figure', p.figure, 'visible', p.visible,
-      'frame', p.frame, 'flame', p.flame, 'title', p.title) from public.arena_players p where p.user_id = p_user),
+      'banner', p.banner, 'frame', p.frame, 'flame', p.flame, 'title', p.title, 'crown', public.arena_crown(p_user)) from public.arena_players p where p.user_id = p_user),
     'quizzes', v_quizzes,
-    'items', (select coalesce(jsonb_agg(distinct jsonb_build_object('kind', w.kind, 'item', w.item)), '[]'::jsonb)
-      from public.arena_rewards w where w.user_id = p_user),
+    -- What the top 3 win this week.
+    'look', public.arena_look(r.ends_at),
+    'items', (select coalesce(jsonb_agg(distinct jsonb_build_object('kind', w.kind, 'item', w.item)
+      || case when w.kind = 'banner' then public.arena_banner(w.item) else '{}' end), '[]'::jsonb)
+      from public.arena_rewards w where w.user_id = p_user and w.revoked_at is null),
     'news', (select coalesce(jsonb_agg(jsonb_build_object('kind', w.kind, 'item', w.item, 'place', w.place, 'quiz', y.quiz) order by w.place, w.id), '[]'::jsonb)
-      from public.arena_rewards w join public.arena_rounds y on y.id = w.round_id where w.user_id = p_user and w.seen_at is null));
+      from public.arena_rewards w join public.arena_rounds y on y.id = w.round_id where w.user_id = p_user and w.seen_at is null and w.revoked_at is null));
 end $$;
 
 -- Puts on (or takes off, with a null item) something the player has won.
 create function public.arena_equip(p_user uuid, p_kind text, p_item text) returns boolean
 language plpgsql set search_path = '' as $$
 begin
-  if p_item is not null and not exists (
-    select 1 from public.arena_rewards w where w.user_id = p_user and w.kind = p_kind and w.item = p_item) then
-    return false;
-  end if;
+  if p_item is not null and not public.arena_owns(p_user, p_kind, p_item) then return false; end if;
   update public.arena_players p set
+    banner = case when p_kind = 'banner' then p_item else p.banner end,
     frame = case when p_kind = 'frame' then p_item else p.frame end,
     flame = case when p_kind = 'flame' then p_item else p.flame end,
     title = case when p_kind = 'title' then p_item else p.title end
@@ -442,12 +605,14 @@ revoke all on function
   public.arena_finish(uuid), public.arena_points(boolean, integer), public.arena_answer(uuid, uuid, integer, integer),
   public.arena_next(uuid, uuid, jsonb), public.arena_places(bigint), public.arena_award(bigint),
   public.arena_close_rounds(), public.arena_review(uuid, boolean), public.arena_board(uuid, text, text),
-  public.arena_state(uuid), public.arena_equip(uuid, text, text)
+  public.arena_state(uuid), public.arena_equip(uuid, text, text), public.arena_check_top(bigint), public.arena_look(timestamptz), public.arena_banner(text),
+  public.arena_owns(uuid, text, text), public.arena_crown(uuid), public.arena_proof(uuid, text)
 from public, anon, authenticated;
 grant execute on function
   public.arena_hit(uuid, integer), public.arena_round(text), public.arena_start(uuid, text, text[]),
   public.arena_finish(uuid), public.arena_points(boolean, integer), public.arena_answer(uuid, uuid, integer, integer),
   public.arena_next(uuid, uuid, jsonb), public.arena_places(bigint), public.arena_award(bigint),
   public.arena_close_rounds(), public.arena_review(uuid, boolean), public.arena_board(uuid, text, text),
-  public.arena_state(uuid), public.arena_equip(uuid, text, text)
+  public.arena_state(uuid), public.arena_equip(uuid, text, text), public.arena_check_top(bigint), public.arena_look(timestamptz), public.arena_banner(text),
+  public.arena_owns(uuid, text, text), public.arena_crown(uuid), public.arena_proof(uuid, text)
 to service_role;

@@ -50,7 +50,9 @@ Die Arena ist überall ausgeschaltet. Zum Einschalten in dieser Reihenfolge:
 - [ ] In `src/config/flags.ts` `arena: true` setzen und einen neuen App-Build machen (nötig wegen `expo-screen-capture`)
 - [ ] Datenschutztext neu veröffentlichen: Der Arena-Absatz erscheint mit dem Schalter automatisch in der App, die Website muss nachgezogen werden.
 
-Auffällige Ergebnisse prüfst du im SQL Editor: `select id, score, correct, ms, flags from arena_attempts where status = 'review';` Freigeben mit `select arena_review('<id>', true);`, sperren mit `false`.
+Auffällige Ergebnisse prüfst du im SQL Editor: `select id, score, correct, ms, flags from arena_attempts where status = 'review';` Freigeben mit `select arena_review('<id>', true);`, sperren mit `false`. Sperren geht auch Wochen später: Die Preise werden dann zurückgenommen und die Nächsten rücken nach. Solange ein auffälliges Ergebnis noch in die Top 3 kommen könnte, warten die Preise dieses Quiz (höchstens 7 Tage). Alle Entscheidungen stehen unveränderbar in `arena_log`.
+
+Jeden Monat braucht es ein neues Banner, das nie wiederkommt. Drei Looks sind dabei (Kosmos, Flüssiges Metall, Skyline), das reicht für die ersten drei Monate. Ein neuer Look braucht kein App-Update: drei Bilder `<look>-1.webp` bis `<look>-3.webp` in einen öffentlichen Storage-Bucket `arena` hochladen, dann `insert into arena_looks (look) values ('<look>');`. Fehlt ein neuer Look, bleibt der letzte einen Monat länger.
 
 ## 4. Einstellungen im Supabase-Dashboard
 

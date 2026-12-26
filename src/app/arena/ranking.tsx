@@ -3,7 +3,7 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { ArenaErrorCard, ArenaHeader, PlayerAvatar } from '@/components/arena';
+import { ArenaBanner, ArenaErrorCard, ArenaHeader, PlayerAvatar, ProofSheet } from '@/components/arena';
 import { Screen, Text, tap } from '@/components/ui';
 import { FLAGS } from '@/config/flags';
 import { useT } from '@/i18n';
@@ -24,6 +24,7 @@ function Ranking({ first }: { first: ArenaQuiz }) {
   const [board, setBoard] = useState<ArenaBoard | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [tries, setTries] = useState(0);
+  const [proofOf, setProofOf] = useState<string | null>(null);
   const retry = useCallback(() => setTries((n) => n + 1), []);
 
   useEffect(() => {
@@ -54,7 +55,7 @@ function Ranking({ first }: { first: ArenaQuiz }) {
       <FlatList
         data={board?.rows ?? []}
         keyExtractor={(r) => r.name}
-        renderItem={({ item }) => <Row r={item} />}
+        renderItem={({ item }) => <Row r={item} onProof={setProofOf} />}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           error ? (
@@ -74,6 +75,7 @@ function Ranking({ first }: { first: ArenaQuiz }) {
           <Text variant="bodyBold">{t('arena.points', { n: outside.points })}</Text>
         </View>
       )}
+      {proofOf && <ProofSheet name={proofOf} onClose={() => setProofOf(null)} />}
     </Screen>
   );
 }
@@ -103,29 +105,48 @@ function Tabs<T extends string>({ options, value, onChange, label }: { options: 
   );
 }
 
-function Row({ r }: { r: BoardRow }) {
+/** Players with a banner show it behind their row. Tapping it proves that it was really won. */
+function Row({ r, onProof }: { r: BoardRow; onProof: (name: string) => void }) {
   const t = useT();
   const title = itemLabel('title', r.title);
+  // On a banner the text is light in every theme.
+  const ink = r.banner ? '#FFFFFF' : colors.text;
+  const muted = r.banner ? '#E4DFE8' : colors.textMuted;
   return (
-    <View style={[styles.row, r.me && styles.rowMe]} accessible>
-      <Text variant="h3" color={r.place <= 3 ? colors.gold : colors.textMuted} style={styles.place}>
+    <Pressable
+      accessible
+      accessibilityRole={r.banner ? 'button' : undefined}
+      accessibilityHint={r.banner ? t('arena.proof.show') : undefined}
+      disabled={!r.banner}
+      onPress={() => {
+        tap();
+        onProof(r.name);
+      }}
+      style={[styles.row, r.me && styles.rowMe, !!r.banner && styles.rowBanner]}>
+      {r.banner && (
+        <>
+          <ArenaBanner item={r.banner} still style={styles.behind} />
+          <View style={[styles.behind, styles.scrim]} />
+        </>
+      )}
+      <Text variant="h3" color={r.place <= 3 ? (r.banner ? '#FFC94D' : colors.gold) : muted} style={styles.place}>
         {r.place}
       </Text>
-      <PlayerAvatar figure={r.figure} frame={r.frame} size={42} still />
+      <PlayerAvatar figure={r.figure} frame={r.frame} size={r.banner ? 52 : 42} still crown={r.crown} />
       <View style={styles.flex}>
-        <Text variant="bodyBold" numberOfLines={1}>
+        <Text variant="bodyBold" color={ink} numberOfLines={1}>
           {r.me ? `${r.name} (${t('arena.you')})` : r.name}
         </Text>
         {title && (
-          <Text variant="caption" color={colors.textMuted} numberOfLines={1}>
+          <Text variant="caption" color={muted} numberOfLines={1}>
             {t(title)}
           </Text>
         )}
       </View>
-      <Text variant="bodyBold" accessibilityLabel={t('arena.points', { n: r.points })}>
+      <Text variant="bodyBold" color={ink} accessibilityLabel={t('arena.points', { n: r.points })}>
         {r.points}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -156,6 +177,9 @@ const styles = themed(() => StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
+  rowBanner: { minHeight: 92, overflow: 'hidden' },
+  behind: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, width: undefined, aspectRatio: undefined, borderRadius: 0 },
+  scrim: { backgroundColor: 'rgba(0,0,0,0.42)' },
   rowMe: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   place: { minWidth: 34, textAlign: 'center', fontVariant: ['tabular-nums'] },
   flex: { flex: 1 },

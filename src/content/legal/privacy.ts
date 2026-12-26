@@ -44,7 +44,7 @@ export const privacy: LegalDoc = {
         '- AI usage log: date, model, number of tokens and cost of each AI request, used to enforce limits and control costs.',
         ...(FLAGS.arena
           ? [
-              '- Arena (weekly quizzes): your player name, which we choose at random, your figure, your results with answers and times, and the rewards you won. Other players see your player name, figure, title, frame and points only if you switch on "Show me in the ranking". Unusual results (for example answers that are faster than anyone can read) are marked automatically and stay out of the ranking until a person has checked them. Questions and answers are deleted 90 days after the week ends; results stay until you delete your account.',
+              '- Arena (weekly quizzes): your player name, which we choose at random, your figure, your results with answers and times, and the rewards you won. Other players see your player name, figure, points and prizes (with the quiz and week you won them in) only if you switch on "Show me in the ranking". Unusual results (for example answers that are faster than anyone can read) are marked automatically and stay out of the ranking until a person has checked them. Prize decisions are recorded; if you delete your account, your user id is removed from that record. Questions and answers are deleted 90 days after the week ends; results stay until you delete your account.',
             ]
           : []),
         '- Purchase status: whether you bought the sprint and until when it is active. Payment details are handled only by Apple or Google; we never see your card.',

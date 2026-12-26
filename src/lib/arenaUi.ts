@@ -16,22 +16,39 @@ export const FRAME_ITEMS = ['gold', 'silver', 'bronze'] as const;
 export type FrameItem = (typeof FRAME_ITEMS)[number];
 export const FLAME_ITEMS = ['rose', 'violet', 'blue', 'green'] as const;
 export type FlameItem = (typeof FLAME_ITEMS)[number];
-export type RewardKind = 'frame' | 'flame' | 'title';
+export type RewardKind = 'banner' | 'frame' | 'flame' | 'title';
 
-/** Every customization that can be won. Must match arena_award() in the database. */
+/** Every customization besides the monthly banners. Must match arena_award() in the database. */
 export const ARENA_ITEMS: { kind: RewardKind; item: string; label: MessageKey; how: MessageKey }[] = [
   { kind: 'frame', item: 'gold', label: 'arena.item.frame.gold', how: 'arena.how.first' },
   { kind: 'frame', item: 'silver', label: 'arena.item.frame.silver', how: 'arena.how.second' },
-  { kind: 'frame', item: 'bronze', label: 'arena.item.frame.bronze', how: 'arena.how.tenth' },
-  { kind: 'flame', item: 'rose', label: 'arena.item.flame.rose', how: 'arena.how.top3.general' },
-  { kind: 'flame', item: 'violet', label: 'arena.item.flame.violet', how: 'arena.how.top3.quant' },
-  { kind: 'flame', item: 'blue', label: 'arena.item.flame.blue', how: 'arena.how.top3.ib' },
-  { kind: 'flame', item: 'green', label: 'arena.item.flame.green', how: 'arena.how.top3.pe' },
+  { kind: 'frame', item: 'bronze', label: 'arena.item.frame.bronze', how: 'arena.how.third' },
+  { kind: 'flame', item: 'rose', label: 'arena.item.flame.rose', how: 'arena.how.win.general' },
+  { kind: 'flame', item: 'violet', label: 'arena.item.flame.violet', how: 'arena.how.win.quant' },
+  { kind: 'flame', item: 'blue', label: 'arena.item.flame.blue', how: 'arena.how.win.ib' },
+  { kind: 'flame', item: 'green', label: 'arena.item.flame.green', how: 'arena.how.win.pe' },
   { kind: 'title', item: 'general', label: 'arena.item.title.general', how: 'arena.how.win.general' },
   { kind: 'title', item: 'quant', label: 'arena.item.title.quant', how: 'arena.how.win.quant' },
   { kind: 'title', item: 'ib', label: 'arena.item.title.ib', how: 'arena.how.win.ib' },
   { kind: 'title', item: 'pe', label: 'arena.item.title.pe', how: 'arena.how.win.pe' },
 ];
+
+export const RARITIES = ['new', 'rare', 'epic', 'legend'] as const;
+export type Rarity = (typeof RARITIES)[number];
+/** What the server knows about a banner. `month` is when it came out, as YYYY-MM. */
+export type BannerInfo = { month: string; owners: number; rarity: Rarity };
+
+const LOOK_KEYS: Record<string, MessageKey> = { cosmos: 'arena.look.cosmos', metal: 'arena.look.metal', skyline: 'arena.look.skyline' };
+/** Splits a banner id such as "cosmos-1" into look and place. */
+export function bannerParts(item: string): { look: string; place: number } {
+  const [look, place] = item.split('-');
+  return { look, place: Number(place) };
+}
+/** Name of a look. Looks that came out after this app version show their id, such as "Ocean". */
+export function lookName(look: string, t: (key: MessageKey) => string): string {
+  const key = LOOK_KEYS[look];
+  return key ? t(key) : look.charAt(0).toUpperCase() + look.slice(1);
+}
 
 export const itemLabel = (kind: string, item: string | null): MessageKey | undefined =>
   ARENA_ITEMS.find((x) => x.kind === kind && x.item === item)?.label;

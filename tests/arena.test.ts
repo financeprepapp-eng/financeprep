@@ -1,12 +1,12 @@
 // Arena: question templates, server logic and app side. The database rules are tested in
 // supabase/tests/arena_test.sql.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { FLAGS } from '../src/config/flags';
 import { DICTIONARIES } from '../src/i18n/ui';
-import { ARENA_ITEMS, ARENA_QUIZZES, arenaErrorKey, beatenPercent, QUESTION_COUNT, QUESTION_MS, timeLeft } from '../src/lib/arenaUi';
+import { ARENA_ITEMS, ARENA_QUIZZES, arenaErrorKey, bannerParts, beatenPercent, lookName, QUESTION_COUNT, QUESTION_MS, timeLeft } from '../src/lib/arenaUi';
 import { buildQuestion, formatter, QUIZ_IDS, type RandomInt } from '../supabase/functions/_shared/arena/lib';
 import { rollName } from '../supabase/functions/_shared/arena/names';
 import { ArenaError, createArena, PER_MINUTE, type ArenaDb } from '../supabase/functions/_shared/arena/service';
@@ -205,6 +205,8 @@ describe('arena service', () => {
       { action: 'profile', figure: '../x' },
       { action: 'profile', visible: 'yes' },
       { action: 'equip', kind: 'score', item: 'gold' },
+      { action: 'proof' },
+      { action: 'proof', name: 'x'.repeat(41) },
       { action: 'equip', kind: 'frame', item: { a: 1 } },
     ])
       assert.equal(await code(arena('u', body)), 'bad_request', JSON.stringify(body));
@@ -222,6 +224,7 @@ describe('arena service', () => {
     assert.equal(await code(createArena(fakeDb({}, { arena_hit: () => false }).db)('u', { action: 'state' })), 'rate_minute');
     assert.equal(await code(createArena(fakeDb({}, { arena_start: () => [{ status: 'age' }] }).db)('u', { action: 'start', quiz: 'pe' })), 'age');
     assert.equal(await code(createArena(fakeDb({}, { arena_equip: () => false }).db)('u', { action: 'equip', kind: 'frame', item: 'gold' })), 'not_won');
+    assert.equal(await code(createArena(fakeDb({}, { arena_proof: () => null }).db)('u', { action: 'proof', name: 'Vega Fox 28' })), 'not_found');
     assert.ok(PER_MINUTE >= 2 * QUESTIONS + 10);
   });
 
@@ -251,6 +254,15 @@ describe('arena app side', () => {
     assert.equal(QUESTION_COUNT, QUESTIONS);
     assert.ok(sql.includes(`${QUESTION_MS} -`));
     for (const x of ARENA_ITEMS) assert.ok(x.kind === 'title' ? QUIZ_IDS.includes(x.item as never) : sql.includes(`'${x.item}'`), x.item);
+    // Every look that the server can hand out has its three pictures in this app version.
+    const looks = [...sql.match(/insert into public\.arena_looks \(look\) values ([^;]+);/)![1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+    assert.ok(looks.length >= 3);
+    for (const look of looks) {
+      for (const n of [1, 2, 3]) assert.ok(existsSync(new URL(`../assets/arena/${look}-${n}.webp`, import.meta.url)), `${look}-${n}`);
+      assert.notEqual(lookName(look, (k) => k), look, look);
+    }
+    assert.equal(lookName('ocean', (k) => k), 'Ocean');
+    assert.deepEqual(bannerParts('cosmos-1'), { look: 'cosmos', place: 1 });
   });
 
   it('translates the error codes a player can run into', () => {

@@ -4,13 +4,14 @@ import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { ArenaErrorCard, PlayerAvatar, QUIZ_ICON, quizColor } from '@/components/arena';
+import { ArenaBanner, ArenaErrorCard, PlayerAvatar, QUIZ_ICON, quizColor } from '@/components/arena';
 import { Confetti } from '@/components/effects';
+import { CREW_RATIO, Sprite, type CrewId } from '@/components/Sprite';
 import { Button, Card, FadeIn, IconBadge, PopIn, Screen, Text, tap } from '@/components/ui';
 import { FLAGS } from '@/config/flags';
 import { useT } from '@/i18n';
 import { equip, getArena, markRewardsSeen, type ArenaState, type QuizState } from '@/lib/arena';
-import { itemLabel, timeLeft } from '@/lib/arenaUi';
+import { bannerParts, itemLabel, lookName, timeLeft } from '@/lib/arenaUi';
 import { useAuth } from '@/lib/auth';
 import { useSoundOnMount } from '@/lib/sounds';
 import { useTabBarInset } from '@/lib/tabInset';
@@ -84,10 +85,25 @@ function ArenaHome() {
 
         <Card style={styles.card}>
           <Text variant="h3">{t('arena.prizesTitle')}</Text>
+          {state && (
+            <>
+              <ArenaBanner item={`${state.look}-1`} />
+              <View style={styles.row}>
+                {[2, 3].map((n) => (
+                  <View key={n} style={styles.flex}>
+                    <ArenaBanner item={`${state.look}-${n}`} still />
+                  </View>
+                ))}
+              </View>
+              <Text variant="bodyBold">
+                {lookName(state.look, t)}: {t('arena.bannerOnly')}
+              </Text>
+            </>
+          )}
           <Text color={colors.textMuted}>{t('arena.prizesText')}</Text>
         </Card>
       </ScrollView>
-      {!!state?.news.length && <News news={state.news} onClose={closeNews} />}
+      {!!state?.news.length && <News news={state.news} figure={state.player?.figure ?? 'bix'} onClose={closeNews} />}
     </Screen>
   );
 }
@@ -104,7 +120,7 @@ function PlayerCard({ player }: { player: NonNullable<ArenaState['player']> }) {
         router.push('/arena/player');
       }}
       style={({ pressed }) => [styles.player, pressed && styles.pressed]}>
-      <PlayerAvatar figure={player.figure} frame={player.frame} size={56} still />
+      <PlayerAvatar figure={player.figure} frame={player.frame} size={56} still crown={player.crown} />
       <View style={styles.flex}>
         <Text variant="h3">{player.name}</Text>
         <Text variant="small" color={colors.textMuted}>
@@ -155,16 +171,24 @@ function QuizCard({ q }: { q: QuizState }) {
   );
 }
 
-function News({ news, onClose }: { news: ArenaState['news']; onClose: (putOn: boolean) => void }) {
+function News({ news, figure, onClose }: { news: ArenaState['news']; figure: CrewId; onClose: (putOn: boolean) => void }) {
   const t = useT();
   useSoundOnMount('levelUp');
+  const banner = news.find((x) => x.kind === 'banner');
   const quizzes = news.filter((x, i) => news.findIndex((y) => y.quiz === x.quiz) === i);
   return (
     <Modal transparent animationType="fade" onRequestClose={() => onClose(false)}>
       <View style={styles.backdrop}>
         <Confetti />
         <PopIn style={styles.dialog}>
-          <Ionicons name="trophy" size={56} color={colors.gold} />
+          {banner ? (
+            <View style={styles.wide}>
+              <ArenaBanner item={banner.item} />
+              <Sprite play={[{ clip: `${figure}-cheer` }]} style={styles.cheer} />
+            </View>
+          ) : (
+            <Ionicons name="trophy" size={56} color={colors.gold} />
+          )}
           <Text variant="title" style={styles.center}>
             {t('arena.wonTitle')}
           </Text>
@@ -177,7 +201,7 @@ function News({ news, onClose }: { news: ArenaState['news']; onClose: (putOn: bo
             const label = itemLabel(x.kind, x.item);
             return (
               <Text key={`${x.quiz}-${x.kind}`} variant="bodyBold" style={styles.center}>
-                {label ? t(label) : x.item}
+                {label ? t(label) : t('arena.bannerName', { look: lookName(bannerParts(x.item).look, t), n: x.place })}
               </Text>
             );
           })}
@@ -210,6 +234,7 @@ const styles = themed(() => StyleSheet.create({
   pressed: { opacity: 0.8 },
   backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, backgroundColor: 'rgba(5,10,25,0.72)' },
   dialog: { width: '100%', maxWidth: 380, alignItems: 'center', gap: spacing.md, padding: spacing.xl, borderRadius: radius.lg, backgroundColor: colors.surface },
+  cheer: { position: 'absolute', left: -spacing.md, bottom: -spacing.sm, height: '100%', aspectRatio: CREW_RATIO },
   wide: { alignSelf: 'stretch' },
   center: { textAlign: 'center' },
 }));
