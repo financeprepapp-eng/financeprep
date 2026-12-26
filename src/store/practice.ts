@@ -83,7 +83,10 @@ export function pathOrder(path: PathId, opts: PathOptions & { branch?: BranchId 
     ...(opts.skipFoundations ? [trunk[1], trunk[0]] : trunk),
     ...branches.filter((b) => !opts.branch || b.key === opts.branch),
   ];
-  return sections.flatMap((s) => s.units.flatMap((u) => u.lessons.map((l) => l.id)));
+  const ids = sections.flatMap((s) => s.units.flatMap((u) => u.lessons.map((l) => l.id)));
+  // Known lessons stay available at the very end, as optional refreshers.
+  const known = opts.known;
+  return known ? [...ids.filter((id) => !known.has(id)), ...ids.filter((id) => known.has(id))] : ids;
 }
 
 /**

@@ -30,7 +30,7 @@ export const privacy: LegalDoc = {
     {
       heading: 'Data stored only on your device',
       body: [
-        'Your onboarding answers (goal, level, chosen paths, daily goal), your practice plan, progress, mistakes queue, language and reminder settings are saved on your device. Daily reminders are local notifications scheduled by your device; we do not receive a push token.',
+        'Your onboarding answers (goal, level, chosen paths, previous career, daily goal), your practice plan, progress, mistakes queue, language and reminder settings are saved on your device. Daily reminders are local notifications scheduled by your device; we do not receive a push token.',
         'During sign-up we ask for your year of birth to check the minimum age. It is checked on your device and not stored or sent anywhere.',
       ],
     },
