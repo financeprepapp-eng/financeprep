@@ -57,7 +57,8 @@
     "test:db": "bash supabase/tests/run.sh",
     "interview:chat": "tsx scripts/interview-chat.ts",
     "interview:prompts": "tsx scripts/interview-prompts.ts",
-    "eval:interview": "tsx scripts/eval-interview.ts"
+    "eval:interview": "tsx scripts/eval-interview.ts",
+    "eas-build-pre-install": "node scripts/check-build-env.mjs"
   },
   "private": true
 }

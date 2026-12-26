@@ -7,7 +7,7 @@ import { Glass } from '@/components/Glass';
 import { Confetti, CountUp, GlowPulse, SparkleBurst } from '@/components/effects';
 import { ExerciseView, exerciseHint, type AnswerState } from '@/components/exercises';
 import { Button, Chip, FadeIn, PopIn, ProgressBar, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
-import { OFFER, sprintMode } from '@/config/offer';
+import { OFFER, sprintMode, testBuild } from '@/config/offer';
 import { getLesson, type Exercise, type Lesson } from '@/content';
 import { adaptLesson, needsFullLesson } from '@/content/backgrounds';
 import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
@@ -15,6 +15,7 @@ import { dayKey } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
 import { usePremium } from '@/lib/premium';
+import { purchasesAvailable } from '@/lib/purchases';
 import { dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
 import { colors, ink, radius, shade, shadow, spacing, themed } from '@/theme';
 
@@ -62,7 +63,7 @@ export default function LessonScreen() {
   // Sprint offer: free users get OFFER.freeLessons lessons. The first lesson in onboarding
   // and the review queue are always free.
   const blocked =
-    sprintMode && !isReview && onboarding !== '1' && !alreadyDone && !premium.loading && !premium.active && completedCount >= OFFER.freeLessons;
+    sprintMode && !(testBuild && !purchasesAvailable) && !isReview && onboarding !== '1' && !alreadyDone && !premium.loading && !premium.active && completedCount >= OFFER.freeLessons;
   useEffect(() => {
     if (blocked) router.replace({ pathname: '/paywall', params: { from: 'limit' } });
   }, [blocked]);

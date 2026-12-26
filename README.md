@@ -62,9 +62,10 @@ Limits (in `index.ts`): 8 answers per interview, 1 interview per month on free, 
 
 ## Builds (EAS)
 
-`eas.json` has three profiles: `development` (dev client, needed for real purchases), `preview` (internal testers) and `production` (stores).
+`eas.json` has four profiles: `development` (dev client, needed for real purchases), `preview` (internal testers, installed by link), `testflight` (store build for TestFlight only; no free-lesson limit while RevenueCat is not set up) and `production` (stores).
 
 ```bash
-npx eas login
-npx eas build --profile development --platform ios
+npx eas-cli@latest build --platform ios --profile testflight --auto-submit
 ```
+
+Every build needs `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as an EAS environment variable; `scripts/check-build-env.mjs` stops the build without it. Full steps (German): [docs/TestFlight.md](docs/TestFlight.md).
