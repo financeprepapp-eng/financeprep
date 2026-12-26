@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { StatPill } from '@/components/ui';
 import { dayKey } from '@/lib/date';
@@ -17,7 +18,13 @@ export function StatsBar() {
 
   return (
     <View style={styles.row}>
-      <StatPill icon="flame" color={colors.streak} active={streak > 0} value={streak} label={t('stats.streak', { n: streak })} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('stats.streak', { n: streak })}. ${t('streak.open')}`}
+        hitSlop={{ top: 8, bottom: 8 }}
+        onPress={() => router.push('/streak')}>
+        <StatPill icon="flame" color={colors.streak} active={streak > 0} value={streak} label={t('stats.streak', { n: streak })} />
+      </Pressable>
       <StatPill icon="flash" color={colors.xp} value={xp} label={t('stats.xp', { n: xp })} />
       <StatPill
         icon={goalDone ? 'trophy' : 'trophy-outline'}

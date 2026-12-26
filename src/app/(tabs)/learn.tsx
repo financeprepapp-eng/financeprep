@@ -11,6 +11,7 @@ import { getPath, isUnlocked, nextLesson, pathProgress, sectionsFor, type Sectio
 import { knownLessons, lessonMode } from '@/content/backgrounds';
 import { useLocale, useT } from '@/i18n';
 import { dayKey } from '@/lib/date';
+import { useStreakPrompts } from '@/lib/streakPrompts';
 import { useTabBarInset } from '@/lib/tabInset';
 import { dueMistakes, planDay, useProgress } from '@/store/progress';
 import { colors, pathColors, radius, shade, sheen, shadow, spacing, themed } from '@/theme';
@@ -19,6 +20,7 @@ import { colors, pathColors, radius, shade, sheen, shadow, spacing, themed } fro
 const ZIGZAG = [0, 40, 60, 40, 0, -40, -60, -40];
 
 export default function Learn() {
+  useStreakPrompts();
   const paths = useProgress((s) => s.paths);
   const activePath = useProgress((s) => s.activePath) ?? paths[0];
   const setActivePath = useProgress((s) => s.setActivePath);
