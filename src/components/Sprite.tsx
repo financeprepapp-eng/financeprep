@@ -13,6 +13,8 @@ const CLIPS = {
   'flame-frozen': require('../../assets/streak/flame-frozen.webp'),
   'flame-blue': require('../../assets/streak/flame-blue.webp'),
   'flame-violet': require('../../assets/streak/flame-violet.webp'),
+  'flame-green': require('../../assets/streak/flame-green.webp'),
+  'flame-rose': require('../../assets/streak/flame-rose.webp'),
   'bix-idle': require('../../assets/streak/bix-idle.webp'),
   'bix-cheer': require('../../assets/streak/bix-cheer.webp'),
   'bix-sad': require('../../assets/streak/bix-sad.webp'),
@@ -40,9 +42,10 @@ export const CREW_RATIO = 320 / 347;
 /**
  * Plays a sequence once, then keeps looping its last clip. Decorative, so hidden from screen readers.
  * With reduce motion it shows the last clip as a still image. Give it a new `key` to play again.
+ * `still` does the same on purpose, for long lists.
  */
-export function Sprite({ play, style }: { play: Sequence; style?: StyleProp<ImageStyle> }) {
-  const reduced = useReducedMotion();
+export function Sprite({ play, style, still }: { play: Sequence; style?: StyleProp<ImageStyle>; still?: boolean }) {
+  const reduced = useReducedMotion() || !!still;
   const [step, setStep] = useState(0);
   const last = play.length - 1;
   const at = reduced ? last : Math.min(step, last);

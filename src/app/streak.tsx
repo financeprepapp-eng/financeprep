@@ -8,9 +8,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CREW_RATIO, Sprite, type Clip, type CrewId, type Sequence } from '@/components/Sprite';
 import { Confetti } from '@/components/effects';
 import { Button, FadeIn, PopIn, Text, nativeDriver } from '@/components/ui';
+import { FLAGS } from '@/config/flags';
 import { nextLesson } from '@/content';
 import { knownLessons } from '@/content/backgrounds';
 import { useT, type MessageKey } from '@/i18n';
+import { ARENA_FLAMES } from '@/lib/arenaUi';
 import { dayKey } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
@@ -26,6 +28,7 @@ import {
   type FlameTier,
   type WeekDay,
 } from '@/store/progress';
+import { useArenaLook } from '@/store/arena';
 
 // Streak moments. `scene` picks one:
 //   plus       after the first lesson of the day        freeze     a freeze covered missed days
@@ -71,6 +74,9 @@ export default function StreakScreen() {
   const freezes = freezesOf(streak);
   const week = useMemo(() => streakWeek(streak, lessonsDone ?? {}, dayKey()), [streak, lessonsDone]);
   const tier = flameTier(days);
+  // A flame colour won in the Arena replaces the one of the streak length.
+  const worn = useArenaLook((s) => s.flame);
+  const flameClip = (FLAGS.arena && worn && ARENA_FLAMES[worn]) || FLAME[tier];
 
   const flame = Math.min(width * 0.62, height * 0.27);
   const crewH = Math.min(236, height * 0.27);
@@ -129,7 +135,7 @@ export default function StreakScreen() {
     const say = days === 1 ? 'streak.sayFirst' : days === 7 ? 'streak.sayWeek' : SAY[days % SAY.length];
     top = (
       <>
-        <Sprite play={[{ clip: 'flame-start', ms: 1650 }, { clip: FLAME[tier] }]} style={{ width: flame, height: flame }} />
+        <Sprite play={[{ clip: 'flame-start', ms: 1650 }, { clip: flameClip }]} style={{ width: flame, height: flame }} />
         <CountStep from={Math.max(0, days - 1)} to={days} delay={500} render={(n) => big(n)} />
         {label(days === 1 ? t('lesson.streakStarted') : t('streak.days'))}
         {weekRow}
@@ -146,7 +152,7 @@ export default function StreakScreen() {
   } else if (scene === 'status') {
     top = (
       <>
-        <Sprite play={[{ clip: days ? FLAME[tier] : 'flame-risk' }]} style={{ width: flame, height: flame }} />
+        <Sprite play={[{ clip: days ? flameClip : 'flame-risk' }]} style={{ width: flame, height: flame }} />
         {big(days)}
         {label(t('streak.days'))}
         {weekRow}
@@ -158,7 +164,7 @@ export default function StreakScreen() {
     top = (
       <>
         <Sprite
-          play={[{ clip: FLAME[tier], ms: 900 }, { clip: 'flame-freeze', ms: 1250 }, { clip: 'flame-frozen' }]}
+          play={[{ clip: flameClip, ms: 900 }, { clip: 'flame-freeze', ms: 1250 }, { clip: 'flame-frozen' }]}
           style={{ width: flame, height: flame }}
         />
         {big(days, 72)}
@@ -186,7 +192,7 @@ export default function StreakScreen() {
     top = (
       <>
         <Burst>
-          <Sprite play={[{ clip: before, ms: 1100 }, { clip: FLAME[tier] }]} style={{ width: flame, height: flame }} />
+          <Sprite play={[{ clip: before, ms: 1100 }, { clip: flameClip }]} style={{ width: flame, height: flame }} />
         </Burst>
         <CountStep from={Math.max(0, days - 1)} to={days} delay={1100} render={(n) => big(n)} />
         <FadeIn delay={1300}>{label(t(tier === 'fire' || days >= 365 ? 'streak.milestone' : tier === 'blue' ? 'streak.milestoneBlue' : 'streak.milestoneViolet'))}</FadeIn>

@@ -12,6 +12,9 @@ verify_jwt = true
 [functions.interview]
 verify_jwt = true
 
+[functions.arena]
+verify_jwt = true
+
 # Auth hardening. This file configures the local stack; mirror these values in the
 # hosted project under Authentication > Providers / Rate Limits / Attack Protection.
 [auth]

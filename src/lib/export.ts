@@ -1,5 +1,7 @@
 import { Platform, Share } from 'react-native';
 
+import { FLAGS } from '@/config/flags';
+
 import { supabase } from './supabase';
 
 /**
@@ -11,14 +13,22 @@ export async function collectMyData(): Promise<string> {
   if (authError || !auth.user) throw authError ?? new Error('Not signed in');
   const id = auth.user.id;
 
-  const [profile, lessons, sessions, messages, usage] = await Promise.all([
+  const [profile, lessons, sessions, messages, usage, ...arena] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', id).maybeSingle(),
     supabase.from('lesson_progress').select('*').eq('user_id', id),
     supabase.from('interview_sessions').select('*').eq('user_id', id),
     supabase.from('interview_messages').select('*').eq('user_id', id).order('id'),
     supabase.from('ai_usage').select('*').eq('user_id', id),
+    // The Arena tables exist on the server only once the Arena is switched on.
+    ...(FLAGS.arena
+      ? [
+          supabase.from('arena_players').select('*').eq('user_id', id),
+          supabase.from('arena_attempts').select('id, round_id, score, correct, ms, started_at, finished_at').eq('user_id', id),
+          supabase.from('arena_rewards').select('*').eq('user_id', id),
+        ]
+      : []),
   ]);
-  const failed = [profile, lessons, sessions, messages, usage].find((r) => r.error);
+  const failed = [profile, lessons, sessions, messages, usage, ...arena].find((r) => r.error);
   if (failed?.error) throw failed.error;
 
   return JSON.stringify(
@@ -30,6 +40,7 @@ export async function collectMyData(): Promise<string> {
       interview_sessions: sessions.data,
       interview_messages: messages.data,
       ai_usage: usage.data,
+      ...(FLAGS.arena ? { arena_player: arena[0].data, arena_attempts: arena[1].data, arena_rewards: arena[2].data } : {}),
       note: 'Progress you made as a guest and your settings are stored only on your device and are not included.',
     },
     null,

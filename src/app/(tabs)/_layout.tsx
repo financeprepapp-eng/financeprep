@@ -4,6 +4,7 @@ import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Platform, StyleSheet, type ColorValue } from 'react-native';
 
 import { Glass, useGlass } from '@/components/Glass';
+import { isEnabled } from '@/config/flags';
 import { useReducedMotion } from '@/lib/motion';
 import { useT } from '@/i18n';
 import { colors } from '@/theme';
@@ -41,6 +42,11 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
       }}>
       <Tabs.Screen name="learn" options={{ title: t('tabs.learn'), tabBarIcon: icon('graduationcap.fill', 'school', 'school-outline') }} />
+      {/* href null hides the tab while the Arena is switched off. */}
+      <Tabs.Screen
+        name="arena"
+        options={{ title: t('tabs.arena'), tabBarIcon: icon('trophy.fill', 'trophy', 'trophy-outline'), href: isEnabled('arena') ? undefined : null }}
+      />
       <Tabs.Screen name="interview" options={{ title: t('tabs.interview'), tabBarIcon: icon('bubble.left.and.bubble.right.fill', 'chatbubbles', 'chatbubbles-outline') }} />
       <Tabs.Screen name="profile" options={{ title: t('tabs.profile'), tabBarIcon: icon('person.crop.circle.fill', 'person-circle', 'person-circle-outline') }} />
     </Tabs>
