@@ -2,6 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Reanimated, {
+  FadeInRight,
+  useAnimatedStyle,
+  useReducedMotion as useReducedMotionUI,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { Glass } from '@/components/Glass';
 import { Confetti, CountUp, GlowPulse, SparkleBurst } from '@/components/effects';
@@ -9,6 +17,7 @@ import { ExerciseView, exerciseHint, type AnswerState } from '@/components/exerc
 import { Button, Chip, FadeIn, PopIn, ProgressBar, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
 import { OFFER, sprintMode } from '@/config/offer';
 import { getLesson, type Exercise, type Lesson } from '@/content';
+import { adaptLesson, needsFullLesson } from '@/content/backgrounds';
 import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
 import { dayKey } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
@@ -66,8 +75,18 @@ export default function LessonScreen() {
     if (blocked) router.replace({ pathname: '/paywall', params: { from: 'limit' } });
   }, [blocked]);
 
+  // Shorter for people who know the topic from their career. A finished lesson replays in full.
+  const [adapted] = useState(() => {
+    if (!found) return null;
+    const s = useProgress.getState();
+    return adaptLesson(found.lesson, isReview || alreadyDone ? null : s.plan.background, s.diagnostic?.weak);
+  });
+  // Too many misses in a shortened lesson bring the left-out exercises back.
+  const [extendedAt, setExtendedAt] = useState<number | null>(null);
+  const full = extendedAt !== null;
+
   // Wrong answers go back into the queue until answered right, like Duolingo.
-  const [queue, setQueue] = useState<Exercise[]>(() => found?.lesson.exercises ?? []);
+  const [queue, setQueue] = useState<Exercise[]>(() => adapted?.exercises ?? []);
   const [pos, setPos] = useState(0);
   const [answer, setAnswer] = useState<AnswerState>({ canCheck: false, correct: false });
   const [checked, setChecked] = useState(false);
@@ -75,28 +94,29 @@ export default function LessonScreen() {
   const firstTryWrong = useRef(new Set<string>());
   const doneCount = useRef(0);
   const [combo, setCombo] = useState(0);
+  const [flash, setFlash] = useState<{ n: number; ok: boolean }>({ n: 0, ok: true });
   const shake = useRef(new Animated.Value(0)).current;
   const reduced = useReducedMotion();
 
   if (isReview && found && found.lesson.exercises.length === 0) {
     return (
-      <Screen style={styles.center}>
+      <Screen area="lesson" style={styles.center}>
         <Text>{t('lesson.reviewEmpty')}</Text>
         <Button title={t('common.back')} onPress={() => router.back()} />
       </Screen>
     );
   }
 
-  if (!found || blocked) {
+  if (!found || !adapted || blocked) {
     return (
-      <Screen style={styles.center}>
+      <Screen area="lesson" style={styles.center}>
         <Text>{t('lesson.notFound')}</Text>
         <Button title={t('common.back')} onPress={() => router.back()} />
       </Screen>
     );
   }
 
-  const total = found.lesson.exercises.length;
+  const total = adapted.exercises.length + (full ? adapted.rest.length : 0);
   const exercise = queue[pos];
 
   if (result) return <Complete result={result} title={found.lesson.title} onboarding={onboarding === '1'} />;
@@ -104,6 +124,7 @@ export default function LessonScreen() {
   const check = () => {
     setChecked(true);
     buzz(answer.correct);
+    setFlash((f) => ({ n: f.n + 1, ok: answer.correct }));
     // Feed the mistake queue. A right answer only counts if it was right the first time.
     if (!answer.correct) recordAnswer(exercise.id, lessonOf(exercise.id), false);
     else if (!firstTryWrong.current.has(exercise.id)) recordAnswer(exercise.id, lessonOf(exercise.id), true);
@@ -112,7 +133,9 @@ export default function LessonScreen() {
       setCombo((c) => c + 1);
     } else {
       firstTryWrong.current.add(exercise.id);
-      setQueue((q) => [...q, exercise]);
+      const extend = !full && needsFullLesson(adapted, firstTryWrong.current);
+      if (extend) setExtendedAt(pos);
+      setQueue((q) => [...q, ...(extend ? adapted.rest : []), exercise]);
       setCombo(0);
       shake.setValue(0);
       if (!reduced) Animated.sequence(
@@ -136,7 +159,7 @@ export default function LessonScreen() {
   };
 
   return (
-    <Screen>
+    <Screen area="lesson">
       <View style={styles.top}>
         <Pressable
           accessibilityRole="button"
@@ -160,29 +183,31 @@ export default function LessonScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
-        <FadeIn key={`${exercise.id}-${pos}-head`} style={styles.head}>
+        <Reanimated.View key={`${exercise.id}-${pos}-head`} entering={FadeInRight.duration(300)} style={styles.head}>
           <View style={styles.hintRow}>
             <Chip
               label={t(exerciseHint[exercise.type])}
               icon={HINT_ICON[exercise.type]}
               color={colors.primary}
             />
+            {adapted.kind === 'review' && !full && <Chip label={t('lesson.quickCheck')} icon="flash" color={colors.xp} />}
             {firstTryWrong.current.has(exercise.id) && !checked && (
               <Chip label={t('lesson.tryAgain')} icon="refresh" color={colors.streak} />
             )}
           </View>
           <Text variant="h2">{exercise.prompt}</Text>
-        </FadeIn>
+        </Reanimated.View>
         {/* key resets local state when the same exercise comes back */}
         <Animated.View style={{ transform: [{ translateX: shake }] }}>
-          <FadeIn key={`${exercise.id}-${pos}`} delay={80}>
+          <Reanimated.View key={`${exercise.id}-${pos}`} entering={FadeInRight.delay(70).duration(320)}>
             <ExerciseView exercise={exercise} locked={checked} onChange={setAnswer} />
-          </FadeIn>
+          </Reanimated.View>
         </Animated.View>
       </ScrollView>
 
+      <Flash n={flash.n} ok={flash.ok} />
       {checked ? (
-        <Feedback correct={answer.correct} explanation={exercise.explanation} onNext={next} />
+        <Feedback correct={answer.correct} explanation={exercise.explanation} note={extendedAt === pos ? t('lesson.fullAgain') : undefined} onNext={next} />
       ) : (
         <View style={styles.footer}>
           <Button title={t('lesson.check')} disabled={!answer.canCheck} onPress={check} />
@@ -192,9 +217,26 @@ export default function LessonScreen() {
   );
 }
 
+/** Brief full-screen wash in green or red when an answer is checked. Skipped with reduce motion. */
+function Flash({ n, ok }: { n: number; ok: boolean }) {
+  const o = useSharedValue(0);
+  const reduced = useReducedMotionUI();
+  useEffect(() => {
+    if (!n || reduced) return;
+    o.value = withSequence(withTiming(1, { duration: 90 }), withTiming(0, { duration: 520 }));
+  }, [n, reduced, o]);
+  const style = useAnimatedStyle(() => ({ opacity: o.value * 0.16 }));
+  return (
+    <Reanimated.View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { backgroundColor: ok ? colors.success : colors.danger }, style]}
+    />
+  );
+}
+
 const PRAISE: MessageKey[] = ['lesson.praise1', 'lesson.praise2', 'lesson.praise3', 'lesson.praise4', 'lesson.praise5'];
 
-function Feedback({ correct, explanation, onNext }: { correct: boolean; explanation: string; onNext: () => void }) {
+function Feedback({ correct, explanation, note, onNext }: { correct: boolean; explanation: string; note?: string; onNext: () => void }) {
   const t = useT();
   const slide = useRef(new Animated.Value(0)).current;
   const titleKey = useMemo(() => (correct ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'lesson.notQuite'), [correct]);
@@ -230,6 +272,11 @@ function Feedback({ correct, explanation, onNext }: { correct: boolean; explanat
         <Text variant="small" color={fg}>
           {explanation}
         </Text>
+        {note && (
+          <Text variant="bodyBold" color={fg}>
+            {note}
+          </Text>
+        )}
         <Button title={t('common.continue')} kind={correct ? 'success' : 'danger'} onPress={onNext} />
       </Glass>
     </Animated.View>
@@ -248,7 +295,7 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
     haptics.success();
   }, []);
   return (
-    <Screen style={styles.complete}>
+    <Screen area="lesson" glow style={styles.complete}>
       <Confetti count={perfect ? 48 : 30} />
       <View style={styles.completeBody}>
         <PopIn>
@@ -353,7 +400,7 @@ const styles = themed(() => StyleSheet.create({
   body: { padding: spacing.xl, paddingTop: spacing.md, gap: spacing.xl },
   head: { gap: spacing.md },
   hintRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  footer: { padding: spacing.xl, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
+  footer: { padding: spacing.xl, paddingTop: spacing.lg },
   feedback: {
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,

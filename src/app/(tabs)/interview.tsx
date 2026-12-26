@@ -30,7 +30,7 @@ export default function Interview() {
   const ordered = [...getPaths(locale)].sort((a, b) => Number(myPaths.includes(b.id)) - Number(myPaths.includes(a.id)));
 
   return (
-    <Screen edges={['top']}>
+    <Screen area="interview" edges={['top']}>
       <ScrollView contentContainerStyle={[styles.content, inset ? { paddingBottom: inset + 64 } : null]}>
         <View style={styles.hero}>
           <IconBadge name="sparkles" color={colors.navySoft} size={52} />

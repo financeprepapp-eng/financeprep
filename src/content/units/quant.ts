@@ -19,8 +19,8 @@ export const QUANT_UNITS: Unit[] = [
         ),
         mc(
           'What is the probability of at least one six in four rolls of a die?',
-          ['About 0.52', 'About 0.67', 'Exactly 0.5', 'About 0.17'],
-          0,
+          ['About 0.67', 'About 0.52', 'Exactly 0.5', 'About 0.17'],
+          1,
           'Use the complement: 1 − (5/6)⁴ ≈ 1 − 0.482 = 0.518.'
         ),
         num('In how many ways can you arrange 5 different books on a shelf?', 120, '5! = 5 × 4 × 3 × 2 × 1 = 120.'),
@@ -29,8 +29,8 @@ export const QUANT_UNITS: Unit[] = [
         num('How many different 3-letter codes can you make from 26 letters if letters may repeat?', 17576, '26 × 26 × 26 = 17,576.'),
         mc(
           'You draw one card from a standard 52-card deck. What is the probability it is a heart or a king?',
-          ['16/52', '17/52', '13/52', '4/52'],
-          0,
+          ['13/52', '17/52', '16/52', '4/52'],
+          2,
           '13 hearts + 4 kings − 1 king of hearts counted twice = 16. So 16/52 ≈ 0.31.'
         ),
         match(
@@ -70,8 +70,8 @@ export const QUANT_UNITS: Unit[] = [
         ),
         mc(
           'A and B are independent. What is P(A and B)?',
-          ['P(A) × P(B)', 'P(A) + P(B)', 'P(A) / P(B)', 'P(A) + P(B) − 1'],
-          0,
+          ['P(A) + P(B) − 1', 'P(A) + P(B)', 'P(A) / P(B)', 'P(A) × P(B)'],
+          3,
           'That is the definition of independence.'
         ),
         num(
@@ -129,8 +129,8 @@ export const QUANT_UNITS: Unit[] = [
         ),
         mc(
           'Linearity of expectation says E[X + Y] = E[X] + E[Y]. When does it hold?',
-          ['Always, even if X and Y are dependent', 'Only if X and Y are independent', 'Only for normal distributions', 'Only for positive values'],
-          0,
+          ['Only for normal distributions', 'Only if X and Y are independent', 'Always, even if X and Y are dependent', 'Only for positive values'],
+          2,
           'This makes many interview puzzles easy: split the count into simple indicator variables.'
         ),
         num(
@@ -147,8 +147,8 @@ export const QUANT_UNITS: Unit[] = [
         ),
         mc(
           'You pick a random card from 1 to 10 and win that many dollars. What is a fair price to play?',
-          ['$5.50', '$5.00', '$10.00', '$6.00'],
-          0,
+          ['$6.00', '$5.00', '$10.00', '$5.50'],
+          3,
           'E = (1 + 2 + … + 10) / 10 = 55 / 10 = 5.5.'
         ),
         num(
@@ -186,8 +186,8 @@ export const QUANT_UNITS: Unit[] = [
         ),
         mc(
           'Which measure is most robust to outliers?',
-          ['Median', 'Mean', 'Variance', 'Range'],
-          0,
+          ['Mean', 'Median', 'Variance', 'Range'],
+          1,
           'One huge value moves the mean a lot but the median barely.'
         ),
         match(
@@ -204,8 +204,8 @@ export const QUANT_UNITS: Unit[] = [
         num('Data with variance 16. What is the standard deviation?', 4, 'Standard deviation = √variance = √16 = 4.', { tolerance: 0.001 }),
         mc(
           'You add 10 to every number in a data set. What happens to the standard deviation?',
-          ['It stays the same', 'It rises by 10', 'It rises by 100', 'It doubles'],
-          0,
+          ['It rises by 10', 'It stays the same', 'It rises by 100', 'It doubles'],
+          1,
           'Shifting all values moves the mean but not the spread.'
         ),
         num(
@@ -229,8 +229,8 @@ export const QUANT_UNITS: Unit[] = [
       lesson('q2-l2', 'Distributions', [
         mc(
           'About what share of a normal distribution lies within one standard deviation of the mean?',
-          ['68%', '50%', '95%', '99.7%'],
-          0,
+          ['99.7%', '50%', '95%', '68%'],
+          3,
           'The 68-95-99.7 rule: 1, 2 and 3 standard deviations.'
         ),
         num(
@@ -248,18 +248,18 @@ export const QUANT_UNITS: Unit[] = [
         mc(
           'What does the central limit theorem say?',
           [
-            'Averages of many independent draws are roughly normal',
-            'All data is normally distributed',
             'The mean equals the median',
+            'All data is normally distributed',
+            'Averages of many independent draws are roughly normal',
             'Variance always shrinks to zero',
           ],
-          0,
+          2,
           'That is why sample means and many test statistics are close to normal for large samples.'
         ),
         mc(
           'Which distribution counts the number of heads in 20 coin flips?',
-          ['Binomial', 'Normal', 'Uniform', 'Exponential'],
-          0,
+          ['Uniform', 'Normal', 'Binomial', 'Exponential'],
+          2,
           'A fixed number of independent yes/no trials with the same probability is binomial.'
         ),
         num(
@@ -292,8 +292,8 @@ export const QUANT_UNITS: Unit[] = [
         ),
         mc(
           'What is the standard deviation of the average of 100 independent draws, each with standard deviation 10?',
-          ['1', '10', '0.1', '100'],
-          0,
+          ['100', '10', '0.1', '1'],
+          3,
           'The standard error is σ / √n = 10 / √100 = 1.'
         ),
       ]),
@@ -308,8 +308,8 @@ export const QUANT_UNITS: Unit[] = [
         ),
         mc(
           'What is an eigenvector v of matrix A?',
-          ['A nonzero vector with Av = λv for some number λ', 'A row of A', 'A vector with length 1', 'The inverse of A'],
-          0,
+          ['A row of A', 'A nonzero vector with Av = λv for some number λ', 'A vector with length 1', 'The inverse of A'],
+          1,
           'A only stretches it. Eigenvectors of a covariance matrix are the principal components.'
         ),
         num('What is the dot product of (1, 2) and (3, −1)?', 1, '1×3 + 2×(−1) = 3 − 2 = 1.'),
@@ -371,12 +371,12 @@ export const QUANT_UNITS: Unit[] = [
         mc(
           'How should you approach “How many piano tuners are in Chicago?”',
           [
-            'Break it into estimable parts and multiply',
+            'Ask for internet access',
             'Refuse to guess',
             'Give a precise number immediately',
-            'Ask for internet access',
+            'Break it into estimable parts and multiply',
           ],
-          0,
+          3,
           'Population → households → share with pianos → tunings per year → tunings per tuner. State assumptions out loud.'
         ),
         num('Estimate √2 to two decimals.', 1.41, '1.41² = 1.9881 and 1.42² = 2.0164, so √2 ≈ 1.41.', { tolerance: 0.01 }),
@@ -384,8 +384,8 @@ export const QUANT_UNITS: Unit[] = [
         num('Estimate ln 2 to two decimals.', 0.69, 'ln 2 ≈ 0.693. It is why the rule of 70 (or 72) works.', { tolerance: 0.01 }),
         mc(
           'Roughly how many seconds are in a year?',
-          ['About 31.5 million', 'About 3 million', 'About 315 million', 'About 500,000'],
-          0,
+          ['About 315 million', 'About 3 million', 'About 31.5 million', 'About 500,000'],
+          2,
           '365 × 24 × 3,600 ≈ 31.5 million. A handy fact: about π × 10⁷.'
         ),
         num('Estimate 2¹⁰.', 1024, '2¹⁰ = 1,024, about one thousand. So 2²⁰ is about one million.'),
@@ -412,8 +412,8 @@ export const QUANT_UNITS: Unit[] = [
         num('How many trailing zeros does 25! have?', 6, 'Count factors of 5: 25/5 = 5, 25/25 = 1, total 6.'),
         mc(
           'Monty Hall: you pick door 1, the host opens a goat door. Should you switch?',
-          ['Yes, switching wins 2/3 of the time', 'No, it is 50/50', 'No, staying wins 2/3', 'It does not matter'],
-          0,
+          ['No, it is 50/50', 'Yes, switching wins 2/3 of the time', 'No, staying wins 2/3', 'It does not matter'],
+          1,
           'Your first pick is right 1/3 of the time. The host’s choice gives information, so the other door wins 2/3.'
         ),
         num(
@@ -428,8 +428,8 @@ export const QUANT_UNITS: Unit[] = [
         ),
         mc(
           'You have a 3-litre and a 5-litre jug and unlimited water. Can you measure exactly 4 litres?',
-          ['Yes', 'No', 'Only with a third jug', 'Only 1 litre is possible'],
-          0,
+          ['No', 'Yes', 'Only with a third jug', 'Only 1 litre is possible'],
+          1,
           'Fill 5, pour into 3 (2 left). Empty 3, pour the 2 in. Fill 5, top up the 3 (needs 1). 4 litres remain in the 5.'
         ),
         num(
@@ -474,8 +474,8 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         ),
         mc(
           'You are already very long. How should you adjust your quotes?',
-          ['Lower both bid and ask', 'Raise both bid and ask', 'Widen only the bid', 'Stop quoting forever'],
-          0,
+          ['Widen only the bid', 'Raise both bid and ask', 'Lower both bid and ask', 'Stop quoting forever'],
+          2,
           'Skewing down makes you more likely to sell and less likely to buy more.'
         ),
         mc(
@@ -498,8 +498,8 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         ),
         mc(
           'Which should make you quote a wider market?',
-          ['More uncertainty about fair value', 'More competition from other market makers', 'A smaller position', 'Lower volatility'],
-          0,
+          ['Lower volatility', 'More competition from other market makers', 'A smaller position', 'More uncertainty about fair value'],
+          3,
           'Width pays you for risk. More uncertainty or volatility means more risk per trade.'
         ),
         order(
@@ -509,8 +509,8 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         ),
         mc(
           'What is adverse selection for a market maker?',
-          ['Trading mostly with people who know more than you', 'Choosing the wrong stocks', 'Quoting too wide', 'Having too few clients'],
-          0,
+          ['Quoting too wide', 'Choosing the wrong stocks', 'Trading mostly with people who know more than you', 'Having too few clients'],
+          2,
           'Informed traders hit you when your price is wrong. Your average fill is worse than fair value.'
         ),
         num(
@@ -535,12 +535,12 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         mc(
           'What does the Kelly criterion tell you?',
           [
-            'Bet a bigger fraction when your edge is bigger, nothing when it is negative',
+            'Bet more after losses',
             'Always bet everything on positive EV',
             'Always bet the same amount',
-            'Bet more after losses',
+            'Bet a bigger fraction when your edge is bigger, nothing when it is negative',
           ],
-          0,
+          3,
           'For an even-money bet with win probability p, Kelly bets 2p − 1 of your bankroll.'
         ),
         num(
@@ -591,8 +591,8 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         num('Fair value is 50 and you want to quote 2 wide on each side. What is your ask?', 52, 'Bid 48, ask 52.', { tolerance: 0.001 }),
         mc(
           'You are asked for a market on something you know little about. What do you do?',
-          ['Quote wide, then tighten as you learn', 'Refuse to quote', 'Quote very tight to look confident', 'Quote only a bid'],
-          0,
+          ['Refuse to quote', 'Quote wide, then tighten as you learn', 'Quote very tight to look confident', 'Quote only a bid'],
+          1,
           'Width reflects uncertainty. Interviewers then trade with you and watch how you update.'
         ),
         order(
@@ -607,8 +607,8 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         num('Make a market on the sum of three fair dice. What is your fair value?', 10.5, '3 × 3.5 = 10.5.', { tolerance: 0.001 }),
         mc(
           'In a market-making game, the interviewer keeps selling to you at your bid. What should happen to your fair value?',
-          ['It should move down', 'It should move up', 'It should stay the same', 'You should stop quoting'],
-          0,
+          ['It should move up', 'It should move down', 'It should stay the same', 'You should stop quoting'],
+          1,
           'Repeated selling is information. Lower your estimate and your quotes.'
         ),
         match(
@@ -647,8 +647,8 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         ),
         mc(
           'A long straddle (long call and long put, same strike) profits when…',
-          ['The stock moves a lot in either direction', 'The stock stays still', 'Only the stock rises', 'Rates rise'],
-          0,
+          ['Only the stock rises', 'The stock stays still', 'The stock moves a lot in either direction', 'Rates rise'],
+          2,
           'It is a bet on volatility, not direction.'
         ),
         match(
@@ -681,14 +681,14 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         ),
         mc(
           'What is the most you can lose on a long call?',
-          ['The premium you paid', 'The strike price', 'Unlimited', 'Nothing'],
-          0,
+          ['Nothing', 'The strike price', 'Unlimited', 'The premium you paid'],
+          3,
           'The worst case is the option expiring worthless.'
         ),
         mc(
           'What is the most you can lose on a short (naked) call?',
-          ['Unlimited', 'The premium received', 'The strike price', 'Nothing'],
-          0,
+          ['Nothing', 'The premium received', 'The strike price', 'Unlimited'],
+          3,
           'The stock can rise without limit, and you must deliver it at the strike.'
         ),
         order(
@@ -712,14 +712,14 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         ),
         mc(
           'Implied volatility rises. What happens to call and put prices?',
-          ['Both rise', 'Both fall', 'Calls rise, puts fall', 'No change'],
-          0,
+          ['Both fall', 'Both rise', 'Calls rise, puts fall', 'No change'],
+          1,
           'More volatility means a fatter chance of big payoffs for both.'
         ),
         mc(
           'Generally, a longer time to expiry makes an option…',
-          ['More valuable', 'Less valuable', 'Worthless', 'Equal to intrinsic value'],
-          0,
+          ['Worthless', 'Less valuable', 'More valuable', 'Equal to intrinsic value'],
+          2,
           'More time, more chance to finish in the money (with a few exceptions, e.g. deep ITM European puts).'
         ),
         num(
@@ -736,8 +736,8 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         ),
         mc(
           'A call can never be worth more than…',
-          ['The stock price', 'The strike price', 'The put price', 'Its intrinsic value'],
-          0,
+          ['Its intrinsic value', 'The strike price', 'The put price', 'The stock price'],
+          3,
           'No one would pay more for the right to buy the stock than for the stock itself.'
         ),
         mc(
@@ -758,8 +758,8 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         ),
         mc(
           'What is implied volatility?',
-          ['The volatility that makes the model price equal the market price', 'The historical volatility of the stock', 'The volatility of the strike', 'A forecast from the central bank'],
-          0,
+          ['The historical volatility of the stock', 'The volatility that makes the model price equal the market price', 'The volatility of the strike', 'A forecast from the central bank'],
+          1,
           'It is backed out of option prices. Traders quote options in implied volatility.'
         ),
       ]),
@@ -782,8 +782,8 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         ),
         mc(
           'If you are long options, you are…',
-          ['Long gamma and short theta', 'Short gamma and long theta', 'Short vega', 'Delta neutral by default'],
-          0,
+          ['Short vega', 'Short gamma and long theta', 'Long gamma and short theta', 'Delta neutral by default'],
+          2,
           'You pay time decay for the right to benefit from big moves.'
         ),
         num(
@@ -806,14 +806,14 @@ export const QUANT_TRADER_UNITS: Unit[] = [
         ),
         mc(
           'Roughly what is the delta of a deep in-the-money call?',
-          ['Close to 1', 'Close to 0', 'About 0.5', 'Close to −1'],
-          0,
+          ['Close to −1', 'Close to 0', 'About 0.5', 'Close to 1'],
+          3,
           'It moves almost one for one with the stock because it will almost surely be exercised.'
         ),
         mc(
           'Where is gamma usually highest?',
-          ['At the money, close to expiry', 'Deep in the money, far from expiry', 'Deep out of the money', 'It is the same everywhere'],
-          0,
+          ['Deep out of the money', 'Deep in the money, far from expiry', 'At the money, close to expiry', 'It is the same everywhere'],
+          2,
           'Near expiry, a small move can flip an at-the-money option from worthless to in the money.'
         ),
         order(
@@ -844,8 +844,8 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
         num('A fitted model is y = 2 + 3x. What is the prediction at x = 4?', 14, '2 + 3 × 4 = 14.'),
         mc(
           'What does R² measure?',
-          ['Share of the variance of y explained by the model', 'The slope', 'Whether the model is causal', 'The p-value'],
-          0,
+          ['The slope', 'Share of the variance of y explained by the model', 'Whether the model is causal', 'The p-value'],
+          1,
           'A high R² does not mean the model will predict well out of sample.'
         ),
         num(
@@ -869,8 +869,8 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
         ),
         mc(
           'You add one more variable to an OLS regression. What can R² do?',
-          ['Rise or stay the same, never fall', 'Only fall', 'Anything', 'It must double'],
-          0,
+          ['Only fall', 'Rise or stay the same, never fall', 'Anything', 'It must double'],
+          1,
           'In-sample R² never falls when you add variables, which is why adjusted R² exists.'
         ),
         match(
@@ -901,14 +901,14 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
         ),
         mc(
           'Two predictors are highly correlated with each other. What is the problem?',
-          ['Multicollinearity: unstable, noisy coefficients', 'Heteroskedasticity', 'Look-ahead bias', 'No problem at all'],
-          0,
+          ['Look-ahead bias', 'Heteroskedasticity', 'Multicollinearity: unstable, noisy coefficients', 'No problem at all'],
+          2,
           'Predictions may still be fine, but individual coefficients are hard to trust.'
         ),
         mc(
           'Ice cream sales and shark attacks are correlated. What is the most likely explanation?',
-          ['A common cause: summer weather', 'Ice cream causes attacks', 'Attacks cause ice cream sales', 'Pure coincidence'],
-          0,
+          ['Pure coincidence', 'Ice cream causes attacks', 'Attacks cause ice cream sales', 'A common cause: summer weather'],
+          3,
           'Correlation is not causation. Look for confounders.'
         ),
         num('A coefficient is 0.6 with a standard error of 0.2. What is the t-statistic?', 3, 't = 0.6 / 0.2 = 3.', { tolerance: 0.001 }),
@@ -920,8 +920,8 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
         ),
         mc(
           'A p-value is 0.03. What does it mean?',
-          ['If the true effect were zero, a result this extreme would happen 3% of the time', 'There is a 3% chance the effect is real', 'The effect is 3%', 'The model explains 3% of the variance'],
-          0,
+          ['There is a 3% chance the effect is real', 'If the true effect were zero, a result this extreme would happen 3% of the time', 'The effect is 3%', 'The model explains 3% of the variance'],
+          1,
           'A p-value is about the data given no effect, not the probability that the effect exists.'
         ),
         num(
@@ -947,16 +947,16 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
         ),
         mc(
           'A coefficient is statistically significant but tiny. What is the right conclusion?',
-          ['The effect is real but may not matter in practice', 'It must be a big effect', 'It is a mistake', 'Drop all other variables'],
-          0,
+          ['Drop all other variables', 'It must be a big effect', 'It is a mistake', 'The effect is real but may not matter in practice'],
+          3,
           'Statistical significance is not economic significance. Check the size of the effect, and costs.'
         ),
       ]),
       lesson('qr1-l3', 'Time series', [
         mc(
           'What is a (weakly) stationary series?',
-          ['Mean, variance and autocorrelation do not change over time', 'A series that never moves', 'A series that always trends up', 'Any price series'],
-          0,
+          ['A series that always trends up', 'A series that never moves', 'Mean, variance and autocorrelation do not change over time', 'Any price series'],
+          2,
           'Most models need stationary inputs, so quants model returns rather than prices.'
         ),
         num(
@@ -985,14 +985,14 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
         ),
         mc(
           'How do you usually turn a price series into a stationary one?',
-          ['Take returns (differences of log prices)', 'Square the prices', 'Use only the last price', 'Add a constant'],
-          0,
+          ['Square the prices', 'Take returns (differences of log prices)', 'Use only the last price', 'Add a constant'],
+          1,
           'Prices wander, returns fluctuate around a stable mean. Differencing removes the trend.'
         ),
         mc(
           'Daily returns have a negative lag-1 autocorrelation. What does that suggest?',
-          ['Short-term mean reversion', 'Momentum', 'A random walk', 'Rising volatility'],
-          0,
+          ['Rising volatility', 'Momentum', 'A random walk', 'Short-term mean reversion'],
+          3,
           'An up day tends to be followed by a down day, so moves partly reverse.'
         ),
         match(
@@ -1068,14 +1068,14 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
         ),
         mc(
           'What is the information coefficient (IC) of a signal?',
-          ['The correlation between predictions and later returns', 'The number of stocks it covers', 'Its Sharpe ratio', 'Its trading cost'],
-          0,
+          ['Its Sharpe ratio', 'The number of stocks it covers', 'The correlation between predictions and later returns', 'Its trading cost'],
+          2,
           'An IC of 0.05 sounds tiny but can be valuable when applied to many stocks.'
         ),
         mc(
           'A value signal bets that…',
-          ['Cheap stocks on fundamentals outperform expensive ones', 'Recent winners keep winning', 'Small stocks always lose', 'Prices are random'],
-          0,
+          ['Recent winners keep winning', 'Cheap stocks on fundamentals outperform expensive ones', 'Small stocks always lose', 'Prices are random'],
+          1,
           'Value uses measures like price to book or earnings yield.'
         ),
         match(
@@ -1108,14 +1108,14 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
         ),
         mc(
           'Your backtest uses quarterly earnings on the period-end date, before they were published. What bias is this?',
-          ['Look-ahead bias', 'Survivorship bias', 'Selection bias', 'No bias'],
-          0,
+          ['No bias', 'Survivorship bias', 'Selection bias', 'Look-ahead bias'],
+          3,
           'Only use data as it was known at the time.'
         ),
         mc(
           'Your universe only contains companies that still exist today. What bias is this?',
-          ['Survivorship bias', 'Look-ahead bias', 'Confirmation bias', 'Recency bias'],
-          0,
+          ['Confirmation bias', 'Look-ahead bias', 'Survivorship bias', 'Recency bias'],
+          2,
           'Dead companies are missing, so returns look too good.'
         ),
         num(
@@ -1159,8 +1159,8 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
         ),
         mc(
           'Which data should you use for the final test of a strategy?',
-          ['A hold-out set you have never looked at', 'The data you tuned on', 'Your best month', 'Simulated data only'],
-          0,
+          ['Simulated data only', 'The data you tuned on', 'Your best month', 'A hold-out set you have never looked at'],
+          3,
           'Once you look at the hold-out set and change the model, it is no longer out-of-sample.'
         ),
       ]),
@@ -1172,8 +1172,8 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
         ),
         mc(
           'Which helps most against overfitting?',
-          ['Fewer parameters and true out-of-sample tests', 'More parameters', 'Optimizing on all the data', 'Picking the best backtest'],
-          0,
+          ['More parameters', 'Fewer parameters and true out-of-sample tests', 'Optimizing on all the data', 'Picking the best backtest'],
+          1,
           'Also: economic rationale, cross-validation, and robustness to small changes.'
         ),
         num(
@@ -1196,14 +1196,14 @@ export const QUANT_RESEARCHER_UNITS: Unit[] = [
         ),
         mc(
           'Which pattern is a classic sign of overfitting?',
-          ['Great in-sample results, poor out-of-sample results', 'Similar results in and out of sample', 'Poor results everywhere', 'A low number of parameters'],
-          0,
+          ['Poor results everywhere', 'Similar results in and out of sample', 'Great in-sample results, poor out-of-sample results', 'A low number of parameters'],
+          2,
           'The model learned noise in the training data that does not repeat.'
         ),
         mc(
           'What is cross-validation?',
-          ['Splitting data into folds and testing on each fold in turn', 'Checking data with a second vendor', 'Comparing two traders', 'Running the same test twice'],
-          0,
+          ['Comparing two traders', 'Checking data with a second vendor', 'Splitting data into folds and testing on each fold in turn', 'Running the same test twice'],
+          2,
           'For time series, folds must respect time order to avoid look-ahead.'
         ),
         match(

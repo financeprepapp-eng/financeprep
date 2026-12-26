@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { BackgroundId } from '@/content/backgrounds';
 import type { PathId } from '@/content/types';
 import { dayKey } from '@/lib/date';
 
@@ -37,6 +38,7 @@ type State = {
   choosePaths: (paths: PathId[]) => void;
   setActivePath: (p: PathId) => void;
   setGuest: (g: boolean) => void;
+  setBackground: (b: BackgroundId | null) => void;
   /** Saves the onboarding plan and picks its path, which marks onboarding done. */
   savePlan: (path: PathId, plan: Plan) => void;
   completeLesson: (lessonId: string, score: number) => { xp: number; streak: Streak; firstToday: boolean };
@@ -58,6 +60,7 @@ const initial = {
     goal: null,
     level: null,
     branch: null,
+    background: null,
     dailyLessons: 2,
     reminder: null,
     skipFoundations: false,
@@ -84,6 +87,8 @@ export const useProgress = create<State>()(
       setActivePath: (p) => set({ activePath: p }),
 
       setGuest: (guest) => set({ guest }),
+
+      setBackground: (background) => set({ plan: { ...get().plan, background } }),
 
       savePlan: (path, plan) =>
         set({ plan, paths: [path], activePath: path, onboarded: true, planStartedOn: dayKey(), updatedAt: new Date().toISOString() }),
@@ -154,6 +159,7 @@ export const useProgress = create<State>()(
         choosePaths,
         setActivePath,
         setGuest,
+        setBackground,
         savePlan,
         completeLesson,
         recordAnswer,

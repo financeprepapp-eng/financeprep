@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { BackgroundPicker } from '@/components/BackgroundPicker';
 import { Button, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
 import { getPaths, type PathId } from '@/content';
 import { useLocale, useT } from '@/i18n';
@@ -16,6 +17,9 @@ export default function ChoosePaths() {
   const locale = useLocale();
   const current = useProgress((s) => s.paths);
   const choosePaths = useProgress((s) => s.choosePaths);
+  const background = useProgress((s) => s.plan.background ?? null);
+  const setBackground = useProgress((s) => s.setBackground);
+  const [career, setCareer] = useState(background);
   const [picked, setPicked] = useState<PathId[]>(current);
 
   const toggle = (id: PathId) => {
@@ -25,12 +29,13 @@ export default function ChoosePaths() {
 
   const next = () => {
     choosePaths(picked);
+    setBackground(career);
     if (router.canGoBack()) router.back();
     else router.replace(session ? '/learn' : '/sign-up');
   };
 
   return (
-    <Screen>
+    <Screen area="onboarding">
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="title">{t('onboarding.title')}</Text>
         <Text color={colors.textMuted}>{t('onboarding.subtitle')}</Text>
@@ -70,6 +75,11 @@ export default function ChoosePaths() {
             );
           })}
         </View>
+        <Text variant="h2" style={styles.section}>
+          {t('onb.bg.title')}
+        </Text>
+        <Text color={colors.textMuted}>{t('onb.bg.subtitle')}</Text>
+        <BackgroundPicker value={career} onChange={setCareer} />
       </ScrollView>
       <View style={styles.footer}>
         <Button title={t('common.continue')} disabled={picked.length === 0} onPress={next} />
@@ -80,6 +90,7 @@ export default function ChoosePaths() {
 
 const styles = themed(() => StyleSheet.create({
   content: { padding: spacing.xl, gap: spacing.sm },
+  section: { marginTop: spacing.xl },
   list: { marginTop: spacing.lg, gap: spacing.md },
   option: {
     flexDirection: 'row',

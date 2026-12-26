@@ -13,9 +13,9 @@ import { exportMyData } from '@/lib/export';
 import { haptics, useHapticsStore } from '@/lib/haptics';
 import { usePremium } from '@/lib/premium';
 import { useTabBarInset } from '@/lib/tabInset';
-import { THEME_CHOICES, useThemeStore, type ThemeChoice } from '@/lib/theme';
+import { PALETTE_IDS, THEME_CHOICES, useThemeStore, type ThemeChoice } from '@/lib/theme';
 import { useProgress, visibleStreak } from '@/store/progress';
-import { colors, minTouch, pathColors, radius, shadow, spacing, themed, tint } from '@/theme';
+import { colors, minTouch, onColor, PALETTES, pathColors, radius, scheme, shadow, spacing, themed, tint } from '@/theme';
 
 /**
  * Destructive confirmation, as in Apple's HIG (Alerts): the destructive button names the
@@ -43,11 +43,11 @@ export default function Profile() {
   const lessons = Object.keys(s.completed).length;
 
   return (
-    <Screen edges={['top']}>
+    <Screen area="profile" edges={['top']}>
       <ScrollView contentContainerStyle={[styles.content, inset ? { paddingBottom: inset + 64 } : null]}>
         <View style={styles.header}>
           <View style={styles.avatar}>
-            <Ionicons name="person" size={34} color={colors.white} />
+            <Ionicons name="person" size={34} color={onColor(colors.primary)} />
           </View>
           <View style={styles.flex}>
             <Text variant="title">{t('profile.title')}</Text>
@@ -84,10 +84,14 @@ export default function Profile() {
         <Button title={t('report.open')} kind="secondary" icon="stats-chart" onPress={() => router.push('/report')} />
 
         {NativeSettings ? (
-          <NativeSettings />
+          <>
+            <NativeSettings />
+            <PaletteCard />
+          </>
         ) : (
           <>
             <ThemeCard />
+            <PaletteCard />
             <LanguageCard />
             <HapticsCard />
           </>
@@ -225,6 +229,49 @@ function ThemeCard() {
   );
 }
 
+/** Color theme picker: each tile previews the theme's background and accent colors. */
+function PaletteCard() {
+  const t = useT();
+  const palette = useThemeStore((s) => s.palette);
+  const setPalette = useThemeStore((s) => s.setPalette);
+  return (
+    <Card style={styles.card}>
+      <Text variant="h3">{t('profile.palette')}</Text>
+      <View style={styles.paletteRow} accessibilityRole="radiogroup">
+        {PALETTE_IDS.map((id) => {
+          const p = PALETTES[id];
+          const on = palette === id;
+          const [top, bottom] = p.areas.welcome[scheme];
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={t(`profile.palette.${id}`)}
+              onPress={() => {
+                tap();
+                setPalette(id);
+              }}
+              style={[styles.paletteTile, on && { borderColor: p[scheme].primary }]}>
+              <View style={[styles.paletteSwatch, { backgroundColor: bottom, backgroundImage: `linear-gradient(160deg, ${top} 0%, ${bottom} 100%)` }]}>
+                {p.swatch.map((c, i) => (
+                  <View key={c} style={[styles.paletteDot, { backgroundColor: c, marginLeft: i ? -8 : 0 }]} />
+                ))}
+              </View>
+              <View style={styles.paletteLabel}>
+                {on && <Ionicons name="checkmark-circle" size={16} color={p[scheme].primary} />}
+                <Text variant="small" color={on ? colors.text : colors.textMuted} style={on && styles.segmentTextOn}>
+                  {t(`profile.palette.${id}`)}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Card>
+  );
+}
+
 function LanguageCard() {
   const t = useT();
   const choice = useLocaleStore((s) => s.choice);
@@ -301,6 +348,19 @@ function StatCard({ icon, color, value, label }: { icon: keyof typeof Ionicons.g
 }
 
 const styles = themed(() => StyleSheet.create({
+  paletteRow: { flexDirection: 'row', gap: spacing.sm },
+  paletteTile: {
+    flex: 1,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    borderColor: colors.border,
+    padding: spacing.xs,
+    gap: spacing.xs,
+    minHeight: minTouch,
+  },
+  paletteSwatch: { height: 56, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  paletteDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#FFFFFF' },
+  paletteLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingBottom: 2 },
   content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: 64 },
   statsRow: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1 },

@@ -14,11 +14,20 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import Reanimated, {
+  useAnimatedStyle,
+  useReducedMotion as useReducedMotionUI,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { haptics } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
-import { colors, ink, maxFontScale, radius, shadow, spacing, themed, tint, type } from '@/theme';
+import { Backdrop } from '@/components/Backdrop';
+import { areaBackground, colors, ink, onColor, maxFontScale, radius, shadow, spacing, themed, tint, type, type Area } from '@/theme';
 
 type Variant = keyof typeof type;
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -41,17 +50,30 @@ export function Text({
   );
 }
 
+const GLOW_AREAS: Area[] = ['welcome', 'onboarding', 'learn', 'interview', 'profile', 'paywall'];
+
+/**
+ * Full-screen container. `area` picks the background of that part of the app (each area has
+ * its own gradient per color theme); areas like onboarding and learn also get drifting glow orbs.
+ */
 export function Screen({
   children,
   style,
   edges = ['top', 'bottom'],
+  area = 'base',
+  glow,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   edges?: ('top' | 'bottom' | 'left' | 'right')[];
+  area?: Area;
+  /** Ambient glow orbs. Defaults to on for the main areas. */
+  glow?: boolean;
 }) {
+  const showGlow = glow ?? GLOW_AREAS.includes(area);
   return (
-    <SafeAreaView edges={edges} style={[styles.screen, style]}>
+    <SafeAreaView edges={edges} style={[styles.screen, areaBackground(area), style]}>
+      {showGlow && <Backdrop />}
       {children}
     </SafeAreaView>
   );
@@ -95,42 +117,92 @@ export function Button({
     kind === 'success' ? colors.success : kind === 'danger' ? colors.danger : (color ?? colors.primary);
   const inactive = disabled && solid;
   const bg = inactive ? colors.surfaceAlt : solid ? base : kind === 'secondary' ? colors.surface : 'transparent';
-  const fg = textColor ?? (inactive ? colors.locked : solid ? colors.white : color ? ink(color) : colors.primary);
+  const fg = textColor ?? (inactive ? colors.locked : solid ? onColor(base) : color ? ink(color) : colors.primary);
+
+  const press = usePressScale(kind === 'ghost' ? 1 : 0.96, kind === 'ghost' ? 0.6 : 0.92);
+  // Solid buttons get a soft top-to-bottom sheen when enabled.
+  const sheenBg = solid && !inactive ? { backgroundImage: `linear-gradient(180deg, ${shadeLight(bg)} 0%, ${bg} 100%)` } : null;
 
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !!(disabled || loading) }}
       disabled={disabled || loading}
       accessibilityLabel={title}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       onPress={() => {
         // Filled and outlined buttons press in with a light impact.
         // Ghost buttons are plain text actions and stay silent, like system buttons.
         if (kind !== 'ghost') haptics.impact('light');
         onPress?.();
       }}
-      style={({ pressed }) => [
+      style={[
         styles.button,
-        {
-          backgroundColor: bg,
-          opacity: disabled && !solid ? 0.45 : pressed ? (kind === 'ghost' ? 0.6 : 0.85) : 1,
-          transform: [{ scale: pressed && kind !== 'ghost' ? 0.985 : 1 }],
-        },
+        { backgroundColor: bg },
+        sheenBg,
         kind === 'secondary' && styles.buttonOutline,
         style,
+        press.style,
       ]}>
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
-        <View style={styles.buttonInner}>
+        <View style={[styles.buttonInner, disabled && !solid && { opacity: 0.45 }]}>
           {icon && <Ionicons name={icon} size={19} color={fg} />}
           <Text variant="bodyBold" color={fg} style={styles.buttonLabel}>
             {title}
           </Text>
         </View>
       )}
-    </Pressable>
+    </AnimatedPressable>
   );
+}
+
+const AnimatedPressable = Reanimated.createAnimatedComponent(Pressable);
+
+/** Lightens a hex color a little (button sheen). */
+function shadeLight(hex: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  const n = parseInt(hex.slice(1), 16);
+  const up = (c: number) => Math.round(c + (255 - c) * 0.14);
+  return `#${((1 << 24) | (up((n >> 16) & 255) << 16) | (up((n >> 8) & 255) << 8) | up(n & 255)).toString(16).slice(1)}`;
+}
+
+/**
+ * Springy press feedback for any pressable: shrinks to `to` on press-in and springs back on
+ * release. Runs on the UI thread. No scaling when the OS reduce-motion setting is on.
+ */
+export function usePressScale(to = 0.96, pressedOpacity = 1) {
+  const scale = useSharedValue(1);
+  const dim = useSharedValue(1);
+  const reduced = useReducedMotionUI();
+  const style = useAnimatedStyle(() =>
+    pressedOpacity === 1 ? { transform: [{ scale: scale.value }] } : { opacity: dim.value, transform: [{ scale: scale.value }] },
+  );
+  return {
+    style,
+    onPressIn: () => {
+      dim.value = withTiming(pressedOpacity, { duration: 80 });
+      if (!reduced && to !== 1) scale.value = withSpring(to, { damping: 18, stiffness: 420 });
+    },
+    onPressOut: () => {
+      dim.value = withTiming(1, { duration: 160 });
+      if (!reduced && to !== 1) scale.value = withSpring(1, { damping: 12, stiffness: 260 });
+    },
+  };
+}
+
+/** A short "pop" (scale up, settle) to play when something gets selected. */
+export function usePop() {
+  const scale = useSharedValue(1);
+  const reduced = useReducedMotionUI();
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const pop = () => {
+    if (reduced) return;
+    scale.value = withSequence(withTiming(1.035, { duration: 110 }), withSpring(1, { damping: 10, stiffness: 240 }));
+  };
+  return { style, pop };
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {

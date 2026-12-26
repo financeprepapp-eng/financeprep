@@ -131,7 +131,7 @@ export default function InterviewV2() {
 
   if (!sessionId) {
     return (
-      <Screen>
+      <Screen area="interview" glow={false}>
         <Header title={track.title} />
         <ScrollView contentContainerStyle={styles.setup}>
           <Text variant="title">{track.title}</Text>
@@ -179,7 +179,7 @@ export default function InterviewV2() {
   }
 
   return (
-    <Screen>
+    <Screen area="interview" glow={false}>
       <Header
         title={track.title}
         subtitle={turnsLeft !== null && !done ? t('chat.answersLeft', { n: turnsLeft }) : undefined}
@@ -289,7 +289,7 @@ function FeedbackView({ feedback, color }: { feedback: InterviewFeedback | null;
   const locale = useLocale();
   if (!feedback) {
     return (
-      <Screen>
+      <Screen area="interview" glow={false}>
         <View style={styles.feedback}>
           <Text variant="title">{t('chat.feedback')}</Text>
           <Text color={colors.textMuted}>{t('chat.noFeedback')}</Text>
@@ -299,7 +299,7 @@ function FeedbackView({ feedback, color }: { feedback: InterviewFeedback | null;
     );
   }
   return (
-    <Screen>
+    <Screen area="interview" glow={false}>
       <ScrollView contentContainerStyle={styles.feedback}>
         <Text variant="title">{t('chat.feedback')}</Text>
         <View style={[styles.score, { borderColor: color }]}>
