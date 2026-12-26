@@ -120,7 +120,7 @@ export function Button({
     kind === 'success' ? colors.success : kind === 'danger' ? colors.danger : (color ?? colors.cta);
   const inactive = disabled && solid;
   const bg = inactive ? colors.surfaceAlt : solid ? base : kind === 'secondary' ? colors.surface : 'transparent';
-  const fg = textColor ?? (inactive ? colors.locked : solid ? onColor(base) : color ? ink(color) : colors.primary);
+  const fg = textColor ?? (inactive ? colors.textSubtle : solid ? onColor(base) : color ? ink(color) : colors.primary);
 
   const press = usePressDown(kind === 'ghost' ? 0 : LIP);
   const fill = (StyleSheet.flatten(style)?.backgroundColor as string | undefined) ?? bg;

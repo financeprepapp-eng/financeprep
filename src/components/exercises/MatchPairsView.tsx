@@ -1,13 +1,14 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Text, tap } from '@/components/ui';
+import { Text } from '@/components/ui';
 import type { MatchPairs } from '@/content';
 import { shuffle } from '@/lib/shuffle';
-import { spacing, themed } from '@/theme';
+import { colors, spacing, themed } from '@/theme';
 
-import { pressedTile, tileBase, tileState, tileText, type TileState } from './tile';
-
+import { Key } from './Key';
+import { tileText, type TileState } from './tile';
 import type { ExerciseProps } from './types';
 
 export function MatchPairsView({ exercise, locked, onChange }: ExerciseProps<MatchPairs>) {
@@ -42,13 +43,12 @@ export function MatchPairsView({ exercise, locked, onChange }: ExerciseProps<Mat
     const isWrong = wrong && (side === 'l' ? wrong[0] === idx : wrong[1] === idx);
     const state: TileState = isWrong ? 'wrong' : done ? 'done' : sel ? 'selected' : 'idle';
     return (
-      <Pressable
-        accessibilityRole="button"
+      <Key
         key={`${side}${idx}`}
-        accessibilityState={{ selected: sel, disabled: locked || done }}
+        state={state}
         disabled={locked || done}
+        a11yState={{ selected: sel, disabled: locked || done }}
         onPress={() => {
-          tap();
           if (side === 'l') {
             setSelLeft(idx);
             tryMatch(idx, selRight);
@@ -57,11 +57,16 @@ export function MatchPairsView({ exercise, locked, onChange }: ExerciseProps<Mat
             tryMatch(selLeft, idx);
           }
         }}
-        style={({ pressed }) => [styles.cell, tileState[state], pressed && pressedTile]}>
-        <Text variant="small" color={tileText[state]} style={styles.cellText}>
+        style={styles.cell}>
+        {(done || isWrong) && (
+          <View style={[styles.mark, { backgroundColor: isWrong ? colors.danger : colors.success }]}>
+            <Ionicons name={isWrong ? 'close' : 'checkmark'} size={15} color={colors.white} />
+          </View>
+        )}
+        <Text variant="small" color={tileText[state]} style={[styles.cellText, fit(exercise.pairs[idx][side === 'l' ? 0 : 1])]}>
           {exercise.pairs[idx][side === 'l' ? 0 : 1]}
         </Text>
-      </Pressable>
+      </Key>
     );
   };
 
@@ -73,9 +78,17 @@ export function MatchPairsView({ exercise, locked, onChange }: ExerciseProps<Mat
   );
 }
 
+/** Long single words (common in German) get smaller, so they stay on the key in one piece. */
+function fit(text: string) {
+  const longest = Math.max(...text.split(/[\s-]+/).map((w) => w.length));
+  return longest > 18 ? { fontSize: Math.max(11.5, (15 * 18) / longest) } : null;
+}
+
 const styles = themed(() => StyleSheet.create({
   cols: { flexDirection: 'row', gap: spacing.md },
-  col: { flex: 1, gap: spacing.md },
-  cell: { ...tileBase, minHeight: 68, justifyContent: 'center', padding: spacing.md },
-  cellText: { textAlign: 'center', fontWeight: '600' },
+  col: { flex: 1, gap: spacing.sm + 2 },
+  cell: { minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  // On the corner, so the text does not move when a pair is found.
+  mark: { position: 'absolute', top: -7, right: -5, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  cellText: { flexShrink: 1, textAlign: 'center', fontWeight: '600' },
 }));

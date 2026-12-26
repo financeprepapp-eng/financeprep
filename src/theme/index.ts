@@ -29,7 +29,7 @@ const light = {
   cta: '#2A5BD7',
   navy: '#0E1A2E',
   navySoft: '#1F304D',
-  success: '#1E8E5A',
+  success: '#1A7F4F',
   successDark: '#166B44',
   successSoft: '#E7F5EE',
   danger: '#D0453F',

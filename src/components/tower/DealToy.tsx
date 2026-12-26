@@ -99,7 +99,7 @@ export function DealToy({
           <Image
             source={FILL[shape]}
             tintColor={color}
-            style={[StyleSheet.absoluteFill, { opacity: i === 0 ? 0.5 : 0.16 }]}
+            style={[StyleSheet.absoluteFill, { opacity: i === 0 ? (still ? 0.8 : 0.5) : 0.16 }]}
             contentFit="fill"
           />
           <Image source={LINE[shape]} tintColor={i === front ? '#FFFFFF' : color} style={[StyleSheet.absoluteFill, { opacity: i === front ? 1 : 0.45 }]} contentFit="fill" />
