@@ -17,6 +17,7 @@ const ERROR_KEYS: Record<string, MessageKey> = {
   ai_busy: 'chat.busy',
   ai_error: 'chat.busy',
   age: 'chat.closedAge',
+  email_unconfirmed: 'chat.confirmEmail',
   coming_soon: 'common.comingSoon',
   disabled: 'common.comingSoon',
 };

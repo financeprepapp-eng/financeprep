@@ -539,6 +539,25 @@ describe('limits under parallel requests', () => {
     assert.equal(await code(start(engine)), 'ai_budget');
   });
 
+  it('does not hand out the free mock again after delete and re-register (H2)', async () => {
+    const { engine, store, llm } = fixedSetup();
+    store.profile = { premium: false, plan: null, sprintStartedAt: null };
+    const hash = 'a'.repeat(64);
+    const codes: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const userId = `account-${i}`;
+      codes.push(await code(engine.start({ userId, track: 'ib', ageConfirmed: true, emailHash: hash })));
+      store.deleteAccount(userId, hash);
+    }
+    assert.deepEqual(codes, ['no error', 'limit', 'limit', 'limit', 'limit']);
+    assert.equal(llm.requests.length, 1);
+    // The cost of the deleted account is still in the ledger, without the user.
+    assert.equal(store.usage.length, 1);
+    assert.equal(store.usage[0].userId, '');
+    // A different mailbox still gets its free mock.
+    assert.equal(await code(engine.start({ userId: 'someone-new', track: 'ib', ageConfirmed: true, emailHash: 'b'.repeat(64) })), 'no error');
+  });
+
   it('books a failed call as a call without cost', async () => {
     const store = new MemoryStore();
     const engine = createEngine({ llm: new ScriptedLlm(() => new LlmError('upstream', 'down')), store });

@@ -18,26 +18,26 @@ declare
   n integer;
 begin
   -- Sessions: quota, numbering, cap on open sessions.
-  select * into r from public.interview_start_session(u1, 'v1', 'ib', null, null, 'text', 'English', 1, null, null, null);
+  select * into r from public.interview_start_session(u1, 'v1', 'ib', null, null, 'text', 'English', 1, null, null, null, null);
   if r.status <> 'ok' or r.mock_number <> 1 or r.used <> 0 then raise exception 'first free mock refused: %', r; end if;
   s1 := r.session_id;
-  select * into r from public.interview_start_session(u1, 'v1', 'pe', null, null, 'text', 'English', 1, null, null, null);
+  select * into r from public.interview_start_session(u1, 'v1', 'pe', null, null, 'text', 'English', 1, null, null, null, null);
   if r.status <> 'limit' or r.session_id is not null then raise exception 'second free mock allowed: %', r; end if;
   -- A window that starts later (new sprint) does not count older sessions.
-  select * into r from public.interview_start_session(u1, 'v2', 'ib', 'ib', 'short', 'text', 'English', 5, now() + interval '1 second', 2, 90);
+  select * into r from public.interview_start_session(u1, 'v2', 'ib', 'ib', 'short', 'text', 'English', 5, now() + interval '1 second', 2, 90, null);
   if r.status <> 'ok' or r.mock_number <> 1 then raise exception 'sprint window wrong: %', r; end if;
-  select * into r from public.interview_start_session(u1, 'v2', 'ib', 'ib', 'short', 'text', 'English', 50, null, 2, 90);
+  select * into r from public.interview_start_session(u1, 'v2', 'ib', 'ib', 'short', 'text', 'English', 50, null, 2, 90, null);
   if r.status <> 'ok' or r.mock_number <> 2 or r.used <> 2 then raise exception 'numbering wrong: %', r; end if;
   s2 := r.session_id;
-  select * into r from public.interview_start_session(u1, 'v2', 'ib', 'ib', 'short', 'text', 'English', 50, null, 2, 90);
+  select * into r from public.interview_start_session(u1, 'v2', 'ib', 'ib', 'short', 'text', 'English', 50, null, 2, 90, null);
   if r.status <> 'active_session' then raise exception 'third open v2 session allowed: %', r; end if;
   -- Idle sessions are closed and free the slot.
   update public.interview_sessions set created_at = now() - interval '2 hours' where id = s2;
-  select * into r from public.interview_start_session(u1, 'v2', 'ib', 'ib', 'short', 'text', 'English', 50, null, 2, 90);
+  select * into r from public.interview_start_session(u1, 'v2', 'ib', 'ib', 'short', 'text', 'English', 50, null, 2, 90, null);
   if r.status <> 'ok' then raise exception 'idle session not closed: %', r; end if;
   if (select end_reason from public.interview_sessions where id = s2) <> 'abandoned' then raise exception 'idle session not marked abandoned'; end if;
   begin
-    perform * from public.interview_start_session(u1, 'v1', 'ib', null, null, 'text', 'English', null, null, null, null);
+    perform * from public.interview_start_session(u1, 'v1', 'ib', null, null, 'text', 'English', null, null, null, null, null);
     raise exception 'start without a limit accepted';
   exception when raise_exception then
     if sqlerrm not like '%missing argument%' then raise; end if;
@@ -106,6 +106,60 @@ begin
     raise exception 'call without an app-wide budget accepted';
   exception when raise_exception then
     if sqlerrm not like '%missing argument%' then raise; end if;
+  end;
+end $$;
+
+-- Deleting an account and signing up again with the same email does not reset the free mock (H2).
+reset role;
+insert into auth.users (id, email) values
+  ('aaaaaaaa-0000-0000-0000-000000000003', 'again@test.dev'),
+  ('aaaaaaaa-0000-0000-0000-000000000004', 'again@test.dev'),
+  ('aaaaaaaa-0000-0000-0000-000000000005', 'never@test.dev');
+set role service_role;
+do $$
+declare
+  a1 constant uuid := 'aaaaaaaa-0000-0000-0000-000000000003';
+  a2 constant uuid := 'aaaaaaaa-0000-0000-0000-000000000004';
+  a3 constant uuid := 'aaaaaaaa-0000-0000-0000-000000000005';
+  h constant text := repeat('ab', 32);
+  h3 constant text := repeat('cd', 32);
+  r record;
+begin
+  select * into r from public.interview_start_session(a1, 'v1', 'ib', null, null, 'text', 'English', 1, null, null, null, h);
+  if r.status <> 'ok' then raise exception 'free mock of the first account refused: %', r; end if;
+  if public.account_record_deletion(a1, h) <> 1 then raise exception 'deletion record wrong'; end if;
+  -- A retried deletion does not count twice.
+  if public.account_record_deletion(a1, h) <> 1 then raise exception 'retried deletion counted twice'; end if;
+
+  select * into r from public.interview_start_session(a2, 'v1', 'ib', null, null, 'text', 'English', 1, null, null, null, h);
+  if r.status <> 'limit' or r.used <> 1 then raise exception 'free mock handed out again after delete + re-register: %', r; end if;
+  select * into r from public.interview_start_session(a2, 'v2', 'ib', 'ib', 'short', 'text', 'English', 1, null, 2, 90, h);
+  if r.status <> 'limit' then raise exception 'free mock handed out again (v2): %', r; end if;
+  -- A bought sprint (window with a start date) is not affected by the old account.
+  select * into r from public.interview_start_session(a2, 'v1', 'ib', null, null, 'text', 'English', 5, now() - interval '1 hour', null, null, h);
+  if r.status <> 'ok' or r.used <> 0 then raise exception 'sprint blocked by a deleted account: %', r; end if;
+  -- The second deletion adds its own mock to the record.
+  if public.account_record_deletion(a2, h) <> 2 then raise exception 'second deletion not added'; end if;
+
+  -- An account that never used a mock leaves no record.
+  if public.account_record_deletion(a3, h3) <> 0 then raise exception 'record for an unused account'; end if;
+  if exists (select 1 from public.deleted_account_usage where email_hash = h3) then raise exception 'hash stored for an unused account'; end if;
+  -- Another email is not affected.
+  select * into r from public.interview_start_session(a3, 'v1', 'ib', null, null, 'text', 'English', 1, null, null, null, h3);
+  if r.status <> 'ok' then raise exception 'other email blocked: %', r; end if;
+
+  -- Records older than a year no longer count and are removed by the next deletion.
+  update public.deleted_account_usage set deleted_at = now() - interval '13 months' where email_hash = h;
+  delete from public.interview_sessions where user_id = a2;
+  select * into r from public.interview_start_session(a2, 'v1', 'ib', null, null, 'text', 'English', 1, null, null, null, h);
+  if r.status <> 'ok' then raise exception 'expired record still counts: %', r; end if;
+  perform public.account_record_deletion(a3, h3);
+  if exists (select 1 from public.deleted_account_usage where email_hash = h) then raise exception 'expired record not purged'; end if;
+
+  begin
+    insert into public.deleted_account_usage (email_hash, mocks_used) values ('someone@example.com', 1);
+    raise exception 'plain email accepted as hash';
+  exception when check_violation then null;
   end;
 end $$;
 

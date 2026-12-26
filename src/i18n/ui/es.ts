@@ -404,6 +404,7 @@ export const es: Dictionary = {
   'chat.lowConfidence': "Basado en pocas respuestas: toma la puntuación como una guía aproximada.",
   'chat.slowDown': "Demasiado rápido. Espera un momento y envía de nuevo.",
   'chat.dayLimit': "Has alcanzado el límite de hoy. Inténtalo mañana.",
+  'chat.confirmEmail': "Confirma primero tu correo electrónico. Abre el enlace del correo que te enviamos.",
   'chat.busy': "El entrevistador está ocupado. Envía de nuevo en un momento.",
   'band.strong_hire': "Candidato fuerte",
   'band.likely_pass': "Probable aprobado",

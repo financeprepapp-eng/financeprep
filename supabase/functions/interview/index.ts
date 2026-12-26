@@ -8,12 +8,14 @@
 // Optional secrets: INTERVIEW_MODEL_<TASK>, INTERVIEW_EFFORT_<TASK> (TASK = INTERVIEWER, GRADER,
 // SCREEN), INTERVIEW_SCREEN=false, INTERVIEW_ALLOWED_ORIGIN, INTERVIEW_BETA_USERS (comma-separated
 // user ids that may use the function while INTERVIEW_V2_ENABLED is not "true"),
+// ACCOUNT_HASH_SECRET (long random string, the same for all functions),
 // AI_GLOBAL_COST_PER_DAY_USD and AI_GLOBAL_CALLS_PER_DAY (app-wide daily budget, shared with the
 // recruiter function; defaults in _shared/interview/limits.ts).
 // The API key never leaves this function. SUPABASE_* variables are provided by Supabase.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { emailHash, isVerifiedAccount } from '../_shared/account.ts';
 import { BodyError, readJson } from '../_shared/http.ts';
 import { createEngine, InterviewError } from '../_shared/interview/engine.ts';
 import { globalLimits } from '../_shared/interview/limits.ts';
@@ -77,6 +79,7 @@ Deno.serve(async (req) => {
   const { data: auth } = await userClient.auth.getUser();
   const user = auth.user;
   if (!user || user.is_anonymous) return json({ error: 'Sign in to use the AI recruiter.', code: 'auth' }, 401);
+  if (!isVerifiedAccount(user)) return json({ error: 'Confirm your email address to use the AI recruiter.', code: 'email_unconfirmed' }, 403);
 
   if (!enabled && !betaUsers.has(user.id)) return json({ error: 'Coming soon.', code: 'coming_soon' }, 503);
 
@@ -103,6 +106,7 @@ Deno.serve(async (req) => {
             length: body.length,
             mode: body.mode,
             ageConfirmed: body.ageConfirmed,
+            emailHash: await emailHash(user.email, env('ACCOUNT_HASH_SECRET')),
           })
         );
       case 'reply':

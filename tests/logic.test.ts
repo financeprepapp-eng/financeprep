@@ -9,9 +9,12 @@ import {
   applyFreezes,
   dailyGoalXp,
   flameTier,
+  lessonXpAfter,
+  MAX_LESSON_XP,
   mergeProgress,
   nextStreak,
   placementSkips,
+  progressRows,
   streakAtRisk,
   streakWeek,
   visibleStreak,
@@ -229,4 +232,51 @@ it('finishesUnit is true only for the last open lesson of a unit, once', () => {
   assert.equal(finishesUnit(ids[0], () => false), false);
   assert.equal(finishesUnit(last, () => true), false); // a replay
   assert.equal(finishesUnit('nope', () => true), false);
+});
+
+// Security test 2026-12-26 (H3): a replayed lesson pushed its XP over what the server accepts,
+// and the server then rejected the whole batch.
+describe('lesson XP the server accepts', () => {
+  it('caps the XP stored on a lesson, however often it is replayed', () => {
+    let xp = lessonXpAfter(undefined, xpFor(1, false));
+    assert.equal(xp, 15);
+    for (let i = 0; i < 5; i++) xp = lessonXpAfter(xp, xpFor(1, true));
+    assert.equal(xp, MAX_LESSON_XP);
+    assert.equal(lessonXpAfter(10, xpFor(0.4, true)), 15);
+    assert.equal(lessonXpAfter(undefined, 12), 12);
+  });
+
+  it('turns stored results into rows inside the server limits', () => {
+    const now = new Date('2026-12-26T12:00:00Z');
+    const rows = progressRows(
+      {
+        'f1-l1': { score: 1, xp: 23, completedAt: '2026-12-20T10:00:00.000Z' },
+        'f1-l2': { score: 1.4, xp: -3, completedAt: '2031-01-01T00:00:00.000Z' },
+        'f1-l3': { score: Number.NaN, xp: 7.6, completedAt: 'yesterday' },
+        'Bad Id!': { score: 1, xp: 10, completedAt: '2026-12-20T10:00:00.000Z' },
+      },
+      'user-1',
+      now
+    );
+    assert.deepEqual(rows, [
+      { user_id: 'user-1', lesson_id: 'f1-l1', score: 1, xp: 15, completed_at: '2026-12-20T10:00:00.000Z' },
+      { user_id: 'user-1', lesson_id: 'f1-l2', score: 1, xp: 0, completed_at: now.toISOString() },
+      { user_id: 'user-1', lesson_id: 'f1-l3', score: 0, xp: 8, completed_at: now.toISOString() },
+    ]);
+    for (const r of rows) assert.ok(r.xp >= 0 && r.xp <= 15 && r.score >= 0 && r.score <= 1 && /^[a-z0-9-]{1,40}$/.test(r.lesson_id));
+  });
+
+  it('does not bring an oversized value back when merging with the server', () => {
+    const local: LocalProgress = {
+      paths: ['ib'],
+      activePath: 'ib',
+      onboarded: true,
+      completed: { 'f1-l1': { score: 1, xp: 23, completedAt: '2026-12-20T10:00:00.000Z' } },
+      xp: 23,
+      streak: { current: 1, longest: 1, lastDay: '2026-12-20' },
+    };
+    const merged = mergeProgress(local, { completed: { 'f1-l1': { score: 0.8, xp: 15, completedAt: '2026-12-19T10:00:00.000Z' } }, xp: 15 });
+    assert.equal(merged.completed['f1-l1'].xp, 15);
+    assert.equal(merged.xp, 23, 'total XP keeps the replay XP');
+  });
 });

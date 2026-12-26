@@ -37,6 +37,8 @@ export class MemoryStore implements InterviewStore {
   mockOffset = 0;
   /** Development only (live eval, local chat): no quota, no cap on open sessions. */
   unlimitedSessions = false;
+  /** Mocks used by deleted accounts, by email hash (table deleted_account_usage). */
+  deleted = new Map<string, number>();
   private locks = new Set<string>();
   private seq = 0;
 
@@ -53,7 +55,8 @@ export class MemoryStore implements InterviewStore {
         s.endReason = 'abandoned';
       }
     }
-    const used = mine.filter((s) => !req.since || s.createdAt >= new Date(req.since)).length;
+    const carried = !req.since && req.emailHash ? (this.deleted.get(req.emailHash) ?? 0) : 0;
+    const used = mine.filter((s) => !req.since || s.createdAt >= new Date(req.since)).length + carried;
     if (!this.unlimitedSessions && used >= req.limit) return { status: 'limit', used };
     if (!this.unlimitedSessions && mine.filter((s) => s.status === 'active').length >= req.maxActive) return { status: 'active_session', used };
     const id = `session-${++this.seq}`;
@@ -130,6 +133,16 @@ export class MemoryStore implements InterviewStore {
 
   async getSession(id: string) {
     return this.sessions.get(id) ?? null;
+  }
+  /** What the delete-account function does: remember the used mocks, then drop the user's rows. */
+  deleteAccount(userId: string, emailHash: string) {
+    const own = [...this.sessions.values()].filter((s) => s.userId === userId);
+    if (own.length || this.deleted.has(emailHash)) this.deleted.set(emailHash, (this.deleted.get(emailHash) ?? 0) + own.length);
+    for (const s of own) {
+      this.sessions.delete(s.id);
+      this.msgs.delete(s.id);
+    }
+    for (const u of this.usage) if (u.userId === userId) u.userId = '';
   }
   async deleteSession(id: string) {
     this.sessions.delete(id);
