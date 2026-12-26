@@ -57,7 +57,10 @@ Limits (in `index.ts`): 8 answers per interview, 1 interview per month on free, 
 
 ## Subscriptions (RevenueCat)
 
-- App: set `EXPO_PUBLIC_REVENUECAT_IOS_KEY` / `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` in `.env`. Entitlement id: `premium`. In Expo Go, RevenueCat runs in preview mode and simulates purchases; real purchases need a development build (`eas build`).
+- Dashboard: entitlement id `FinancePrep` (exact spelling), product `financeprep_ib_sprint_4w` (App Store non-renewing subscription) attached to it and added to a package of the current offering. RevenueCat reports it as lifetime; app and webhook end access 28 days after the purchase.
+- Restore behavior in RevenueCat: "Keep with original App User ID", because every buyer has an account. With "Transfer" the sprint moves to the account that restores it.
+- App: set `EXPO_PUBLIC_REVENUECAT_IOS_KEY` (`appl_...`) / `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` (`goog_...`) in `.env` and, because `.env` is not uploaded, as EAS environment variables together with the two `EXPO_PUBLIC_SUPABASE_*` values. Real purchases need a development build or TestFlight. A Test Store key (`test_...`) crashes release builds, so the app ignores it there and the paywall shows no price.
+- TestFlight purchases are sandbox purchases (free of charge). Keep sandbox events switched on for the webhook.
 - Webhook: `npx supabase secrets set REVENUECAT_WEBHOOK_AUTH=...` then `npx supabase functions deploy revenuecat-webhook --no-verify-jwt`, and add the URL plus the same Authorization value in RevenueCat.
 
 ## Builds (EAS)

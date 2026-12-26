@@ -8,8 +8,9 @@ import { LegalLinks } from '@/components/LegalLinks';
 import { Button, Screen, Text, tap } from '@/components/ui';
 import { OFFER, sprintMode } from '@/config/offer';
 import { useAuth } from '@/lib/auth';
-import { useT, type MessageKey } from '@/i18n';
-import { buy, getPackages, purchasesAvailable, restore, sprintPackage, tierOf, type Tier } from '@/lib/purchases';
+import { useLocale, useT, type MessageKey } from '@/i18n';
+import { usePremium } from '@/lib/premium';
+import { buy, getPackages, getSprintPackage, purchasesAvailable, restore, tierOf, type BuyResult, type Tier } from '@/lib/purchases';
 import { colors, onColor, radius, spacing, themed, tint } from '@/theme';
 
 type Icon = keyof typeof Ionicons.glyphMap;
@@ -51,55 +52,73 @@ const SPRINT_PERKS: { icon: Icon; text: MessageKey }[] = [
   { icon: 'stats-chart', text: 'sprint.perk.report' },
 ];
 
+const RESULT_TEXT: Record<Exclude<BuyResult, 'cancelled'>, MessageKey> = {
+  active: 'sprint.welcome',
+  locked: 'sprint.locked',
+  pending: 'sprint.pending',
+  offline: 'sprint.offline',
+  notAllowed: 'sprint.notAllowed',
+  otherAccount: 'sprint.otherAccount',
+  failed: 'sprint.failed',
+};
+
 function SprintPaywall() {
   const { session } = useAuth();
+  const userId = session?.user.id;
   const t = useT();
+  const locale = useLocale();
+  const premium = usePremium();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const onboarding = from === 'onboarding';
   const [pkg, setPkg] = useState<PurchasesPackage | null>(null);
   const [loading, setLoading] = useState(purchasesAvailable);
+  const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!purchasesAvailable || !session) {
+    if (!purchasesAvailable || !userId) {
       setLoading(false);
       return;
     }
-    getPackages()
-      .then((p) => setPkg(sprintPackage(p) ?? null))
-      .catch(() => setMessage(t('paywall.loadFailed')))
-      .finally(() => setLoading(false));
-  }, [session]);
+    let cancelled = false;
+    setLoading(true);
+    getSprintPackage(userId)
+      .catch((e) => {
+        console.warn('Sprint offer failed to load', e);
+        return null;
+      })
+      .then((p) => {
+        if (cancelled) return;
+        setPkg(p);
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, attempt]);
 
   const close = () => (onboarding || from === 'limit' || !router.canGoBack() ? router.replace('/learn') : router.back());
 
   const purchase = async () => {
-    if (!pkg) return;
+    if (!pkg || !userId) return;
     setBusy(true);
     setMessage(null);
-    try {
-      if (await buy(pkg)) {
-        setMessage(t('sprint.welcome'));
-        setTimeout(close, 800);
-      }
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : t('paywall.purchaseFailed'));
-    } finally {
-      setBusy(false);
-    }
+    const result = await buy(pkg, userId);
+    if (result !== 'cancelled') setMessage(t(RESULT_TEXT[result]));
+    setBusy(false);
   };
 
   const doRestore = async () => {
+    if (!userId) return;
     setBusy(true);
     setMessage(null);
-    try {
-      setMessage((await restore()) ? t('paywall.restored') : t('paywall.noSubscription'));
-    } catch {
-      setMessage(t('paywall.restoreFailed'));
-    } finally {
-      setBusy(false);
-    }
+    const result = await restore(userId);
+    if (result === 'active') setMessage(t('sprint.restored'));
+    else if (result === 'none') setMessage(t('sprint.noneFound'));
+    else if (result === 'otherAccount') setMessage(t('sprint.otherAccount'));
+    else if (result !== 'cancelled') setMessage(t('paywall.restoreFailed'));
+    setBusy(false);
   };
 
   return (
@@ -138,6 +157,13 @@ function SprintPaywall() {
           {t('sprint.free')}
         </Text>
 
+        {/* Above the buttons, so it is visible without scrolling on small phones. */}
+        {message && (
+          <Text variant="bodyBold" style={styles.center} accessibilityLiveRegion="polite">
+            {message}
+          </Text>
+        )}
+
         {!session ? (
           <View style={styles.block}>
             <Text color={colors.textMuted} style={styles.center}>
@@ -148,7 +174,17 @@ function SprintPaywall() {
               onPress={() => router.replace({ pathname: '/sign-up', params: onboarding ? { from: 'onboarding' } : {} })}
             />
           </View>
-        ) : loading ? (
+        ) : premium.active ? (
+          // No second purchase while one runs: it would not add its days on top.
+          <View style={styles.block}>
+            <Text variant="bodyBold" style={styles.center}>
+              {premium.until
+                ? t('sprint.active', { date: premium.until.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) })
+                : t('profile.premiumActive')}
+            </Text>
+            <Button title={t('common.continue')} onPress={close} />
+          </View>
+        ) : loading || premium.loading ? (
           <ActivityIndicator color={colors.primary} />
         ) : (
           <View style={styles.block}>
@@ -162,10 +198,14 @@ function SprintPaywall() {
               </View>
             ) : (
               <Text color={colors.textMuted} style={styles.center}>
-                {t('paywall.priceSoon')}
+                {t(purchasesAvailable ? 'sprint.unavailable' : 'paywall.priceSoon')}
               </Text>
             )}
-            <Button title={t('sprint.buy')} onPress={purchase} loading={busy} disabled={!pkg} />
+            {pkg || !purchasesAvailable ? (
+              <Button title={t('sprint.buy')} onPress={purchase} loading={busy} disabled={!pkg} />
+            ) : (
+              <Button title={t('sprint.retry')} onPress={() => setAttempt((n) => n + 1)} disabled={busy} />
+            )}
             {purchasesAvailable && <Button title={t('paywall.restore')} kind="ghost" onPress={doRestore} disabled={busy} />}
             <Text variant="caption" color={colors.textMuted} style={styles.center}>
               {t('sprint.oneTime')}
@@ -173,13 +213,8 @@ function SprintPaywall() {
             <LegalLinks docs={['terms', 'privacy', 'refund']} />
           </View>
         )}
-        {(onboarding || from === 'limit') && (
+        {(onboarding || from === 'limit') && !premium.active && (
           <Button title={t('paywall.continueFree')} kind="ghost" color={colors.textMuted} onPress={close} />
-        )}
-        {message && (
-          <Text variant="bodyBold" style={styles.center}>
-            {message}
-          </Text>
         )}
       </ScrollView>
     </Screen>
@@ -208,7 +243,7 @@ function TiersPaywall() {
       setLoading(false);
       return;
     }
-    getPackages()
+    getPackages(session.user.id)
       .then((p) => {
         setPackages(p);
         const pro = p.filter((x) => tierOf(x) === 'pro');
@@ -220,19 +255,15 @@ function TiersPaywall() {
 
   const purchase = async () => {
     const pkg = packages.find((p) => p.identifier === selected);
-    if (!pkg) return;
+    if (!pkg || !session) return;
     setBusy(true);
     setMessage(null);
-    try {
-      if (await buy(pkg)) {
-        setMessage(t('paywall.welcome'));
-        setTimeout(close, 800);
-      }
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : t('paywall.purchaseFailed'));
-    } finally {
-      setBusy(false);
-    }
+    const result = await buy(pkg, session.user.id);
+    if (result === 'active') {
+      setMessage(t('paywall.welcome'));
+      setTimeout(close, 800);
+    } else if (result !== 'cancelled') setMessage(t('paywall.purchaseFailed'));
+    setBusy(false);
   };
 
   // Onboarding has no screen underneath, so leaving goes to the learn tab.
@@ -249,15 +280,12 @@ function TiersPaywall() {
   const tierPackages = packages.filter((p) => tierOf(p) === tier && (OFFER.annualPlan || p.packageType !== 'ANNUAL'));
 
   const doRestore = async () => {
+    if (!session) return;
     setBusy(true);
     setMessage(null);
-    try {
-      setMessage((await restore()) ? t('paywall.restored') : t('paywall.noSubscription'));
-    } catch {
-      setMessage(t('paywall.restoreFailed'));
-    } finally {
-      setBusy(false);
-    }
+    const result = await restore(session.user.id);
+    setMessage(t(result === 'active' ? 'paywall.restored' : result === 'none' ? 'paywall.noSubscription' : 'paywall.restoreFailed'));
+    setBusy(false);
   };
 
   return (

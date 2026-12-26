@@ -64,4 +64,4 @@ jobs:
         run: |
           cp -r supabase/functions "$RUNNER_TEMP/functions"
           cd "$RUNNER_TEMP/functions"
-          deno check interview/index.ts recruiter/index.ts
+          deno check interview/index.ts recruiter/index.ts revenuecat-webhook/index.ts
