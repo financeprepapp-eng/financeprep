@@ -27,7 +27,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { haptics } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
 import { Backdrop } from '@/components/Backdrop';
-import { areaBackground, colors, ink, onColor, maxFontScale, radius, shadow, spacing, themed, tint, type, type Area } from '@/theme';
+import { areaBackground, colors, ink, onColor, maxFontScale, radius, shade, spacing, themed, tint, type, type Area } from '@/theme';
+import { displayFont } from '@/theme/fonts';
 
 type Variant = keyof typeof type;
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -41,20 +42,22 @@ export function Text({
   // Scales with the iOS text size setting (Dynamic Type), capped per style.
   // Big titles are announced as headings, so VoiceOver users can jump between sections.
   const heading = variant === 'display' || variant === 'title' || variant === 'h2';
+  const size = StyleSheet.flatten(style)?.fontSize ?? type[variant].fontSize;
   return (
     <RNText
       accessibilityRole={heading ? 'header' : undefined}
       maxFontSizeMultiplier={maxFontScale[variant]}
-      {...props}       style={[type[variant], { color }, style]}
+      {...props}
+      style={[type[variant], heading && displayFont(size), { color }, style]}
     />
   );
 }
 
-const GLOW_AREAS: Area[] = ['welcome', 'onboarding', 'learn', 'interview', 'profile', 'paywall'];
+const CITY_AREAS: Area[] = ['welcome', 'onboarding', 'learn', 'interview', 'profile', 'paywall'];
 
 /**
  * Full-screen container. `area` picks the background of that part of the app (each area has
- * its own gradient per color theme); areas like onboarding and learn also get drifting glow orbs.
+ * its own gradient per color theme); the main areas also show the city as a quiet silhouette.
  */
 export function Screen({
   children,
@@ -67,10 +70,10 @@ export function Screen({
   style?: StyleProp<ViewStyle>;
   edges?: ('top' | 'bottom' | 'left' | 'right')[];
   area?: Area;
-  /** Ambient glow orbs. Defaults to on for the main areas. */
+  /** City silhouette at the bottom. Defaults to on for the main areas. */
   glow?: boolean;
 }) {
-  const showGlow = glow ?? GLOW_AREAS.includes(area);
+  const showGlow = glow ?? CITY_AREAS.includes(area);
   return (
     <SafeAreaView edges={edges} style={[styles.screen, areaBackground(area), style]}>
       {showGlow && <Backdrop />}
@@ -89,7 +92,7 @@ export const nativeDriver = Platform.OS !== 'web';
 
 type ButtonKind = 'primary' | 'secondary' | 'ghost' | 'success' | 'danger';
 
-/** Flat button with a subtle press state. */
+/** Elevator button: a solid round key with a visible edge that goes down when pressed. */
 export function Button({
   title,
   onPress,
@@ -114,14 +117,14 @@ export function Button({
 }) {
   const solid = kind === 'primary' || kind === 'success' || kind === 'danger';
   const base =
-    kind === 'success' ? colors.success : kind === 'danger' ? colors.danger : (color ?? colors.primary);
+    kind === 'success' ? colors.success : kind === 'danger' ? colors.danger : (color ?? colors.cta);
   const inactive = disabled && solid;
   const bg = inactive ? colors.surfaceAlt : solid ? base : kind === 'secondary' ? colors.surface : 'transparent';
-  const fg = textColor ?? (inactive ? colors.locked : solid ? onColor(base) : color ? ink(color) : colors.primary);
+  const fg = textColor ?? (inactive ? colors.textSubtle : solid ? onColor(base) : color ? ink(color) : colors.primary);
 
-  const press = usePressScale(kind === 'ghost' ? 1 : 0.96, kind === 'ghost' ? 0.6 : 0.92);
-  // Solid buttons get a soft top-to-bottom sheen when enabled.
-  const sheenBg = solid && !inactive ? { backgroundImage: `linear-gradient(180deg, ${shadeLight(bg)} 0%, ${bg} 100%)` } : null;
+  const press = usePressDown(kind === 'ghost' ? 0 : LIP);
+  const fill = (StyleSheet.flatten(style)?.backgroundColor as string | undefined) ?? bg;
+  const lip = inactive ? colors.border : kind === 'secondary' ? colors.borderStrong : /^#[0-9a-f]{6}$/i.test(fill) ? shade(fill, 0.3) : fill;
 
   return (
     <AnimatedPressable
@@ -140,8 +143,8 @@ export function Button({
       style={[
         styles.button,
         { backgroundColor: bg },
-        sheenBg,
         kind === 'secondary' && styles.buttonOutline,
+        kind !== 'ghost' && { borderBottomWidth: LIP, borderBottomColor: lip },
         style,
         press.style,
       ]}>
@@ -161,12 +164,26 @@ export function Button({
 
 const AnimatedPressable = Reanimated.createAnimatedComponent(Pressable);
 
-/** Lightens a hex color a little (button sheen). */
-function shadeLight(hex: string): string {
-  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
-  const n = parseInt(hex.slice(1), 16);
-  const up = (c: number) => Math.round(c + (255 - c) * 0.14);
-  return `#${((1 << 24) | (up((n >> 16) & 255) << 16) | (up((n >> 8) & 255) << 8) | up(n & 255)).toString(16).slice(1)}`;
+/** Height of the visible edge under a key. */
+const LIP = 4;
+
+/** A key going down: moves by `depth` on press and dims slightly. Only dims with reduce motion. */
+export function usePressDown(depth = LIP) {
+  const down = useSharedValue(0);
+  const reduced = useReducedMotionUI();
+  const style = useAnimatedStyle(() => ({
+    opacity: 1 - down.value * (depth ? 0.08 : 0.4),
+    transform: [{ translateY: reduced ? 0 : down.value * depth * 0.75 }],
+  }));
+  return {
+    style,
+    onPressIn: () => {
+      down.value = withTiming(1, { duration: 70 });
+    },
+    onPressOut: () => {
+      down.value = withTiming(0, { duration: 140 });
+    },
+  };
 }
 
 /**
@@ -228,7 +245,7 @@ export function IconBadge({
         {
           width: size,
           height: size,
-          borderRadius: size * 0.28,
+          borderRadius: radius.md,
           backgroundColor: soft ? tint(color) : color,
         },
       ]}>
@@ -376,21 +393,20 @@ const styles = themed(() => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   button: {
     minHeight: 50, // above the 44 pt HIG minimum
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
   },
   buttonInner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   buttonLabel: { fontSize: 16, letterSpacing: 0.1 },
-  buttonOutline: { borderWidth: 1, borderColor: colors.borderStrong },
+  buttonOutline: { borderWidth: 2, borderColor: colors.borderStrong },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: spacing.lg,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: colors.border,
-    ...shadow(1),
   },
   iconBadge: { alignItems: 'center', justifyContent: 'center' },
   track: { overflow: 'hidden', width: '100%' },

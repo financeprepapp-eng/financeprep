@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { useT, type MessageKey } from '@/i18n';
 import type { RubricKey } from '@/lib/recruiter';
-import { colors, radius, spacing, themed } from '@/theme';
+import { colors, ink, radius, spacing, themed } from '@/theme';
 
 /** One row per rubric criterion. One value: a bar. Two values: first (muted) vs latest. */
 export function RubricBars({ rows, color }: { rows: { key: RubricKey; values: (number | null)[] }[]; color: string }) {
@@ -21,7 +21,7 @@ export function RubricBars({ rows, color }: { rows: { key: RubricKey; values: (n
                 <View
                   style={[
                     styles.fill,
-                    { width: `${((v ?? 0) / 5) * 100}%`, backgroundColor: i < r.values.length - 1 ? colors.borderStrong : color },
+                    { width: `${((v ?? 0) / 5) * 100}%`, backgroundColor: i < r.values.length - 1 ? colors.borderStrong : ink(color) },
                   ]}
                 />
               </View>
@@ -37,11 +37,11 @@ export function RubricBars({ rows, color }: { rows: { key: RubricKey; values: (n
 }
 
 const styles = themed(() => StyleSheet.create({
-  list: { gap: spacing.sm },
+  list: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   label: { width: 120 },
   bars: { flex: 1, gap: 3 },
-  track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: 'hidden' },
-  fill: { height: 8, borderRadius: radius.pill },
+  track: { height: 10, borderRadius: radius.sm / 2, backgroundColor: colors.surfaceAlt, overflow: 'hidden' },
+  fill: { height: 10, borderRadius: radius.sm / 2 },
   value: { width: 44, textAlign: 'right' },
 }));

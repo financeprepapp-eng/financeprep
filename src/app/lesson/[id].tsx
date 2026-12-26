@@ -1,20 +1,28 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Reanimated, {
-  FadeInRight,
-  useAnimatedStyle,
-  useReducedMotion as useReducedMotionUI,
-  useSharedValue,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import {
+  Animated,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type ScrollViewInstance,
+} from 'react-native';
+import Reanimated, { FadeInRight } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Glass } from '@/components/Glass';
-import { Confetti, CountUp, GlowPulse, SparkleBurst } from '@/components/effects';
+import { Confetti, CountUp, SparkleBurst } from '@/components/effects';
 import { ExerciseView, exerciseHint, type AnswerState } from '@/components/exercises';
-import { Button, Chip, FadeIn, PopIn, ProgressBar, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
+import { Crew, Desk, useSkyPhase, type CrewPose } from '@/components/tower';
+import { Cabin } from '@/components/tower/Cabin';
+import { FloorDone, UnitDone } from '@/components/tower/LessonDone';
+import { floorOf } from '@/components/tower/floorOf';
+import { Button, Chip, FadeIn, PopIn, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
 import { OFFER, sprintMode, testBuild } from '@/config/offer';
 import { finishesUnit, getLesson, type Exercise, type Lesson } from '@/content';
 import { adaptLesson, needsFullLesson } from '@/content/backgrounds';
@@ -27,7 +35,7 @@ import { purchasesAvailable } from '@/lib/purchases';
 import { playSound, preloadSounds, useSoundOnMount } from '@/lib/sounds';
 import { lessonLocked } from '@/lib/sprint';
 import { STREAK_MILESTONES, dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
-import { colors, ink, radius, shade, shadow, spacing, themed } from '@/theme';
+import { DISPLAY_BG, DISPLAY_INK, LAMP_INK, LAMP_ROOM, SKY, colors, crewFor, onColor, radius, skin, spacing, themed } from '@/theme';
 
 const HINT_ICON: Record<Exercise['type'], IconName> = {
   mc: 'list',
@@ -46,6 +54,24 @@ function reviewLesson(mistakes: Mistakes, locale: Locale, title: string): Lesson
     .map((id) => getLesson(lessonOf(id), locale)?.lesson.exercises.find((e) => e.id === id))
     .filter((e): e is Exercise => !!e);
   return { id: REVIEW, title, exercises };
+}
+
+/** The crew member of this floor, the same one as in the tower. Bix looks after everything else. */
+const crewOf = (lessonId: string) => crewFor(floorOf(lessonId) ?? 0);
+
+/** True while the on-screen keyboard is up. */
+function useKeyboardOpen(): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const will = Platform.OS === 'ios';
+    const show = Keyboard.addListener(will ? 'keyboardWillShow' : 'keyboardDidShow', () => setOpen(true));
+    const hide = Keyboard.addListener(will ? 'keyboardWillHide' : 'keyboardDidHide', () => setOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return open;
 }
 
 /** Result feedback: sound plus the system success/error haptic, used only for its documented meaning. */
@@ -106,44 +132,51 @@ export default function LessonScreen() {
   const [checked, setChecked] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const firstTryWrong = useRef(new Set<string>());
-  const doneCount = useRef(0);
+  const [doneCount, setDoneCount] = useState(0);
   const [combo, setCombo] = useState(0);
-  const [flash, setFlash] = useState<{ n: number; ok: boolean }>({ n: 0, ok: true });
-  const shake = useRef(new Animated.Value(0)).current;
+  const [shake] = useState(() => new Animated.Value(0));
   const reduced = useReducedMotion();
+  const insets = useSafeAreaInsets();
+  const { height, fontScale } = useWindowDimensions();
+  const keyboard = useKeyboardOpen();
+  const [crew] = useState(() => crewOf(id));
+  const scroll = useRef<ScrollViewInstance>(null);
+  const place = useRef({ view: 0, exercise: 0 });
+  // After a miss the panel can cover the right answer, so bring it into view.
+  const reveal = (top: number, bottom: number) => {
+    setTimeout(() => {
+      const { view, exercise: from } = place.current;
+      scroll.current?.scrollTo({ y: Math.max(0, Math.min(from + top - 8, from + bottom + 16 - view)), animated: !reduced });
+    }, 350);
+  };
+  // The picture gives way first: short screens and large text get a lower cabin, then only the bar.
+  const room = (height - insets.top - insets.bottom) / Math.max(1, fontScale);
+  const windowHeight = room >= 730 ? 118 : room >= 640 ? 92 : room >= 560 ? 66 : 0;
 
   if (isReview && found && found.lesson.exercises.length === 0) {
     return (
-      <Screen area="lesson" style={styles.center}>
-        <Text>{t('lesson.reviewEmpty')}</Text>
-        <Button title={t('common.back')} onPress={() => router.back()} />
-      </Screen>
+      <EmptyRoom crew="bix" text={t('lesson.reviewEmpty')} />
     );
   }
 
-  if (!found || !adapted || blocked) {
-    return (
-      <Screen area="lesson" style={styles.center}>
-        <Text>{t('lesson.notFound')}</Text>
-        <Button title={t('common.back')} onPress={() => router.back()} />
-      </Screen>
-    );
-  }
+  // On the way to the paywall.
+  if (blocked) return <Screen area="lesson">{null}</Screen>;
+  if (!found || !adapted) return <EmptyRoom crew="ava" text={t('lesson.notFound')} />;
 
   const total = adapted.exercises.length + (full ? adapted.rest.length : 0);
   const exercise = queue[pos];
 
-  if (result) return <Complete result={result} title={found.lesson.title} onboarding={onboarding === '1'} />;
+  if (result) return <Complete result={result} lessonId={id} title={found.lesson.title} onboarding={onboarding === '1'} />;
 
   const check = () => {
     setChecked(true);
+    Keyboard.dismiss();
     buzz(answer.correct);
-    setFlash((f) => ({ n: f.n + 1, ok: answer.correct }));
     // Feed the mistake queue. A right answer only counts if it was right the first time.
     if (!answer.correct) recordAnswer(exercise.id, lessonOf(exercise.id), false);
     else if (!firstTryWrong.current.has(exercise.id)) recordAnswer(exercise.id, lessonOf(exercise.id), true);
     if (answer.correct) {
-      doneCount.current += 1;
+      setDoneCount((n) => n + 1);
       setCombo((c) => c + 1);
     } else {
       firstTryWrong.current.add(exercise.id);
@@ -170,83 +203,96 @@ export default function LessonScreen() {
       return;
     }
     setPos(pos + 1);
+    scroll.current?.scrollTo({ y: 0, animated: false });
     setChecked(false);
     setAnswer({ canCheck: false, correct: false });
   };
 
   return (
-    <Screen area="lesson">
-      <View style={styles.top}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('lesson.close')}
-          onPress={() => (onboarding === '1' ? router.replace('/learn') : router.back())} hitSlop={12} style={styles.close}>
-          <Ionicons name="close" size={24} color={colors.textMuted} />
-        </Pressable>
-        <View style={styles.bar}>
-          <ProgressBar value={doneCount.current / total} height={16} />
-        </View>
+    <Screen area="lesson" edges={['left', 'right']}>
+      <StatusBar style={onColor(skin.wood) === '#FFFFFF' ? 'light' : 'dark'} />
+      <Cabin
+        windowHeight={windowHeight}
+        open={!keyboard}
+        top={insets.top}
+        done={doneCount}
+        total={total}
+        crew={crew}
+        mood={!checked ? 'happy' : answer.correct ? 'party' : 'think'}
+        shake={shake}
+        closeLabel={t('lesson.close')}
+        onClose={() => (onboarding === '1' ? router.replace('/learn') : router.back())}>
         {combo >= 2 && (
           <PopIn key={combo}>
             <View style={styles.combo}>
-              <Ionicons name="flame" size={16} color={colors.streak} />
-              <Text variant="caption" color={ink(colors.streak)}>
+              <Ionicons name="flame" size={16} color={DISPLAY_INK} />
+              <Text variant="bodyBold" color={DISPLAY_INK} maxFontSizeMultiplier={1.2}>
                 {combo}
               </Text>
             </View>
           </PopIn>
         )}
-      </View>
+      </Cabin>
 
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
-        <Reanimated.View key={`${exercise.id}-${pos}-head`} entering={FadeInRight.duration(300)} style={styles.head}>
-          <View style={styles.hintRow}>
-            <Chip
-              label={t(exerciseHint[exercise.type])}
-              icon={HINT_ICON[exercise.type]}
-              color={colors.primary}
-            />
-            {adapted.kind === 'review' && !full && <Chip label={t('lesson.quickCheck')} icon="flash" color={colors.xp} />}
-            {firstTryWrong.current.has(exercise.id) && !checked && (
-              <Chip label={t('lesson.tryAgain')} icon="refresh" color={colors.streak} />
-            )}
-          </View>
-          <Text variant="h2">{exercise.prompt}</Text>
-        </Reanimated.View>
-        {/* key resets local state when the same exercise comes back */}
-        <Animated.View style={{ transform: [{ translateX: shake }] }}>
-          <Reanimated.View key={`${exercise.id}-${pos}`} entering={FadeInRight.delay(70).duration(320)}>
-            <ExerciseView exercise={exercise} locked={checked} onChange={setAnswer} />
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          ref={scroll}
+          onLayout={(e) => {
+            place.current.view = e.nativeEvent.layout.height;
+          }}
+          style={styles.flex} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+          <Reanimated.View key={`${exercise.id}-${pos}-head`} entering={FadeInRight.duration(300)} style={styles.head}>
+            <View style={styles.hintRow}>
+              <Chip
+                label={t(exerciseHint[exercise.type])}
+                icon={HINT_ICON[exercise.type]}
+                color={colors.primary}
+              />
+              {adapted.kind === 'review' && !full && <Chip label={t('lesson.quickCheck')} icon="flash" color={colors.xp} />}
+              {firstTryWrong.current.has(exercise.id) && !checked && (
+                <Chip label={t('lesson.tryAgain')} icon="refresh" color={colors.streak} />
+              )}
+            </View>
+            <Text variant="h2">{exercise.prompt}</Text>
           </Reanimated.View>
-        </Animated.View>
-      </ScrollView>
+          {/* key resets local state when the same exercise comes back */}
+          <Animated.View
+            onLayout={(e) => {
+              place.current.exercise = e.nativeEvent.layout.y;
+            }}
+            style={{ transform: [{ translateX: shake }] }}>
+            <Reanimated.View key={`${exercise.id}-${pos}`} entering={FadeInRight.delay(70).duration(320)}>
+              <ExerciseView exercise={exercise} locked={checked} onChange={setAnswer} onReveal={reveal} />
+            </Reanimated.View>
+          </Animated.View>
+        </ScrollView>
 
-      <Flash n={flash.n} ok={flash.ok} />
-      {checked ? (
-        <Feedback correct={answer.correct} explanation={exercise.explanation} note={extendedAt === pos ? t('lesson.fullAgain') : undefined} onNext={next} />
-      ) : (
-        <View style={styles.footer}>
-          <Button title={t('lesson.check')} disabled={!answer.canCheck} onPress={check} />
-        </View>
-      )}
+        {checked ? (
+          <Feedback correct={answer.correct} explanation={exercise.explanation} note={extendedAt === pos ? t('lesson.fullAgain') : undefined} onNext={next} />
+        ) : (
+          <View style={[styles.footer, { paddingBottom: keyboard ? spacing.md : Math.max(insets.bottom, spacing.lg) }]}>
+            <Button title={t('lesson.check')} disabled={!answer.canCheck} onPress={check} />
+          </View>
+        )}
+      </KeyboardAvoidingView>
     </Screen>
   );
 }
 
-/** Brief full-screen wash in green or red when an answer is checked. Skipped with reduce motion. */
-function Flash({ n, ok }: { n: number; ok: boolean }) {
-  const o = useSharedValue(0);
-  const reduced = useReducedMotionUI();
-  useEffect(() => {
-    if (!n || reduced) return;
-    o.value = withSequence(withTiming(1, { duration: 90 }), withTiming(0, { duration: 520 }));
-  }, [n, reduced, o]);
-  const style = useAnimatedStyle(() => ({ opacity: o.value * 0.16 }));
+/** Nothing to do here: an empty room, one crew member, one sentence and the way back. */
+function EmptyRoom({ crew, text }: { crew: 'bix' | 'ava'; text: string }) {
+  const t = useT();
   return (
-    <Reanimated.View
-      pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { backgroundColor: ok ? colors.success : colors.danger }, style]}
-    />
+    <Screen area="lesson" style={styles.empty}>
+      <View style={styles.emptyRoom}>
+        <Crew pose={`${crew}-think` as CrewPose} height={crew === 'bix' ? 176 : 260} style={styles.emptyCrew} />
+        <Desk width={190} height={56} style={styles.emptyDesk} />
+      </View>
+      <Text variant="h2" style={styles.centerText}>
+        {text}
+      </Text>
+      <Button title={t('common.back')} onPress={() => router.back()} style={styles.stretch} />
+    </Screen>
   );
 }
 
@@ -254,7 +300,7 @@ const PRAISE: MessageKey[] = ['lesson.praise1', 'lesson.praise2', 'lesson.praise
 
 function Feedback({ correct, explanation, note, onNext }: { correct: boolean; explanation: string; note?: string; onNext: () => void }) {
   const t = useT();
-  const slide = useRef(new Animated.Value(0)).current;
+  const [slide] = useState(() => new Animated.Value(0));
   const titleKey = useMemo(() => (correct ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'lesson.notQuite'), [correct]);
   const title = t(titleKey);
   const reduced = useReducedMotion();
@@ -262,44 +308,44 @@ function Feedback({ correct, explanation, note, onNext }: { correct: boolean; ex
     if (reduced) slide.setValue(1);
     else Animated.spring(slide, { toValue: 1, friction: 8, tension: 70, useNativeDriver: nativeDriver }).start();
   }, [slide, reduced]);
-  const fg = correct ? colors.successDark : colors.dangerDark;
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const lamp = correct ? colors.success : colors.danger;
   return (
     <Animated.View
       style={[
         styles.feedback,
+        { borderTopColor: lamp, maxHeight: height * 0.62, paddingBottom: Math.max(insets.bottom, spacing.lg) },
         { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [240, 0] }) }] },
       ]}>
-      <Glass
-        style={styles.feedbackInner}
-        fallback={correct ? colors.successSoft : colors.dangerSoft}
-        tint={correct ? colors.successSoft : colors.dangerSoft}>
+      <ScrollView style={styles.feedbackScroll} contentContainerStyle={styles.feedbackInner} bounces={false}>
         <View style={styles.feedbackTitle}>
           <SparkleBurst play={correct}>
             <PopIn delay={120}>
-              <View style={[styles.feedbackIcon, { backgroundColor: correct ? colors.success : colors.danger }]}>
-                <Ionicons name={correct ? 'checkmark' : 'close'} size={22} color={colors.white} />
+              <View style={[styles.feedbackIcon, { backgroundColor: lamp }]}>
+                <Ionicons name={correct ? 'checkmark' : 'close'} size={26} color={colors.white} />
               </View>
             </PopIn>
           </SparkleBurst>
-          <Text variant="h2" color={fg}>
+          <Text variant="h2" color="#FFFFFF" style={styles.flex}>
             {title}
           </Text>
         </View>
-        <Text variant="small" color={fg}>
+        <Text color="#FFFFFF">
           {explanation}
         </Text>
         {note && (
-          <Text variant="bodyBold" color={fg}>
+          <Text variant="bodyBold" color="#FFFFFF">
             {note}
           </Text>
         )}
-        <Button title={t('common.continue')} kind={correct ? 'success' : 'danger'} onPress={onNext} />
-      </Glass>
+      </ScrollView>
+      <Button title={t('common.continue')} kind={correct ? 'success' : 'danger'} onPress={onNext} />
     </Animated.View>
   );
 }
 
-function Complete({ result, title, onboarding }: { result: Result; title: string; onboarding: boolean }) {
+function Complete({ result, lessonId, title, onboarding }: { result: Result; lessonId: string; title: string; onboarding: boolean }) {
   const t = useT();
   // After the first lesson in onboarding: streak, reminder, then account (guests) and the paywall.
   const done = () => {
@@ -317,157 +363,130 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
   useEffect(() => {
     haptics.success();
   }, []);
-  return (
-    <Screen area="lesson" glow style={styles.complete}>
-      <Confetti count={perfect ? 48 : 30} />
-      <View style={styles.completeBody}>
-        <PopIn>
-          <GlowPulse color={colors.gold} size={190}>
-            <View style={styles.trophyHalo}>
-              <View style={styles.trophy}>
-                <Ionicons name={perfect ? 'ribbon' : 'trophy'} size={60} color={colors.white} />
-              </View>
-            </View>
-          </GlowPulse>
-        </PopIn>
-        <FadeIn delay={200} style={styles.completeText}>
-          <Text variant="display" style={styles.centerText}>
-            {perfect ? t('lesson.perfect') : t('lesson.complete')}
-          </Text>
-          <Text color={colors.textMuted} style={styles.centerText}>
-            {title}
+  const locale = useLocale();
+  const sky = useSkyPhase();
+  const unit = result.unitDone ? getLesson(lessonId, locale)?.unit : undefined;
+  const floor = floorOf(lessonId);
+  const crew = crewOf(lessonId);
+  // On the desk the numbers lie on wood, in the building they are three lit windows.
+  const stats = (
+    <>
+      <View style={styles.statsRow}>
+        <Stat onDesk={!!unit} icon="flash" label={t('lesson.xpEarned')} value={result.xp} prefix="+" delay={450} />
+        <Stat onDesk={!!unit} icon="locate" label={t('lesson.accuracy')} value={Math.round(result.score * 100)} suffix="%" delay={550} />
+        <Stat onDesk={!!unit} icon="flame" label={t('lesson.streak')} value={result.streak.current} delay={650} />
+      </View>
+      {result.firstToday && (
+        <FadeIn delay={700} style={styles.streakRow}>
+          <Ionicons name="flame" size={18} color={DISPLAY_INK} />
+          <Text variant="bodyBold" color="#FFFFFF" style={styles.shrink}>
+            {result.streak.current === 1 ? t('lesson.streakStarted') : t('lesson.daysInRow', { n: result.streak.current })}
           </Text>
         </FadeIn>
-        <View style={styles.statsRow}>
-          <FadeIn delay={350} style={styles.flex}>
-            <Stat icon="flash" color={colors.xp} label={t('lesson.xpEarned')} value={result.xp} prefix="+" delay={450} />
-          </FadeIn>
-          <FadeIn delay={450} style={styles.flex}>
-            <Stat icon="locate" color={colors.success} label={t('lesson.accuracy')} value={Math.round(result.score * 100)} suffix="%" delay={550} />
-          </FadeIn>
-          <FadeIn delay={550} style={styles.flex}>
-            <Stat icon="flame" color={colors.streak} label={t('lesson.streak')} value={result.streak.current} delay={650} />
-          </FadeIn>
-        </View>
-        {result.firstToday && (
-          <FadeIn delay={700}>
-            <Chip
-              icon="flame"
-              color={colors.streak}
-              label={result.streak.current === 1 ? t('lesson.streakStarted') : t('lesson.daysInRow', { n: result.streak.current })}
-            />
-          </FadeIn>
-        )}
-      </View>
-      <Button title={t('common.continue')} onPress={done} />
-    </Screen>
+      )}
+    </>
+  );
+  const footer = <Button title={t('common.continue')} onPress={done} />;
+  return (
+    <View style={styles.flex}>
+      <StatusBar style={!unit && SKY[sky].ink === '#FFFFFF' ? 'light' : 'dark'} />
+      {unit ? (
+        <UnitDone unitId={unit.id} unitTitle={unit.title} crew={crew} title={t('lesson.unitDone')} sub={t('lesson.unitDoneSub')} stats={stats} footer={footer} />
+      ) : (
+        <FloorDone
+          crew={crew}
+          plate={floor ? t('tower.floor', { n: floor }) : title}
+          title={perfect ? t('lesson.perfect') : t('lesson.complete')}
+          sub={title}
+          stats={stats}
+          footer={footer}
+        />
+      )}
+      <Confetti count={perfect ? 48 : 30} />
+    </View>
   );
 }
 
 function Stat({
   icon,
-  color,
   label,
   value,
   prefix,
   suffix,
   delay,
+  onDesk,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
-  color: string;
+  icon: IconName;
   label: string;
   value: number;
   prefix?: string;
   suffix?: string;
   delay?: number;
+  onDesk: boolean;
 }) {
+  const fg = onDesk ? '#FFFFFF' : LAMP_INK;
   return (
-    <View style={[styles.stat, { backgroundColor: color, borderColor: color }]}>
-      <Text variant="caption" color={colors.white} style={styles.statLabel}>
-        {label}
-      </Text>
+    <View accessible accessibilityLabel={`${label}: ${prefix ?? ''}${value}${suffix ?? ''}`} style={[styles.stat, !onDesk && styles.statWindow]}>
       <View style={styles.statValue}>
-        <Ionicons name={icon} size={18} color={color} />
+        <Ionicons name={icon} size={18} color={fg} />
         <CountUp
           value={value}
           prefix={prefix}
           suffix={suffix}
           delay={delay}
           render={(text) => (
-            <Text variant="h3" color={color}>
+            <Text variant="h2" accessibilityRole="text" color={fg} maxFontSizeMultiplier={1.3}>
               {text}
             </Text>
           )}
         />
       </View>
+      <Text variant="caption" color={fg} maxFontSizeMultiplier={1.3} style={styles.statLabel}>
+        {label}
+      </Text>
     </View>
   );
 }
 
 const styles = themed(() => StyleSheet.create({
-  center: { alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
   flex: { flex: 1 },
+  shrink: { flexShrink: 1 },
+  stretch: { alignSelf: 'stretch' },
   centerText: { textAlign: 'center' },
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  close: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt },
-  bar: { flex: 1 },
+  empty: { alignItems: 'center', justifyContent: 'center', gap: spacing.xl, padding: spacing.xl },
+  emptyRoom: {
+    alignSelf: 'stretch',
+    height: 240,
+    overflow: 'hidden',
+    borderWidth: 6,
+    borderBottomWidth: 10,
+    borderColor: skin.stone,
+    backgroundColor: skin.steelSoft,
+  },
+  emptyCrew: { position: 'absolute', alignSelf: 'center', top: 26 },
+  emptyDesk: { position: 'absolute', alignSelf: 'center', bottom: 0 },
   combo: {
+    minHeight: 34,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    backgroundColor: colors.streakSoft,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
+    gap: 4,
+    backgroundColor: DISPLAY_BG,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.sm + 2,
   },
-  body: { padding: spacing.xl, paddingTop: spacing.md, gap: spacing.xl },
+  body: { padding: spacing.lg + 4, paddingTop: spacing.lg, gap: spacing.lg },
   head: { gap: spacing.md },
   hintRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  footer: { padding: spacing.xl, paddingTop: spacing.lg },
-  feedback: {
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    ...shadow(3),
-  },
-  feedbackInner: {
-    padding: spacing.xl,
-    gap: spacing.md,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    overflow: 'hidden',
-  },
+  footer: { paddingHorizontal: spacing.lg + 4, paddingTop: spacing.sm },
+  feedback: { backgroundColor: skin.steel, borderTopWidth: 8, paddingHorizontal: spacing.lg + 4, gap: spacing.lg },
+  feedbackScroll: { flexGrow: 0, flexShrink: 1 },
+  feedbackInner: { paddingTop: spacing.lg, gap: spacing.md },
   feedbackTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  feedbackIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  complete: { padding: spacing.xl, justifyContent: 'space-between' },
-  completeBody: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl },
-  completeText: { alignItems: 'center', gap: spacing.xs },
-  trophyHalo: {
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: colors.warningSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  trophy: {
-    width: 110,
-    height: 110,
-    borderRadius: 55,
-    backgroundColor: colors.gold,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statsRow: { flexDirection: 'row', gap: spacing.md, alignSelf: 'stretch' },
-  stat: { borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
-  statLabel: { textAlign: 'center', paddingVertical: 4 },
-  statValue: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingVertical: spacing.md,
-    backgroundColor: colors.surface,
-    borderBottomLeftRadius: radius.lg - 2,
-    borderBottomRightRadius: radius.lg - 2,
-  },
+  feedbackIcon: { width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  statsRow: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch' },
+  stat: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.sm, paddingHorizontal: 2 },
+  statWindow: { backgroundColor: LAMP_ROOM },
+  statLabel: { textAlign: 'center' },
+  statValue: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  streakRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
 }));

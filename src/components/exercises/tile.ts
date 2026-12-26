@@ -1,34 +1,38 @@
 import type { ViewStyle } from 'react-native';
 
-import { colors, minTouch, radius, spacing, themed } from '@/theme';
+import { LAMP, LAMP_INK, colors, minTouch, onColor, skin, spacing, themed } from '@/theme';
 
 export type TileState = 'idle' | 'selected' | 'right' | 'wrong' | 'done';
 
-/** Shared flat tile look for all exercise types: a surface with a thin border. */
+/** Height of the visible lower edge of an answer key. */
+export const KEY_EDGE = 6;
+
+/** Shared look of all answers: a cream elevator key with a wooden rim and a lower edge. */
 export const tileBase: ViewStyle = themed(() => ({
-  borderRadius: radius.lg,
-  borderWidth: 1.5,
-  borderColor: colors.border,
+  borderRadius: 24,
+  borderWidth: 3,
+  borderBottomWidth: KEY_EDGE,
+  borderColor: skin.wood,
+  borderBottomColor: skin.woodDark,
   backgroundColor: colors.surface,
-  padding: spacing.lg,
+  paddingHorizontal: spacing.lg,
+  paddingVertical: spacing.md,
   minHeight: minTouch,
 }));
 
+/** A pressed key lights up like in an elevator. Right and wrong are solid green and red. */
 export const tileState: Record<TileState, ViewStyle> = themed(() => ({
   idle: {},
-  selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  right: { borderColor: colors.success, backgroundColor: colors.successSoft },
-  wrong: { borderColor: colors.danger, backgroundColor: colors.dangerSoft },
-  done: { borderColor: colors.successSoft, backgroundColor: colors.successSoft, opacity: 0.55 },
+  selected: { borderColor: skin.woodDark, borderBottomColor: skin.woodDark, backgroundColor: LAMP },
+  right: { borderColor: colors.success, borderBottomColor: colors.success, backgroundColor: colors.successDark },
+  wrong: { borderColor: colors.danger, borderBottomColor: colors.danger, backgroundColor: colors.dangerDark },
+  done: { borderColor: colors.success, borderBottomColor: colors.success, backgroundColor: colors.successSoft },
 }));
 
 export const tileText: Record<TileState, string> = themed(() => ({
   idle: colors.text,
-  selected: colors.primaryDark,
-  right: colors.successDark,
-  wrong: colors.dangerDark,
+  selected: LAMP_INK,
+  right: onColor(colors.successDark),
+  wrong: onColor(colors.dangerDark),
   done: colors.successDark,
 }));
-
-/** Pressed tiles dim slightly. */
-export const pressedTile: ViewStyle = { opacity: 0.8 };
