@@ -11,7 +11,7 @@ Befehle im Projektordner ausführen. `<ref>` ist die Projekt-ID aus dem Supabase
 - [ ] Vorschau, was eingespielt wird: `npx supabase db push --dry-run`
 - [ ] Einspielen: `npx supabase db push`
 
-Neu sind vier Dateien in `supabase/migrations/` (alle `20261226…`): atomare KI-Limits, gelöschte Konten, Alter und Zeilenlimit, Abo-Reihenfolge. Falls noch keine Migration live ist, spielt der Befehl alle acht der Reihe nach ein.
+Neu sind fünf Dateien in `supabase/migrations/` (alle `20261226…`): atomare KI-Limits, gelöschte Konten, Alter und Zeilenlimit, Abo-Reihenfolge, Arena. Falls noch keine Migration live ist, spielt der Befehl alle neun der Reihe nach ein.
 
 ## 2. Geheimnisse (Secrets)
 
@@ -38,6 +38,21 @@ Käufe in TestFlight und bei der Apple-Prüfung sind Testkäufe (Sandbox). Sie s
 - [ ] `npx supabase functions deploy interview`
 - [ ] `npx supabase functions deploy delete-account`
 - [ ] `npx supabase functions deploy revenuecat-webhook --no-verify-jwt`
+
+### Arena (erst, wenn sie starten soll)
+
+Die Arena ist überall ausgeschaltet. Zum Einschalten in dieser Reihenfolge:
+
+- [ ] Datenbank einspielen (Schritt 1, Datei `20261226040000_arena.sql`)
+- [ ] `npx supabase functions deploy arena`
+- [ ] Zuerst nur du: `npx supabase secrets set ARENA_BETA_USERS=<Nutzer-ID aus Supabase, Authentication, Users>` und eine Runde spielen
+- [ ] Für alle: `npx supabase secrets set ARENA_ENABLED=true`
+- [ ] In `src/config/flags.ts` `arena: true` setzen und einen neuen App-Build machen (nötig wegen `expo-screen-capture`)
+- [ ] Datenschutztext neu veröffentlichen: Der Arena-Absatz erscheint mit dem Schalter automatisch in der App, die Website muss nachgezogen werden.
+
+Auffällige Ergebnisse prüfst du im SQL Editor: `select id, score, correct, ms, flags from arena_attempts where status = 'review';` Freigeben mit `select arena_review('<id>', true);`, sperren mit `false`. Sperren geht auch Wochen später: Die Preise werden dann zurückgenommen und die Nächsten rücken nach. Solange ein auffälliges Ergebnis noch in die Top 3 kommen könnte, warten die Preise dieses Quiz (höchstens 7 Tage). Alle Entscheidungen stehen unveränderbar in `arena_log`.
+
+Jeden Monat braucht es ein neues Banner, das nie wiederkommt. Drei Looks sind dabei (Kosmos, Flüssiges Metall, Skyline), das reicht für die ersten drei Monate. Ein neuer Look braucht kein App-Update: drei Bilder `<look>-1.webp` bis `<look>-3.webp` in einen öffentlichen Storage-Bucket `arena` hochladen, dann `insert into arena_looks (look) values ('<look>');`. Fehlt ein neuer Look, bleibt der letzte einen Monat länger.
 
 ## 4. Einstellungen im Supabase-Dashboard
 

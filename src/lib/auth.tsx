@@ -4,6 +4,7 @@ import { createContext, ReactNode, useContext, useEffect, useState } from 'react
 
 import { t } from '@/i18n';
 
+import { useArenaLook } from '@/store/arena';
 import { useProgress } from '@/store/progress';
 
 import { supabase } from './supabase';
@@ -79,6 +80,7 @@ export async function signOut() {
     }
   }
   await supabase.auth.signOut();
+  useArenaLook.getState().setFlame(null);
   if (saved) useProgress.getState().reset();
 }
 
@@ -92,5 +94,6 @@ export async function deleteAccount() {
   const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
   if (error) throw new Error(t('profile.deleteFailed'));
   await supabase.auth.signOut();
+  useArenaLook.getState().setFlame(null);
   useProgress.getState().reset();
 }

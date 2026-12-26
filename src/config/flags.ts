@@ -9,6 +9,11 @@ export const FLAGS = {
   interviewV2: false,
   /** Spoken interviews. Phase 2: needs a speech provider behind the `interview` function. */
   interviewVoice: false,
+  /**
+   * Arena: one timed quiz per week and area with rankings and customizations for the winners.
+   * Needs the `arena` Edge Function and its migration. While off, the tab is hidden.
+   */
+  arena: false,
 } as const;
 
 export type FlagName = keyof typeof FLAGS;

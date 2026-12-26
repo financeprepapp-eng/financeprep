@@ -33,4 +33,16 @@ q "delete from public.ai_budget_daily"
 got=$(seq "$N" | xargs -P "$N" -I{} bash -c 'psql "$0" -qAt -v ON_ERROR_STOP=1 -c "set role service_role; select status from public.ai_reserve_call(format('"'"'cccccccc-0000-0000-0000-%s'"'"', lpad('"'"'{}'"'"', 12, '"'"'0'"'"'))::uuid, null, '"'"'recruiter'"'"', 0.08, 6, 150, 1.5, 0.4, 100000)"' "$URL" | grep -cx ok || true)
 expect "parallel calls of many users against the app-wide budget" "$got" 5
 expect "app-wide budget booked" "$(q "select cost_usd from public.ai_budget_daily")" 0.400000
+
+# Arena: one attempt per week, one stored question and one counted answer, however many phones ask.
+q "update public.profiles set age_confirmed_at = now() where id = '$U'"
+q "insert into public.arena_players (user_id, name) values ('$U', 'Race Fox 1')"
+race "select status from public.arena_start('$U', 'ib', array_fill('t'::text, array[10]))" ok >/dev/null
+expect "arena attempts after parallel starts" "$(q "select count(*) from public.arena_attempts where user_id = '$U'")" 1
+A=$(q "select id from public.arena_attempts where user_id = '$U'")
+Q='{"template":"t","prompt":"p","options":["a","b","c","d"],"answer":0,"why":"w"}'
+race "select public.arena_next('$U', '$A', '$Q') ->> 'idx'" 0 >/dev/null
+expect "arena questions after parallel requests" "$(q "select count(*) from public.arena_questions where attempt_id = '$A'")" 1
+seq "$N" | xargs -P "$N" -I{} psql "$URL" -qAt -v ON_ERROR_STOP=1 -c "set role service_role; select public.arena_answer('$U', '$A', 0, {} % 4)" >/dev/null
+expect "parallel answers give one result" "$(q "select (points = -50 and choice > 0) or (points > 100 and choice = 0) from public.arena_questions where attempt_id = '$A'")" t
 echo "Race tests passed"

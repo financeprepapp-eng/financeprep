@@ -61,6 +61,10 @@ function Root() {
           name="lesson/[id]"
           options={{ presentation: 'fullScreenModal', gestureEnabled: false, animation: reduced ? 'none' : 'slide_from_bottom' }}
         />
+        <Stack.Screen
+          name="arena/[quiz]"
+          options={{ presentation: 'fullScreenModal', gestureEnabled: false, animation: reduced ? 'none' : 'slide_from_bottom' }}
+        />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
         <Stack.Screen name="onboarding" options={{ animation: reduced ? 'none' : 'fade_from_bottom' }} />
       </Stack>

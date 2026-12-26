@@ -15,6 +15,7 @@ is this?**
 | Streak | The facade at night, one window per day |
 | Profile | Your office, deal toys on the shelf |
 | Interview | The top floor, with a view |
+| Arena | The trading floors: your desk, one floor per quiz, prize banners on the facade |
 | Paywall | The key card for all floors |
 
 ## Rules

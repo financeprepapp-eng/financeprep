@@ -10,4 +10,5 @@ psql "$TEST_URL" -q -v ON_ERROR_STOP=1 -f supabase/tests/stub.sql
 for f in supabase/migrations/*.sql; do psql "$TEST_URL" -q -v ON_ERROR_STOP=1 -f "$f"; done
 psql "$TEST_URL" -q -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql
 psql "$TEST_URL" -q -v ON_ERROR_STOP=1 -f supabase/tests/limits_test.sql
+psql "$TEST_URL" -q -v ON_ERROR_STOP=1 -f supabase/tests/arena_test.sql
 bash supabase/tests/race_test.sh "$TEST_URL"

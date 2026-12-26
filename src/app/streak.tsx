@@ -11,9 +11,11 @@ import { Sky } from '@/components/tower';
 import { NightTower, Say } from '@/components/tower/NightTower';
 import { streakPanes } from '@/components/tower/streakPanes';
 import { Button, FadeIn, PopIn, Text, nativeDriver } from '@/components/ui';
+import { FLAGS } from '@/config/flags';
 import { nextLesson } from '@/content';
 import { knownLessons } from '@/content/backgrounds';
 import { useT, type MessageKey } from '@/i18n';
+import { ARENA_FLAMES } from '@/lib/arenaUi';
 import { dayKey } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
@@ -27,6 +29,7 @@ import {
   visibleStreak,
   type FlameTier,
 } from '@/store/progress';
+import { useArenaLook } from '@/store/arena';
 import { LAMP, LAMP_INK, LAMP_ROOM, SKY, skin, themed } from '@/theme';
 
 // Streak moments. `scene` picks one:
@@ -75,6 +78,9 @@ export default function StreakScreen() {
     [streak, lessonsDone, dailyXp, small]
   );
   const tier = flameTier(days);
+  // A flame colour won in the Arena replaces the one of the streak length.
+  const worn = useArenaLook((s) => s.flame);
+  const flameClip = (FLAGS.arena && worn && ARENA_FLAMES[worn]) || FLAME[tier];
 
   const flame = Math.round(Math.min(118, room * 0.135));
   const towerW = Math.min(width - 40, 440);
@@ -151,7 +157,7 @@ export default function StreakScreen() {
       <>
         <View style={styles.count}>
           <CountStep from={Math.max(0, days - 1)} to={days} delay={500} render={(n) => big(n)} />
-          <Sprite play={[{ clip: 'flame-start', ms: 1650 }, { clip: FLAME[tier] }]} style={{ width: flame, height: flame }} />
+          <Sprite play={[{ clip: 'flame-start', ms: 1650 }, { clip: flameClip }]} style={{ width: flame, height: flame }} />
         </View>
         {label(t(days === 1 ? 'streak.lightFirst' : 'streak.lightDays'))}
       </>
@@ -171,7 +177,7 @@ export default function StreakScreen() {
       <>
         <View style={styles.count}>
           {big(days)}
-          <Sprite play={[{ clip: days ? FLAME[tier] : 'flame-risk' }]} style={{ width: flame, height: flame }} />
+          <Sprite play={[{ clip: days ? flameClip : 'flame-risk' }]} style={{ width: flame, height: flame }} />
         </View>
         {label(t(days === 0 ? 'streak.lightOff' : days === 1 ? 'streak.lightFirst' : 'streak.lightDays'))}
       </>
@@ -187,7 +193,7 @@ export default function StreakScreen() {
         <View style={styles.count}>
           {big(days)}
           <Sprite
-            play={[{ clip: FLAME[tier], ms: 900 }, { clip: 'flame-freeze', ms: 1250 }, { clip: 'flame-frozen' }]}
+            play={[{ clip: flameClip, ms: 900 }, { clip: 'flame-freeze', ms: 1250 }, { clip: 'flame-frozen' }]}
             style={{ width: flame, height: flame }}
           />
         </View>
@@ -219,7 +225,7 @@ export default function StreakScreen() {
     top = (
       <>
         <Burst>
-          <Sprite play={[{ clip: before, ms: 1100 }, { clip: FLAME[tier] }]} style={{ width: flame * 1.35, height: flame * 1.35 }} />
+          <Sprite play={[{ clip: before, ms: 1100 }, { clip: flameClip }]} style={{ width: flame * 1.35, height: flame * 1.35 }} />
         </Burst>
         <CountStep from={Math.max(0, days - 1)} to={days} delay={1100} render={(n) => big(n, 104)} />
         <FadeIn delay={1300}>{label(t(tier === 'fire' || days >= 365 ? 'streak.milestone' : tier === 'blue' ? 'streak.milestoneBlue' : 'streak.milestoneViolet'))}</FadeIn>
