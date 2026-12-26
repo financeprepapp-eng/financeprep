@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, tap } from '@/components/ui';
 import type { MultipleChoice } from '@/content';
+import { shuffle } from '@/lib/shuffle';
 import { colors, spacing, themed } from '@/theme';
 
 import { pressedTile, tileBase, tileState, tileText, type TileState } from './tile';
@@ -13,10 +14,14 @@ const LETTERS = 'ABCDEFGH';
 
 export function MultipleChoiceView({ exercise, locked, onChange }: ExerciseProps<MultipleChoice>) {
   const [picked, setPicked] = useState<number | null>(null);
+  // Show the options in a fresh random order each time, so the right answer is not always in the same place.
+  // `picked` and `answer` stay indices into exercise.options; only the display order changes.
+  const order = useMemo(() => shuffle(exercise.options.map((_, i) => i)), [exercise]);
 
   return (
     <View style={styles.list}>
-      {exercise.options.map((opt, i) => {
+      {order.map((i, pos) => {
+        const opt = exercise.options[i];
         const selected = picked === i;
         const state: TileState =
           locked && i === exercise.answer ? 'right' : locked && selected ? 'wrong' : selected ? 'selected' : 'idle';
@@ -39,7 +44,7 @@ export function MultipleChoiceView({ exercise, locked, onChange }: ExerciseProps
                 <Ionicons name={state === 'right' ? 'checkmark' : 'close'} size={16} color={colors.white} />
               ) : (
                 <Text variant="caption" color={state === 'idle' ? colors.textMuted : colors.white}>
-                  {LETTERS[i]}
+                  {LETTERS[pos]}
                 </Text>
               )}
             </View>

@@ -28,12 +28,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Same case again. How does the balance sheet still balance?',
           [
-            'Cash +2.5 and PP&E −10 on the asset side, retained earnings −7.5',
-            'Cash −7.5 and retained earnings −7.5',
             'PP&E −10 and debt −10',
+            'Cash −7.5 and retained earnings −7.5',
+            'Cash +2.5 and PP&E −10 on the asset side, retained earnings −7.5',
             'Cash +10 and retained earnings +10',
           ],
-          0,
+          2,
           'Assets change by +2.5 − 10 = −7.5. Equity falls by the −7.5 of net income. Both sides move by −7.5.'
         ),
         num(
@@ -63,18 +63,18 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Where does stock-based compensation appear in the cash flow statement?',
           [
-            'Added back in operating cash flow as a non-cash expense',
+            'It does not appear at all',
             'Subtracted in financing cash flow',
             'In investing cash flow',
-            'It does not appear at all',
+            'Added back in operating cash flow as a non-cash expense',
           ],
-          0,
+          3,
           'SBC reduces net income but no cash leaves the company, so it is added back in CFO. The cost shows up as dilution instead.'
         ),
         mc(
           'A $50 goodwill impairment is not tax deductible. What is the effect on cash?',
-          ['No effect on cash', 'Cash falls by 50', 'Cash rises by 12.5', 'Cash falls by 37.5'],
-          0,
+          ['Cash falls by 50', 'No effect on cash', 'Cash rises by 12.5', 'Cash falls by 37.5'],
+          1,
           'Net income −50, added back in CFO as non-cash, and no tax shield because it is not deductible. Cash is unchanged.'
         ),
         order(
@@ -123,12 +123,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'When does a deferred tax liability usually arise?',
           [
-            'Tax depreciation is faster than book depreciation',
-            'The company has tax loss carryforwards',
             'Book depreciation is faster than tax depreciation',
+            'The company has tax loss carryforwards',
+            'Tax depreciation is faster than book depreciation',
             'The company pays a dividend',
           ],
-          0,
+          2,
           'Faster tax depreciation means lower taxes today and higher taxes later, which is a liability. Loss carryforwards create a deferred tax asset.'
         ),
         num(
@@ -164,12 +164,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Under IFRS 16 most leases go on the balance sheet. What happens to EBITDA compared with the old rent expense?',
           [
-            'It rises, because rent is replaced by depreciation and interest',
+            'It rises only under US GAAP',
             'It falls, because a liability is added',
             'No change',
-            'It rises only under US GAAP',
+            'It rises, because rent is replaced by depreciation and interest',
           ],
-          0,
+          3,
           'Rent was an operating cost. Under IFRS 16 it becomes depreciation (below EBITDA) and interest. US GAAP keeps a single operating lease cost in EBITDA.'
         ),
         num(
@@ -181,12 +181,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Your comps mix IFRS 16 reporters and US GAAP reporters. What keeps EV / EBITDA consistent?',
           [
-            'Count lease liabilities in EV only when EBITDA is before rent',
             'Always add lease liabilities to EV',
+            'Count lease liabilities in EV only when EBITDA is before rent',
             'Never adjust, the standards are equivalent',
             'Use EV / revenue instead for all companies',
           ],
-          0,
+          1,
           'Numerator and denominator must match. If EBITDA excludes rent, the lease liability is a debt-like claim in EV. If EBITDA is after rent, leave it out.'
         ),
         num(
@@ -221,23 +221,23 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Many investors treat stock-based compensation as a real cost. Why?',
           [
-            'It dilutes existing shareholders, an economic cost even without cash',
-            'It is paid in cash at year end',
             'It is a tax that must be paid',
+            'It is paid in cash at year end',
+            'It dilutes existing shareholders, an economic cost even without cash',
             'Accounting rules forbid adding it back',
           ],
-          0,
+          2,
           'Adding SBC back while ignoring the extra shares overstates value. Either treat it as a cost or count the dilution, never neither.'
         ),
         mc(
           'A company owns 30% of another company (equity method). How does it show in the income statement?',
           [
-            'One line: 30% of the investee’s net income, below EBITDA',
             '30% of the investee’s revenue and costs line by line',
+            'One line: 30% of the investee’s net income, below EBITDA',
             '100% of the investee’s EBITDA',
             'Only the dividends received',
           ],
-          0,
+          1,
           'Equity-method income is a single line and is not in EBITDA. That is why the stake is a separate item in the EV bridge.'
         ),
         mc(
@@ -270,8 +270,8 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'Which item does NOT belong in unlevered free cash flow?',
-          ['Interest expense', 'Capex', 'Change in working capital', 'Taxes on EBIT'],
-          0,
+          ['Taxes on EBIT', 'Capex', 'Change in working capital', 'Interest expense'],
+          3,
           'Unlevered FCF is the cash available to all capital providers, so it is before interest. Financing costs sit in the WACC.'
         ),
         num(
@@ -301,12 +301,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'A model grows terminal cash flow at 3% but assumes capex equals D&A and no working capital build. What is wrong?',
           [
-            'Growth needs reinvestment, so value is overstated',
-            'Nothing, this is standard',
             'Value is understated',
+            'Nothing, this is standard',
+            'Growth needs reinvestment, so value is overstated',
             'The tax rate must be zero in the terminal year',
           ],
-          0,
+          2,
           'Free growth does not exist. Link growth to reinvestment: FCF = NOPAT × (1 − g / ROIC).'
         ),
         mc(
@@ -328,12 +328,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'What does the mid-year convention do?',
           [
-            'Discounts each year’s cash flow by t − 0.5 years, which raises value',
             'Discounts each year by t + 0.5 years, which lowers value',
+            'Discounts each year’s cash flow by t − 0.5 years, which raises value',
             'Halves the terminal value',
             'Uses half the WACC',
           ],
-          0,
+          1,
           'Cash comes in through the year, not on 31 December. Discounting half a year less raises the present value.'
         ),
       ]),
@@ -371,12 +371,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why do bankers unlever peer betas and relever them?',
           [
-            'To strip out each peer’s capital structure and apply the target’s',
+            'To convert betas to another currency',
             'To remove the market risk',
             'Because betas are reported after tax',
-            'To convert betas to another currency',
+            'To strip out each peer’s capital structure and apply the target’s',
           ],
-          0,
+          3,
           'Levered beta mixes business risk and financial risk. Unlevering isolates business risk, relevering adds the target’s own leverage.'
         ),
         num(
@@ -394,23 +394,23 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Which weights belong in the WACC?',
           [
-            'Market values at the target capital structure',
+            'Weights by the number of lenders',
             'Book values from the last balance sheet',
             'Equal weights',
-            'Weights by the number of lenders',
+            'Market values at the target capital structure',
           ],
-          0,
+          3,
           'Investors require returns on what their claims are worth today, at the structure the firm will keep over time.'
         ),
         mc(
           'A distressed company’s bonds yield 14%. Why is 14% a poor cost of debt for the WACC?',
           [
-            'Yield is a promised return; the expected return is lower after default losses',
-            'Bond yields are always after tax',
             'It should be higher, not lower',
+            'Bond yields are always after tax',
+            'Yield is a promised return; the expected return is lower after default losses',
             'Distressed debt has no cost',
           ],
-          0,
+          2,
           'Yield to maturity assumes all payments arrive. With default risk the expected return is lower, so use expected rather than promised returns.'
         ),
       ]),
@@ -448,12 +448,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Your model uses a WACC of 7% and terminal growth of 7%. What happens?',
           [
-            'The formula breaks: growth must be clearly below the WACC',
             'Terminal value equals the last cash flow',
+            'The formula breaks: growth must be clearly below the WACC',
             'Terminal value is zero',
             'Nothing, this is a normal case',
           ],
-          0,
+          1,
           'TV = FCF / (WACC − g) explodes as g approaches WACC. Long-run growth should also not exceed nominal GDP growth.'
         ),
         num(
@@ -516,8 +516,8 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'In an acquisition, which share price drives the treasury stock method for the target?',
-          ['The offer price per share', 'The 52-week low', 'The IPO price', 'The book value per share'],
-          0,
+          ['The book value per share', 'The 52-week low', 'The IPO price', 'The offer price per share'],
+          3,
           'Options are exercised at the price the buyer pays, which also makes the calculation circular when you solve for the price.'
         ),
         num(
@@ -541,12 +541,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'A convertible is deep in the money. How do you treat it in the EV bridge?',
           [
-            'As equity: add the shares, and do not also count it as debt',
             'As debt and as shares',
+            'As equity: add the shares, and do not also count it as debt',
             'As debt only',
             'Ignore it',
           ],
-          0,
+          1,
           'Count it once. In the money it is equity (more diluted shares); out of the money it is debt.'
         ),
         num(
@@ -578,12 +578,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Which item is NOT usually treated as debt-like in the bridge?',
           [
-            'Accounts payable from normal trading',
-            'Unfunded pension obligations',
             'Deferred purchase price from past acquisitions',
+            'Unfunded pension obligations',
+            'Accounts payable from normal trading',
             'Declared but unpaid dividends',
           ],
-          0,
+          2,
           'Trade payables are working capital and already in the cash flows. The others are claims that will cost cash.'
         ),
         num(
@@ -601,12 +601,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'How are equity-method stakes treated going from EV to equity value?',
           [
-            'Added, because their earnings are not in EBITDA',
+            'Added to EBITDA instead',
             'Subtracted, like debt',
             'Ignored',
-            'Added to EBITDA instead',
+            'Added, because their earnings are not in EBITDA',
           ],
-          0,
+          3,
           'EBITDA excludes them, so EV from multiples excludes them. Add their value back to get equity value.'
         ),
         num(
@@ -618,12 +618,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'When does a lease liability belong in the EV bridge?',
           [
-            'When the EBITDA multiple is based on EBITDA before rent (IFRS 16 style)',
-            'Always',
             'Never',
+            'Always',
+            'When the EBITDA multiple is based on EBITDA before rent (IFRS 16 style)',
             'Only for real estate companies',
           ],
-          0,
+          2,
           'Match the bridge to the metric. EBITDA before rent goes with EV including leases.'
         ),
         num(
@@ -683,12 +683,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why are IPOs usually priced at a discount to estimated fair value?',
           [
-            'To pay investors for uncertainty and support trading after listing',
             'Because the law requires it',
+            'To pay investors for uncertainty and support trading after listing',
             'To lower the bank fees',
             'Because the company has no earnings',
           ],
-          0,
+          1,
           'New investors face information asymmetry. A discount helps fill the book and avoid a weak first trading day.'
         ),
         num(
@@ -716,8 +716,8 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'What order of funding does the pecking order theory predict?',
-          ['Internal cash, then debt, then equity', 'Equity, then debt, then cash', 'Debt, then equity, then cash', 'Always equity first'],
-          0,
+          ['Always equity first', 'Equity, then debt, then cash', 'Debt, then equity, then cash', 'Internal cash, then debt, then equity'],
+          3,
           'Issuing equity signals that managers think the shares are expensive, so it comes last.'
         ),
       ]),
@@ -770,12 +770,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Target earnings yield is 60 / 900 = 6.7%. The acquirer’s earnings yield is 5% and after-tax debt costs 4.5%. Which is right before synergies and PPA?',
           [
-            'Both stock and debt are accretive, debt more so',
-            'Only stock is accretive',
             'Only debt is accretive',
+            'Only stock is accretive',
+            'Both stock and debt are accretive, debt more so',
             'Both are dilutive',
           ],
-          0,
+          2,
           'A deal is accretive when the target’s earnings yield beats the cost of the currency used: 6.7% > 5% (stock) and > 4.5% (debt).'
         ),
         num(
@@ -793,12 +793,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Which mistake makes a merger look more accretive than it is?',
           [
-            'Leaving out new amortisation of written-up intangibles',
             'Including financing fees',
+            'Leaving out new amortisation of written-up intangibles',
             'Counting the new shares',
             'Using after-tax interest',
           ],
-          0,
+          1,
           'Purchase price allocation adds D&A on written-up assets, which lowers pro forma earnings.'
         ),
       ]),
@@ -829,19 +829,19 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'How are M&A advisory and legal fees treated under IFRS 3 and US GAAP?',
-          ['Expensed as incurred', 'Added to goodwill', 'Capitalised and amortised over 5 years', 'Deducted from equity'],
-          0,
+          ['Added to goodwill', 'Expensed as incurred', 'Capitalised and amortised over 5 years', 'Deducted from equity'],
+          1,
           'Transaction costs are expensed. Debt financing fees are different: they are capitalised against the debt.'
         ),
         mc(
           'How is an earn-out booked at closing if it is classified as a liability?',
           [
-            'At fair value at closing; later changes go through the income statement',
-            'Only when paid',
             'At the maximum possible amount, never changed',
+            'Only when paid',
+            'At fair value at closing; later changes go through the income statement',
             'Directly in equity',
           ],
-          0,
+          2,
           'Contingent consideration is part of the price at fair value. Remeasuring a liability earn-out hits profit.'
         ),
         mc(
@@ -870,12 +870,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'The price is below the fair value of the net assets acquired. What happens?',
           [
-            'After rechecking the values, a bargain purchase gain is booked in profit',
+            'The difference is added to equity directly',
             'Negative goodwill is kept on the balance sheet',
             'The deal is cancelled',
-            'The difference is added to equity directly',
+            'After rechecking the values, a bargain purchase gain is booked in profit',
           ],
-          0,
+          3,
           'Rare, often in distressed sales. The buyer must first reassess every value before booking a gain.'
         ),
       ]),
@@ -895,12 +895,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'What does a fixed exchange ratio mean for target shareholders?',
           [
-            'Their ownership is fixed, but the value they get moves with the acquirer’s price',
-            'They get a fixed dollar value',
             'They get cash',
+            'They get a fixed dollar value',
+            'Their ownership is fixed, but the value they get moves with the acquirer’s price',
             'Their ownership changes with the share price',
           ],
-          0,
+          2,
           'Fixed ratio = fixed ownership, floating value. Fixed price = fixed value, floating number of shares.'
         ),
         num(
@@ -912,12 +912,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Stock deal vs asset deal: who usually prefers what?',
           [
-            'Sellers prefer a stock deal, buyers an asset deal with a tax step-up',
             'Both prefer an asset deal',
+            'Sellers prefer a stock deal, buyers an asset deal with a tax step-up',
             'Sellers prefer an asset deal, buyers a stock deal',
             'Neither cares',
           ],
-          0,
+          1,
           'An asset deal gives the buyer depreciable tax basis but can mean double tax for the seller.'
         ),
         num(
@@ -952,12 +952,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is a reverse termination fee?',
           [
-            'A fee the buyer pays if the deal fails for reasons such as financing or antitrust',
+            'A refund of the purchase price',
             'A fee the target pays if it takes a better offer',
             'A fee to the advisors at closing',
-            'A refund of the purchase price',
+            'A fee the buyer pays if the deal fails for reasons such as financing or antitrust',
           ],
-          0,
+          3,
           'The break fee protects the buyer; the reverse fee protects the seller.'
         ),
       ]),
@@ -1004,23 +1004,23 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is a cash sweep?',
           [
-            'Excess cash automatically repays prepayable debt, usually the term loan',
+            'A bank fee on cash balances',
             'Moving cash to a holding company',
             'Paying a dividend each year',
-            'A bank fee on cash balances',
+            'Excess cash automatically repays prepayable debt, usually the term loan',
           ],
-          0,
+          3,
           'Sweeps speed up deleveraging and lower interest costs.'
         ),
         mc(
           'Why is an LBO model often circular?',
           [
-            'Interest depends on average debt, which depends on cash left after interest',
             'Because of the exit multiple',
+            'Interest depends on average debt, which depends on cash left after interest',
             'Because taxes are fixed',
             'Because the purchase price depends on the IRR',
           ],
-          0,
+          1,
           'Use beginning balances or turn on iterative calculation, and add a circuit breaker.'
         ),
         num(
@@ -1105,12 +1105,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'In a paper LBO, which mistake gives the wrong return?',
           [
-            'Using exit enterprise value instead of exit equity value',
-            'Subtracting debt at exit',
             'Using the entry equity as the investment',
+            'Subtracting debt at exit',
+            'Using exit enterprise value instead of exit equity value',
             'Growing EBITDA before applying the multiple',
           ],
-          0,
+          2,
           'Returns go to equity holders. Subtract the remaining net debt from exit EV first.'
         ),
       ]),
@@ -1147,8 +1147,8 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'What does a cov-lite term loan lack?',
-          ['Maintenance covenants tested every quarter', 'Any interest payment', 'Security over assets', 'A maturity date'],
-          0,
+          ['A maturity date', 'Any interest payment', 'Security over assets', 'Maintenance covenants tested every quarter'],
+          3,
           'Cov-lite loans only have incurrence covenants, tested when the company takes an action such as new debt.'
         ),
         num(
@@ -1166,12 +1166,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'How can a sponsor protect the deal from rising rates?',
           [
-            'Swap floating rate debt into fixed with an interest rate swap',
             'Issue more floating rate debt',
+            'Swap floating rate debt into fixed with an interest rate swap',
             'Pay a dividend',
             'Raise the exit multiple',
           ],
-          0,
+          1,
           'Lenders often require hedging a share of floating rate debt.'
         ),
         match(
@@ -1238,12 +1238,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why do high-yield bonds have a call schedule?',
           [
-            'Call protection: the issuer can refinance only after a non-call period and by paying a premium',
-            'To force investors to sell',
             'To raise the coupon each year',
+            'To force investors to sell',
+            'Call protection: the issuer can refinance only after a non-call period and by paying a premium',
             'Because they are secured',
           ],
-          0,
+          2,
           'Investors are protected from early refinancing when rates or credit improve.'
         ),
         num(
@@ -1279,8 +1279,8 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'Same case. Which is the fulcrum security?',
-          ['Senior unsecured debt', 'Senior secured debt', 'Subordinated debt', 'Common equity'],
-          0,
+          ['Subordinated debt', 'Senior secured debt', 'Senior unsecured debt', 'Common equity'],
+          2,
           'The fulcrum is the most senior class not paid in full. It usually gets the new equity.'
         ),
         mc(
@@ -1297,34 +1297,34 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'In Chapter 11, when has a class of creditors accepted a plan?',
           [
-            'More than half by number and at least two thirds by amount of those voting',
+            'Three quarters by number only',
             'All creditors in the class',
             'Simple majority by amount',
-            'Three quarters by number only',
+            'More than half by number and at least two thirds by amount of those voting',
           ],
-          0,
+          3,
           'Both tests apply to the claims that actually vote.'
         ),
         mc(
           'What does the absolute priority rule require in a cramdown?',
           [
-            'A junior class gets nothing unless a dissenting senior class is paid in full',
             'All classes get the same recovery',
+            'A junior class gets nothing unless a dissenting senior class is paid in full',
             'Equity always keeps 10%',
             'Secured lenders vote last',
           ],
-          0,
+          1,
           'It protects senior creditors when a plan is forced on them.'
         ),
         mc(
           'What is DIP financing?',
           [
-            'New money lent to the company during the case, with super-priority',
             'Debt that is written off',
+            'New money lent to the company during the case, with super-priority',
             'A loan to the shareholders',
             'An insurance payout',
           ],
-          0,
+          1,
           'DIP lenders rank ahead of existing claims, which is why they lend into a bankruptcy.'
         ),
         num(
@@ -1336,23 +1336,23 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Serta, US Court of Appeals for the Fifth Circuit, 31 December 2024. What did the court decide on the 2020 uptier?',
           [
-            'The non-pro-rata uptier was not an "open market purchase"',
-            'All uptiers are always allowed',
             'The excluded lenders had no claim',
+            'All uptiers are always allowed',
+            'The non-pro-rata uptier was not an "open market purchase"',
             'Serta had to be liquidated',
           ],
-          0,
+          2,
           'The decision limits non-pro-rata uptiers that rely on the open market purchase exception. Liability management deals now focus more on equal treatment. Recheck later rulings before each release.'
         ),
         mc(
           'What is a drop-down transaction in liability management?',
           [
-            'Moving valuable assets into a subsidiary outside the lenders’ collateral to raise new debt',
+            'Converting debt to equity',
             'Lowering the interest rate on all debt',
             'Repaying the revolver early',
-            'Converting debt to equity',
+            'Moving valuable assets into a subsidiary outside the lenders’ collateral to raise new debt',
           ],
-          0,
+          3,
           'The J.Crew deal moved intellectual property to an unrestricted subsidiary. Lenders now add blockers against it.'
         ),
       ]),
@@ -1401,12 +1401,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Chapter 7 vs Chapter 11?',
           [
-            'Chapter 7 liquidates; Chapter 11 reorganises with the debtor in possession',
+            'Chapter 7 keeps management in charge',
             'Both are liquidations',
             'Chapter 11 is only for individuals',
-            'Chapter 7 keeps management in charge',
+            'Chapter 7 liquidates; Chapter 11 reorganises with the debtor in possession',
           ],
-          0,
+          3,
           'Most large companies file Chapter 11 to keep the going concern value.'
         ),
         num(
@@ -1418,12 +1418,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is a credit bid?',
           [
-            'A secured lender bids with its claim instead of cash in an asset sale',
-            'A bid financed with a credit card',
             'A bid by a credit rating agency',
+            'A bid financed with a credit card',
+            'A secured lender bids with its claim instead of cash in an asset sale',
             'A bid below the reserve price',
           ],
-          0,
+          2,
           'It lets secured lenders take the assets if other bids are too low.'
         ),
         num(
@@ -1504,8 +1504,8 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'What limits how much a bank can pay out in dividends?',
-          ['Its capital requirements', 'Its EBITDA', 'Its working capital', 'Its share count'],
-          0,
+          ['Its EBITDA', 'Its capital requirements', 'Its working capital', 'Its share count'],
+          1,
           'Growth in risk-weighted assets must be funded with retained capital first.'
         ),
       ]),
@@ -1555,12 +1555,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'How should you value a cyclical industrial company?',
           [
-            'On mid-cycle earnings, not peak or trough',
             'On peak earnings',
+            'On mid-cycle earnings, not peak or trough',
             'On trough earnings',
             'On revenue only',
           ],
-          0,
+          1,
           'A low multiple on peak EBITDA can look cheap and still be expensive.'
         ),
         num(
@@ -1595,8 +1595,8 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'A target’s shares jumped 25% on takeover rumours before the offer. What should the premium be measured from?',
-          ['The unaffected price before the rumours', 'The price the day before the offer', 'The 52-week high', 'The IPO price'],
-          0,
+          ['The IPO price', 'The price the day before the offer', 'The 52-week high', 'The unaffected price before the rumours'],
+          3,
           'Rumours already price in part of the premium, so the unaffected date matters.'
         ),
         num(
@@ -1625,23 +1625,23 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'Peers trade at 12x NTM EBITDA and the target at 9x. What do you test first?',
           [
-            'Whether lower growth, margins or higher risk explain the gap',
-            'Buy immediately, it is cheap',
             'Apply 12x to the target',
+            'Buy immediately, it is cheap',
+            'Whether lower growth, margins or higher risk explain the gap',
             'Drop the peers with high multiples',
           ],
-          0,
+          2,
           'A low multiple is cheap only if the business is as good as the peers.'
         ),
         mc(
           'What does a fairness opinion say?',
           [
-            'That the price is fair, from a financial point of view, to the shareholders',
+            'That the deal will create synergies',
             'That the deal is legal',
             'That the target’s accounts are correct',
-            'That the deal will create synergies',
+            'That the price is fair, from a financial point of view, to the shareholders',
           ],
-          0,
+          3,
           'Boards use it to support their decision. It is not a valuation guarantee.'
         ),
         order(
@@ -1659,12 +1659,12 @@ export const IB_ADVANCED_UNITS: Unit[] = [
         mc(
           'What does a football field chart show?',
           [
-            'Valuation ranges from each method side by side',
-            'The deal timeline',
             'The org chart of the deal team',
+            'The deal timeline',
+            'Valuation ranges from each method side by side',
             'Revenue by region',
           ],
-          0,
+          2,
           'Comps, precedents, DCF and LBO ranges are compared with the offer price.'
         ),
       ]),

@@ -26,12 +26,12 @@ export const QUANT_ROADMAP_UNITS: Unit[] = [
         mc(
           'Why do quants prefer log returns when chaining many periods?',
           [
-            'Log returns of consecutive periods simply add up',
+            'Log returns ignore compounding',
             'Log returns are always larger than simple returns',
             'Log returns can never be negative',
-            'Log returns ignore compounding',
+            'Log returns of consecutive periods simply add up',
           ],
-          0,
+          3,
           'ln(P2 / P0) = ln(P2 / P1) + ln(P1 / P0). Simple returns have to be multiplied instead.'
         ),
         num(
@@ -144,12 +144,12 @@ export const QUANT_ROADMAP_UNITS: Unit[] = [
         mc(
           'Which assumption is behind the square-root-of-time rule?',
           [
-            'Returns are independent from period to period with constant variance',
             'Returns are always positive',
+            'Returns are independent from period to period with constant variance',
             'Prices follow a straight line',
             'Volatility rises every day',
           ],
-          0,
+          1,
           'With trends or mean reversion in returns, or changing volatility, the √T scaling breaks.'
         ),
       ]),
@@ -274,23 +274,23 @@ export const QUANT_ROADMAP_UNITS: Unit[] = [
         mc(
           'Two return series have a correlation of 0. What does that tell you?',
           [
-            'There is no linear relationship, but a non-linear link is still possible',
-            'The series are fully independent',
             'One series always rises when the other falls',
+            'The series are fully independent',
+            'There is no linear relationship, but a non-linear link is still possible',
             'Both have zero volatility',
           ],
-          0,
+          2,
           'If y = x² with x symmetric around 0, the correlation is 0 although y is fully determined by x.'
         ),
         mc(
           'What tends to happen to correlations between risky assets in a crash?',
           [
-            'They rise, so diversification helps least when it is needed most',
+            'They stay exactly the same',
             'They fall to zero',
             'They turn strongly negative',
-            'They stay exactly the same',
+            'They rise, so diversification helps least when it is needed most',
           ],
-          0,
+          3,
           'Stress tests should use crisis correlations, not calm-period averages.'
         ),
         match(
@@ -335,19 +335,19 @@ export const QUANT_ROADMAP_UNITS: Unit[] = [
         ),
         mc(
           'What does a negative weight in an optimal portfolio mean?',
-          ['You sell the asset short', 'You hold no position', 'The asset has a negative return', 'The optimiser failed'],
-          0,
+          ['The asset has a negative return', 'You hold no position', 'You sell the asset short', 'The optimiser failed'],
+          2,
           'Without a no-short constraint, optimisers often short assets that are highly correlated with better ones.'
         ),
         mc(
           'A portfolio sits below the upper branch of the frontier. What is wrong with it?',
           [
-            'Another portfolio offers more return for the same risk',
+            'Nothing, every point is equally good',
             'It has negative volatility',
             'It must contain short positions',
-            'Nothing, every point is equally good',
+            'Another portfolio offers more return for the same risk',
           ],
-          0,
+          3,
           'Only the upper branch is efficient. Points below it are dominated.'
         ),
         num(
@@ -371,12 +371,12 @@ export const QUANT_ROADMAP_UNITS: Unit[] = [
         mc(
           'Why do raw mean-variance weights often look extreme?',
           [
-            'Small errors in expected returns get amplified into big positions',
             'Covariances are always zero',
+            'Small errors in expected returns get amplified into big positions',
             'The maths only works for two assets',
             'Volatility cannot be estimated',
           ],
-          0,
+          1,
           'Practitioners shrink estimates, cap weights or use risk parity to tame this.'
         ),
       ]),
@@ -482,12 +482,12 @@ export const QUANT_ROADMAP_UNITS: Unit[] = [
         mc(
           'Why do you fix the random seed in a simulation?',
           [
-            'So that results can be reproduced and compared exactly',
             'So that the result becomes more accurate',
+            'So that results can be reproduced and compared exactly',
             'So that fewer paths are needed',
             'So that the random numbers are truly random',
           ],
-          0,
+          1,
           'With the same seed, a change in the result comes from your code change and not from noise.'
         ),
         num(
@@ -505,12 +505,12 @@ export const QUANT_ROADMAP_UNITS: Unit[] = [
         mc(
           'What do antithetic variates do?',
           [
-            'Pair each random draw z with −z to reduce variance',
-            'Remove the drift from the model',
             'Replace random numbers with a fixed grid of values',
+            'Remove the drift from the model',
+            'Pair each random draw z with −z to reduce variance',
             'Double the volatility of each path',
           ],
-          0,
+          2,
           'The pairs offset each other’s noise, so you get a tighter estimate for the same work.'
         ),
         num(
@@ -527,8 +527,8 @@ export const QUANT_ROADMAP_UNITS: Unit[] = [
         ),
         mc(
           'A simulation gives a mean of 5.0 with a standard error of 0.1. What is the 95% confidence interval?',
-          ['About 4.8 to 5.2', 'About 4.9 to 5.1', 'About 4.0 to 6.0', 'Exactly 5.0'],
-          0,
+          ['Exactly 5.0', 'About 4.9 to 5.1', 'About 4.0 to 6.0', 'About 4.8 to 5.2'],
+          3,
           '5.0 ± 1.96 × 0.1 ≈ 4.8 to 5.2.'
         ),
       ]),
@@ -580,18 +580,18 @@ export const QUANT_ROADMAP_UNITS: Unit[] = [
         mc(
           'How often should a 6-standard-deviation daily drop occur if returns were normal?',
           [
-            'Practically never, yet markets have had several',
+            'Every few days',
             'About once a year',
             'About once a month',
-            'Every few days',
+            'Practically never, yet markets have had several',
           ],
-          0,
+          3,
           'The normal model puts it at roughly once in millions of years. Crashes like 1987 show the model is wrong in the tails.'
         ),
         mc(
           'Which chart best shows whether a return series has fatter tails than the normal?',
-          ['A QQ plot against the normal', 'A pie chart of returns', 'A bar chart of trading volume', 'A line chart of prices'],
-          0,
+          ['A bar chart of trading volume', 'A pie chart of returns', 'A QQ plot against the normal', 'A line chart of prices'],
+          2,
           'On a QQ plot, fat tails show up as points bending away from the straight line at both ends.'
         ),
         match(
@@ -627,12 +627,12 @@ export const QUANT_ROADMAP_UNITS: Unit[] = [
         mc(
           'Your 99% VaR was exceeded on 10 of the last 250 days. What do you conclude?',
           [
-            'The model likely understates risk',
             'The model is working as designed',
+            'The model likely understates risk',
             'The model is too conservative',
             'The desk made too much money',
           ],
-          0,
+          1,
           'You expect about 2.5. Ten is far too many and points to fat tails or a regime change.'
         ),
         num(

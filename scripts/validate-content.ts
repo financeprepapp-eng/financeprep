@@ -39,6 +39,23 @@ for (const u of UNITS) {
   }
 }
 
+// Answer positions: the app shuffles options on screen, but the data itself should not lean on one slot either.
+// Overall, no slot may hold more than 35% of answers; within a lesson, not every MC answer may share one slot.
+const slots: Record<number, number[]> = {};
+for (const u of UNITS) {
+  for (const l of u.lessons) {
+    const mcs = l.exercises.filter((e) => e.type === 'mc');
+    if (mcs.length >= 3 && new Set(mcs.map((e) => e.answer)).size === 1) errors.push(`${l.id}: every MC answer is option ${mcs[0].answer + 1}`);
+    for (const e of mcs) (slots[e.options.length] ??= Array(e.options.length).fill(0))[e.answer]++;
+  }
+}
+for (const [n, counts] of Object.entries(slots)) {
+  const total = counts.reduce((a, b) => a + b, 0);
+  counts.forEach((c, i) => {
+    if (total >= 20 && c / total > 0.35) errors.push(`MC with ${n} options: ${c}/${total} answers are option ${i + 1} (max 35%)`);
+  });
+}
+
 for (const id of FOUNDATION_UNIT_IDS) if (!unitIds.has(id)) errors.push(`Foundations: missing unit ${id}`);
 for (const p of PATHS) {
   for (const id of p.unitIds) if (!unitIds.has(id)) errors.push(`${p.id}: missing unit ${id}`);

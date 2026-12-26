@@ -11,8 +11,8 @@ export const FOUNDATION_UNITS: Unit[] = [
       lesson('f1-l1', 'Time value of money', [
         mc(
           'Why is $100 today worth more than $100 in one year?',
-          ['It can be invested and earn a return', 'Banks charge fees', 'Prices always fall', 'It is not worth more'],
-          0,
+          ['It is not worth more', 'Banks charge fees', 'Prices always fall', 'It can be invested and earn a return'],
+          3,
           'Money today can be invested to earn interest, so it grows to more than $100 by next year.'
         ),
         num('You invest $1,000 at 10% per year. What is it worth after 1 year?', 1100, 'FV = 1,000 × 1.10 = 1,100.', { unit: '$' }),
@@ -30,8 +30,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'The discount rate goes up. What happens to the present value of a future cash flow?',
-          ['It goes down', 'It goes up', 'It stays the same', 'It depends on inflation only'],
-          0,
+          ['It goes up', 'It goes down', 'It stays the same', 'It depends on inflation only'],
+          1,
           'PV = CF / (1 + r)ⁿ. A bigger r means a bigger denominator, so a smaller PV.'
         ),
         match(
@@ -57,8 +57,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Which is worth the most today at a 10% discount rate?',
-          ['$100 today', '$105 in 1 year', '$115 in 2 years', '$120 in 3 years'],
-          0,
+          ['$115 in 2 years', '$105 in 1 year', '$100 today', '$120 in 3 years'],
+          2,
           '$105 / 1.10 ≈ 95.5. $115 / 1.21 ≈ 95.0. $120 / 1.331 ≈ 90.2. Only $100 today keeps its full value.'
         ),
         num(
@@ -89,8 +89,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'A loan has 12% annual interest, compounded monthly. What is the effective annual rate?',
-          ['About 12.68%', 'Exactly 12%', 'About 11.4%', '144%'],
-          0,
+          ['About 11.4%', 'Exactly 12%', 'About 12.68%', '144%'],
+          2,
           'EAR = (1 + 0.12/12)¹² − 1 ≈ 12.68%. More frequent compounding raises the effective rate.'
         ),
         match(
@@ -117,8 +117,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Same 10% annual rate. Which compounding gives the most money after 1 year?',
-          ['Daily', 'Monthly', 'Quarterly', 'Yearly'],
-          0,
+          ['Monthly', 'Daily', 'Quarterly', 'Yearly'],
+          1,
           'The more often interest is added, the sooner it starts earning interest itself. Daily beats monthly, quarterly and yearly.'
         ),
         order(
@@ -128,8 +128,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'What does an annual percentage rate (APR) of 12% with monthly payments mean?',
-          ['1% interest per month', '12% interest per month', 'An effective rate of exactly 12%', 'No interest in the first year'],
-          0,
+          ['No interest in the first year', '12% interest per month', 'An effective rate of exactly 12%', '1% interest per month'],
+          3,
           'APR is the per-period rate times the number of periods: 12% / 12 = 1% per month. The effective annual rate is higher, about 12.68%.'
         ),
       ]),
@@ -186,8 +186,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Returns over 2 years: +100%, then −50%. What is the average yearly (arithmetic) return, and what really happened?',
-          ['Average +25%, but you ended where you started', 'Average +25%, and you made 25% per year', 'Average 0%, and you lost money', 'Average +50%, and you doubled'],
-          0,
+          ['Average +25%, and you made 25% per year', 'Average +25%, but you ended where you started', 'Average 0%, and you lost money', 'Average +50%, and you doubled'],
+          1,
           'Arithmetic average = (100 − 50) / 2 = 25%. But 1 × 2 × 0.5 = 1, so the geometric (real) return is 0%.'
         ),
         num(
@@ -198,8 +198,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Which return should you use to compare investments held for different lengths of time?',
-          ['Annualized return', 'Total return', 'Best single-year return', 'Arithmetic sum of yearly returns'],
-          0,
+          ['Arithmetic sum of yearly returns', 'Total return', 'Best single-year return', 'Annualized return'],
+          3,
           'Annualizing puts every investment on a per-year basis, so a 3-year and a 5-year result can be compared fairly.'
         ),
       ]),
@@ -224,8 +224,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Which equation must always hold on the balance sheet?',
-          ['Assets = Liabilities + Equity', 'Assets = Revenue − Expenses', 'Equity = Assets + Liabilities', 'Cash = Net income'],
-          0,
+          ['Equity = Assets + Liabilities', 'Assets = Revenue − Expenses', 'Assets = Liabilities + Equity', 'Cash = Net income'],
+          2,
           'Everything a company owns is financed either by lenders (liabilities) or owners (equity).'
         ),
         num('A company has $500 of assets and $300 of liabilities. What is its equity?', 200, 'Equity = 500 − 300 = 200.', { unit: '$' }),
@@ -243,8 +243,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Which statement is a snapshot at one point in time?',
-          ['Balance sheet', 'Income statement', 'Cash flow statement', 'All three'],
-          0,
+          ['Income statement', 'Balance sheet', 'Cash flow statement', 'All three'],
+          1,
           'The balance sheet shows what the company has and owes on one date. The other two measure a period, like a quarter or a year.'
         ),
         match(
@@ -258,8 +258,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'A company borrows $100 in cash from a bank. How does the balance sheet change?',
-          ['Cash +100 and debt +100', 'Cash +100 and equity +100', 'Cash +100 only', 'Debt +100 and equity −100'],
-          0,
+          ['Debt +100 and equity −100', 'Cash +100 and equity +100', 'Cash +100 only', 'Cash +100 and debt +100'],
+          3,
           'Both sides grow by 100: an asset (cash) and a liability (debt). The balance sheet still balances.'
         ),
         order(
@@ -269,8 +269,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Which of these is a liability?',
-          ['Accounts payable', 'Inventory', 'Accounts receivable', 'Cash'],
-          0,
+          ['Accounts receivable', 'Inventory', 'Accounts payable', 'Cash'],
+          2,
           'Payables are money the company owes suppliers. Inventory, receivables and cash are assets.'
         ),
       ]),
@@ -325,8 +325,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Which expense sits below EBIT on the income statement?',
-          ['Interest expense', 'Cost of goods sold', 'Salaries of the sales team', 'Rent'],
-          0,
+          ['Cost of goods sold', 'Interest expense', 'Salaries of the sales team', 'Rent'],
+          1,
           'EBIT is before interest and taxes. Interest is a financing cost, so it comes after operating income.'
         ),
         num(
@@ -363,18 +363,18 @@ export const FOUNDATION_UNITS: Unit[] = [
         mc(
           'A company buys $100 of equipment with cash. What happens?',
           [
-            'PP&E +100, cash −100, investing cash flow −100',
-            'Net income −100',
             'Liabilities +100',
+            'Net income −100',
+            'PP&E +100, cash −100, investing cash flow −100',
             'Operating cash flow −100',
           ],
-          0,
+          2,
           'Capex is not an expense when paid. It is an investing outflow and becomes an asset, expensed later through depreciation.'
         ),
         mc(
           'Accounts receivable goes up by $20. What is the effect on operating cash flow?',
-          ['It falls by $20', 'It rises by $20', 'No effect', 'It falls by $20 × tax rate'],
-          0,
+          ['It falls by $20 × tax rate', 'It rises by $20', 'No effect', 'It falls by $20'],
+          3,
           'Revenue was booked but not yet collected in cash, so operating cash flow is reduced by the increase in receivables.'
         ),
         num(
@@ -385,8 +385,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Accounts payable goes up by $15. What is the effect on operating cash flow?',
-          ['It rises by $15', 'It falls by $15', 'No effect', 'It rises by $15 × tax rate'],
-          0,
+          ['It falls by $15', 'It rises by $15', 'No effect', 'It rises by $15 × tax rate'],
+          1,
           'The company received goods or services but has not paid yet, so it keeps the cash for now.'
         ),
         order(
@@ -431,8 +431,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Interest rates in the market rise. What happens to the price of an existing fixed-rate bond?',
-          ['It falls', 'It rises', 'It stays the same', 'It goes to face value'],
-          0,
+          ['It stays the same', 'It rises', 'It falls', 'It goes to face value'],
+          2,
           'New bonds now pay more, so the old bond must be cheaper to offer the same yield. Prices and yields move inversely.'
         ),
         num('A bond has $1,000 face value and a 5% annual coupon. How much does it pay each year?', 50, '1,000 × 5% = 50 per year.', {
@@ -452,8 +452,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'A bond’s coupon rate is higher than the market yield. How does it trade?',
-          ['Above face value (premium)', 'Below face value (discount)', 'Exactly at face value', 'It cannot trade'],
-          0,
+          ['It cannot trade', 'Below face value (discount)', 'Exactly at face value', 'Above face value (premium)'],
+          3,
           'Its coupons pay more than new bonds, so investors pay more than face value for it.'
         ),
         order(
@@ -479,8 +479,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Why do riskier companies pay higher yields on their bonds?',
-          ['Lenders want extra return for the higher chance of default', 'They have more cash', 'Regulators require it', 'Their shares pay no dividends'],
-          0,
+          ['Regulators require it', 'They have more cash', 'Lenders want extra return for the higher chance of default', 'Their shares pay no dividends'],
+          2,
           'The extra yield over a safe government bond is the credit spread. It pays lenders for default risk.'
         ),
       ]),
@@ -513,8 +513,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'What is a limit order?',
-          ['An order to trade only at a set price or better', 'An order to trade right away at any price', 'An order that can never be cancelled', 'An order only banks can use'],
-          0,
+          ['An order to trade right away at any price', 'An order to trade only at a set price or better', 'An order that can never be cancelled', 'An order only banks can use'],
+          1,
           'A limit order controls the price but may not fill. A market order fills right away but the price is not guaranteed.'
         ),
         order(
@@ -530,8 +530,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'Which usually has the widest bid-ask spread?',
-          ['A small, rarely traded stock', 'A large-cap stock', 'A major currency pair', 'A US Treasury bond'],
-          0,
+          ['A US Treasury bond', 'A large-cap stock', 'A major currency pair', 'A small, rarely traded stock'],
+          3,
           'Spreads are wide when there are few traders. Market makers want more pay for the risk of holding an illiquid asset.'
         ),
         match(
@@ -569,14 +569,14 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'When does a short seller make money?',
-          ['When the price falls', 'When the price rises', 'When dividends rise', 'Never, it is only a hedge'],
-          0,
+          ['Never, it is only a hedge', 'When the price rises', 'When dividends rise', 'When the price falls'],
+          3,
           'A short seller sells borrowed shares now and buys them back later. A lower buy-back price is profit.'
         ),
         mc(
           'Which risk can diversification remove?',
-          ['Company-specific risk', 'Market-wide risk', 'Interest rate risk for all bonds', 'All risk'],
-          0,
+          ['Market-wide risk', 'Company-specific risk', 'Interest rate risk for all bonds', 'All risk'],
+          1,
           'Holding many stocks averages out firm-specific news. Market (systematic) risk remains.'
         ),
         num(
@@ -593,8 +593,8 @@ export const FOUNDATION_UNITS: Unit[] = [
         ),
         mc(
           'An investor owns a stock and fears a fall. Which trade protects them?',
-          ['Buy a put', 'Buy a call', 'Sell a put', 'Buy more of the stock'],
-          0,
+          ['Sell a put', 'Buy a call', 'Buy a put', 'Buy more of the stock'],
+          2,
           'A put gains as the stock falls, which offsets the loss on the shares. This is a protective put.'
         ),
         match(

@@ -64,12 +64,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What changes with a 50% catch-up instead of a full catch-up?',
           [
-            'The GP gets only half of the catch-up tier, so it reaches its full carry share more slowly',
             'The GP gets 50% carry',
+            'The GP gets only half of the catch-up tier, so it reaches its full carry share more slowly',
             'The LPs lose their preferred return',
             'Nothing changes',
           ],
-          0,
+          1,
           'In a 50% catch-up the distributions after the pref are split 50/50 until the GP has its 20%.'
         ),
         mc(
@@ -112,45 +112,45 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is a clawback?',
           [
-            'The GP returns carry if later losses mean it got more than its share',
+            'A lender seizes the portfolio',
             'LPs take back their commitment',
             'The GP charges a fee for exits',
-            'A lender seizes the portfolio',
+            'The GP returns carry if later losses mean it got more than its share',
           ],
-          0,
+          3,
           'Clawbacks matter most in deal-by-deal (American) waterfalls. Escrows hold back carry to make them easier to collect.'
         ),
         mc(
           'What does recycling allow?',
           [
-            'Reinvesting early proceeds, so more than 100% of commitments can be invested',
+            'Moving fees into the next fund',
             'Using LP money to pay the GP’s bonuses',
             'Selling a company back to its founders',
-            'Moving fees into the next fund',
+            'Reinvesting early proceeds, so more than 100% of commitments can be invested',
           ],
-          0,
+          3,
           'Recycling usually covers fees and quick flips within limits set in the LPA.'
         ),
         mc(
           'What does a key person clause do?',
           [
-            'Suspends new investments if named partners leave or stop working on the fund',
             'Pays a bonus to the lead partner',
+            'Suspends new investments if named partners leave or stop working on the fund',
             'Names who signs the fund accounts',
             'Lets the GP replace LPs',
           ],
-          0,
+          1,
           'LPs back people. If they leave, LPs get a say before more money is invested.'
         ),
         mc(
           'What does a most favoured nation (MFN) clause give an LP?',
           [
-            'The right to terms given to other LPs of the same or smaller size',
-            'The lowest fee in the market',
             'A seat on the investment committee',
+            'The lowest fee in the market',
+            'The right to terms given to other LPs of the same or smaller size',
             'Priority in the waterfall',
           ],
-          0,
+          2,
           'Side letters give LPs special terms. MFN rights spread them to comparable LPs.'
         ),
         num(
@@ -187,12 +187,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is the denominator effect?',
           [
-            'Falling public markets push the PE share above target, so LPs commit less',
             'Funds charge fees on a smaller base',
+            'Falling public markets push the PE share above target, so LPs commit less',
             'NAV is divided by more shares',
             'Carry is reduced in down markets',
           ],
-          0,
+          1,
           'The PE share rises because the total shrinks, not because PE did well.'
         ),
         num(
@@ -222,23 +222,23 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'How do LPs reduce the risk of committing in a bad year?',
           [
-            'Commit steadily every year across vintages',
-            'Commit everything in one year',
             'Only invest in funds that are already fully invested',
+            'Commit everything in one year',
+            'Commit steadily every year across vintages',
             'Avoid new managers entirely',
           ],
-          0,
+          2,
           'Vintage diversification smooths entry prices and exit markets.'
         ),
         mc(
           'Why would an LP sell its fund stake on the secondary market?',
           [
-            'To get liquidity or rebalance before the fund ends',
+            'Because LP stakes cannot be held to the end',
             'To avoid paying carry',
             'To force the GP to sell companies',
-            'Because LP stakes cannot be held to the end',
+            'To get liquidity or rebalance before the fund ends',
           ],
-          0,
+          3,
           'Sellers often accept a discount to NAV in return for cash now and no further calls.'
         ),
         match(
@@ -304,8 +304,8 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'Cash flows: −100 now, +230 in year 1, −132 in year 2. How many IRRs are there?',
-          ['Two: 10% and 20%', 'One: 15%', 'None', 'One: 30%'],
-          0,
+          ['One: 15%', 'Two: 10% and 20%', 'None', 'One: 30%'],
+          1,
           'When signs change more than once, the NPV can be zero at several rates. Check: NPV is zero at both 10% and 20%.'
         ),
         num(
@@ -323,12 +323,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'Which assumption is hidden in the IRR?',
           [
-            'Interim cash is reinvested at the IRR itself',
-            'Interim cash is reinvested at zero',
             'All cash comes at the end',
+            'Interim cash is reinvested at zero',
+            'Interim cash is reinvested at the IRR itself',
             'The fund has no fees',
           ],
-          0,
+          2,
           'A high IRR from an early exit assumes the cash can earn the same rate again, which is rarely true.'
         ),
         num(
@@ -354,12 +354,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What does a KS-PME of 1.2 mean?',
           [
-            'The fund returned 20% more than the same cash flows invested in the index',
+            'The fund had a 1.2x multiple',
             'The fund returned 20% per year',
             'The fund lost 20%',
-            'The fund had a 1.2x multiple',
+            'The fund returned 20% more than the same cash flows invested in the index',
           ],
-          0,
+          3,
           'Above 1.0, the fund beat the index. Below 1.0, the LP would have done better in the index.'
         ),
         num(
@@ -388,12 +388,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why do some LPs compare buyouts with a levered or small-cap benchmark?',
           [
-            'Buyouts carry more leverage and size risk than a broad large-cap index',
+            'Regulators require it',
             'It makes PE look better',
             'Small caps have no fees',
-            'Regulators require it',
+            'Buyouts carry more leverage and size risk than a broad large-cap index',
           ],
-          0,
+          3,
           'A fair benchmark has similar risk. Otherwise part of the “alpha” is just extra beta.'
         ),
         num(
@@ -405,12 +405,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why does private equity look less volatile than public equity?',
           [
-            'Quarterly marks lag and smooth market moves',
-            'Private companies have no risk',
             'Leverage lowers volatility',
+            'Private companies have no risk',
+            'Quarterly marks lag and smooth market moves',
             'Fees reduce volatility',
           ],
-          0,
+          2,
           'Smoothed marks understate true risk and correlation with public markets.'
         ),
         match(
@@ -428,12 +428,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is fair value for fund reporting?',
           [
-            'The price an asset would sell for in an orderly transaction on the measurement date',
             'The price the fund paid',
+            'The price an asset would sell for in an orderly transaction on the measurement date',
             'The value in the most optimistic exit case',
             'Book equity of the company',
           ],
-          0,
+          1,
           'Funds report investments at fair value under IFRS 13 or ASC 820, not at cost.'
         ),
         match(
@@ -477,12 +477,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'Is carry paid on unrealised gains in a typical buyout fund?',
           [
-            'No, carry is paid when gains are realised, although accrued carry is shown in reports',
             'Yes, every quarter',
+            'No, carry is paid when gains are realised, although accrued carry is shown in reports',
             'Only in the first year',
             'Only on losses',
           ],
-          0,
+          1,
           'Paying carry on paper gains would expose LPs to clawback risk.'
         ),
         num(
@@ -500,12 +500,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'Secondary buyers offer a large discount to a fund’s NAV. What does that often signal?',
           [
-            'They doubt the marks or expect weak or slow exits',
-            'The fund is top quartile',
             'The GP will raise fees',
+            'The fund is top quartile',
+            'They doubt the marks or expect weak or slow exits',
             'NAV is too low',
           ],
-          0,
+          2,
           'Secondary prices are a market check on GP marks.'
         ),
       ]),
@@ -564,12 +564,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why do deal fees lower returns even though they do not change exit value?',
           [
-            'They raise the equity cheque without buying any value',
+            'They are tax deductible',
             'They are paid at exit',
             'They raise the interest rate',
-            'They are tax deductible',
+            'They raise the equity cheque without buying any value',
           ],
-          0,
+          3,
           'Fees are part of uses. Unless funded with debt, every dollar of fees is equity that earns nothing.'
         ),
         num(
@@ -581,12 +581,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'Comparing a year 4 and a year 5 exit, what is the typical trade-off?',
           [
-            'The earlier exit can have a similar or higher IRR but a lower multiple',
             'The earlier exit always has both a higher IRR and a higher multiple',
+            'The earlier exit can have a similar or higher IRR but a lower multiple',
             'Holding longer always raises IRR',
             'There is no trade-off',
           ],
-          0,
+          1,
           'Here: year 4 gives 1.83x and 16.3%, year 5 gives 2.10x and 16.0%. LPs care about both.'
         ),
       ]),
@@ -657,12 +657,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is a risk for LPs in co-investments?',
           [
-            'Adverse selection: GPs may offer co-invest on deals they cannot fund alone',
-            'Higher fees than the fund',
             'No access to information',
+            'Higher fees than the fund',
+            'Adverse selection: GPs may offer co-invest on deals they cannot fund alone',
             'They cannot lose money',
           ],
-          0,
+          2,
           'Co-invests are concentrated bets. LPs need the skill to judge single deals fast.'
         ),
       ]),
@@ -686,12 +686,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is a lock-up after an IPO?',
           [
-            'Existing holders may not sell more shares for a set period',
+            'The price is fixed for a year',
             'The shares cannot trade at all',
             'The company may not issue debt',
-            'The price is fixed for a year',
+            'Existing holders may not sell more shares for a set period',
           ],
-          0,
+          3,
           'Lock-ups (often around 180 days) stop a wave of selling right after listing.'
         ),
         num(
@@ -709,12 +709,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is vendor due diligence?',
           [
-            'The seller commissions due diligence reports to speed up and control the sale',
-            'The buyer checks the seller’s suppliers',
             'A tax audit by the authorities',
+            'The buyer checks the seller’s suppliers',
+            'The seller commissions due diligence reports to speed up and control the sale',
             'Due diligence paid by the lenders',
           ],
-          0,
+          2,
           'Buyers can rely on the reports, often with reliance letters, so the process runs faster.'
         ),
         num(
@@ -726,12 +726,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is a locked box deal?',
           [
-            'The price is fixed on a past balance sheet date, with protection against leakage',
+            'The data room is closed',
             'The price is adjusted after closing for actual net debt and working capital',
             'The buyer pays only in shares',
-            'The data room is closed',
+            'The price is fixed on a past balance sheet date, with protection against leakage',
           ],
-          0,
+          3,
           'Completion accounts adjust the price after closing. Locked box gives price certainty to the seller.'
         ),
         num(
@@ -801,12 +801,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why do VCs target such high multiples on each deal?',
           [
-            'Most start-ups fail, so the winners must pay for the losers',
             'Fees are higher in VC',
+            'Most start-ups fail, so the winners must pay for the losers',
             'Because start-ups have debt',
             'Regulators require it',
           ],
-          0,
+          1,
           'Venture returns follow a power law: a few outliers drive the fund.'
         ),
         num(
@@ -886,12 +886,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is a down round?',
           [
-            'A round priced below the previous round',
-            'A round with fewer investors',
             'A round that raises less money than planned',
+            'A round with fewer investors',
+            'A round priced below the previous round',
             'The last round before an IPO',
           ],
-          0,
+          2,
           'Down rounds trigger anti-dilution and hurt morale, so terms often matter more than the price.'
         ),
       ]),
@@ -928,8 +928,8 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'How does a SAFE differ from a convertible note?',
-          ['A SAFE has no maturity and no interest', 'A SAFE is debt', 'A SAFE pays a coupon', 'A SAFE is always repaid in cash'],
-          0,
+          ['A SAFE is debt', 'A SAFE has no maturity and no interest', 'A SAFE pays a coupon', 'A SAFE is always repaid in cash'],
+          1,
           'A note is debt until it converts. A SAFE is a right to future equity.'
         ),
         num(
@@ -947,12 +947,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'How does growth equity differ from venture capital?',
           [
-            'Minority stakes in proven, growing companies with little or no debt',
+            'Loans to start-ups',
             'Control buyouts with high leverage',
             'Investments only in pre-revenue start-ups',
-            'Loans to start-ups',
+            'Minority stakes in proven, growing companies with little or no debt',
           ],
-          0,
+          3,
           'Less risk of total loss than VC, less leverage than buyouts.'
         ),
         num(
@@ -1011,12 +1011,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why do secondaries reduce the J-curve?',
           [
-            'They are bought later in fund life, often at a discount, so cash comes back sooner',
-            'They have no fees',
             'They avoid all risk',
+            'They have no fees',
+            'They are bought later in fund life, often at a discount, so cash comes back sooner',
             'They always pay carry upfront',
           ],
-          0,
+          2,
           'The early years of fees and losses have already been absorbed by the seller.'
         ),
         mc(
@@ -1033,12 +1033,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'In a GP-led deal, how are the conflicts of interest usually handled?',
           [
-            'A competitive price process, LP advisory committee approval and often a fairness opinion',
             'The GP sets the price alone',
+            'A competitive price process, LP advisory committee approval and often a fairness opinion',
             'LPs must roll over',
             'They are not handled',
           ],
-          0,
+          1,
           'Existing LPs should get a real choice: sell at a fair price or roll at the same terms.'
         ),
         num(
@@ -1076,12 +1076,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is a unitranche loan?',
           [
-            'Senior and junior debt combined into one loan at one blended rate',
+            'Equity disguised as debt',
             'A loan with one payment at maturity',
             'A loan from one bank only, always floating',
-            'Equity disguised as debt',
+            'Senior and junior debt combined into one loan at one blended rate',
           ],
-          0,
+          3,
           'One lender group, one document, faster execution. Lenders may split it internally.'
         ),
         mc(
@@ -1109,8 +1109,8 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'Compared with broadly syndicated loans, direct loans more often have…',
-          ['Maintenance covenants', 'No security', 'Public ratings', 'Daily trading'],
-          0,
+          ['Public ratings', 'No security', 'Maintenance covenants', 'Daily trading'],
+          2,
           'Few lenders hold to maturity and can monitor closely, so covenants are more common.'
         ),
         num(
@@ -1154,23 +1154,23 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What should an IC focus on first in a new deal?',
           [
-            'Downside protection: what can go wrong and how much can be lost',
+            'The press release',
             'The highest upside case',
             'The size of the fees',
-            'The press release',
+            'Downside protection: what can go wrong and how much can be lost',
           ],
-          0,
+          3,
           'Returns follow from not losing money. Strong cases explain the downside clearly.'
         ),
         mc(
           'What is a 100-day plan?',
           [
-            'The first priorities after closing: KPIs, management, quick wins and cash control',
             'The time to sign the deal',
+            'The first priorities after closing: KPIs, management, quick wins and cash control',
             'A plan to sell in 100 days',
             'The lenders’ repayment plan',
           ],
-          0,
+          1,
           'The early months set the pace for the value creation plan.'
         ),
         num(
@@ -1182,12 +1182,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is a transitional services agreement (TSA)?',
           [
-            'The seller keeps providing services such as IT or payroll for a period after closing',
+            'A tax ruling',
             'A loan from the seller',
             'An employment contract for the CEO',
-            'A tax ruling',
+            'The seller keeps providing services such as IT or payroll for a period after closing',
           ],
-          0,
+          3,
           'TSAs bridge the gap until the carved-out business has its own systems.'
         ),
         num(
@@ -1199,12 +1199,12 @@ export const PE_ADVANCED_UNITS: Unit[] = [
         mc(
           'A deal only meets the target return if the exit multiple rises from 10x to 12x. How should the IC see it?',
           [
-            'As a weak case: returns rely on the market, not on the plan',
             'As a strong case',
+            'As a weak case: returns rely on the market, not on the plan',
             'As risk-free',
             'As a debt problem only',
           ],
-          0,
+          1,
           'Good cases reach the target at the entry multiple, with expansion as upside.'
         ),
       ]),
