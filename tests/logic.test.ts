@@ -6,10 +6,14 @@ import { firstLesson, getLesson, isUnlocked, nextLesson, pathProgress, sectionsF
 import { daysBetween } from '../src/lib/date';
 import { isNumberCorrect, parseNumber } from '../src/lib/grading';
 import {
+  applyFreezes,
   dailyGoalXp,
+  flameTier,
   mergeProgress,
   nextStreak,
   placementSkips,
+  streakAtRisk,
+  streakWeek,
   visibleStreak,
   xpFor,
   type LocalProgress,
@@ -25,22 +29,58 @@ describe('dates', () => {
 
 describe('streaks', () => {
   const empty = { current: 0, longest: 0, lastDay: null };
-  it('starts at 1', () => assert.deepEqual(nextStreak(empty, '2026-11-28'), { current: 1, longest: 1, lastDay: '2026-11-28' }));
+  it('starts at 1', () => assert.deepEqual(nextStreak(empty, '2026-11-28'), { current: 1, longest: 1, lastDay: '2026-11-28', freezes: 1 }));
   it('does not double count the same day', () => {
     const s = nextStreak(empty, '2026-11-28');
     assert.equal(nextStreak(s, '2026-11-28'), s);
   });
   it('grows on consecutive days', () => {
     const s = nextStreak({ current: 4, longest: 4, lastDay: '2026-11-27' }, '2026-11-28');
-    assert.deepEqual(s, { current: 5, longest: 5, lastDay: '2026-11-28' });
+    assert.deepEqual(s, { current: 5, longest: 5, lastDay: '2026-11-28', freezes: 1 });
   });
   it('resets after a missed day but keeps the longest', () => {
     const s = nextStreak({ current: 4, longest: 9, lastDay: '2026-11-25' }, '2026-11-28');
-    assert.deepEqual(s, { current: 1, longest: 9, lastDay: '2026-11-28' });
+    assert.deepEqual(s, { current: 1, longest: 9, lastDay: '2026-11-28', freezes: 1 });
   });
   it('shows 0 when broken', () => {
     assert.equal(visibleStreak({ current: 3, longest: 3, lastDay: '2026-11-27' }, '2026-11-28'), 3);
-    assert.equal(visibleStreak({ current: 3, longest: 3, lastDay: '2026-11-26' }, '2026-11-28'), 0);
+    assert.equal(visibleStreak({ current: 3, longest: 3, lastDay: '2026-11-26', freezes: 0 }, '2026-11-28'), 0);
+    assert.equal(visibleStreak({ current: 3, longest: 3, lastDay: '2026-11-25', freezes: 1 }, '2026-11-28'), 0);
+  });
+  it('a freeze covers a missed day without counting it', () => {
+    const s = { current: 4, longest: 4, lastDay: '2026-11-26', freezes: 1 };
+    assert.equal(visibleStreak(s, '2026-11-28'), 4);
+    const saved = applyFreezes(s, '2026-11-28');
+    assert.deepEqual(saved, { current: 4, longest: 4, lastDay: '2026-11-27', freezes: 0, frozenDays: ['2026-11-27'] });
+    assert.equal(applyFreezes(saved, '2026-11-28'), saved);
+    assert.equal(nextStreak(saved, '2026-11-28').current, 5);
+    assert.deepEqual(nextStreak(s, '2026-11-28'), nextStreak(saved, '2026-11-28'));
+  });
+  it('keeps freezes when they cannot save the streak', () => {
+    const s = { current: 4, longest: 4, lastDay: '2026-11-20', freezes: 2 };
+    assert.equal(applyFreezes(s, '2026-11-28'), s);
+    assert.deepEqual(nextStreak(s, '2026-11-28'), { current: 1, longest: 4, lastDay: '2026-11-28', freezes: 2 });
+  });
+  it('earns a freeze every 7 days, up to 2', () => {
+    assert.equal(nextStreak({ current: 6, longest: 6, lastDay: '2026-11-27', freezes: 0 }, '2026-11-28').freezes, 1);
+    assert.equal(nextStreak({ current: 13, longest: 13, lastDay: '2026-11-27', freezes: 2 }, '2026-11-28').freezes, 2);
+  });
+  it('is at risk only in the evening of an unfinished day', () => {
+    const s = { current: 3, longest: 3, lastDay: '2026-11-27' };
+    assert.equal(streakAtRisk(s, '2026-11-28', 18), false);
+    assert.equal(streakAtRisk(s, '2026-11-28', 19), true);
+    assert.equal(streakAtRisk({ ...s, lastDay: '2026-11-28' }, '2026-11-28', 21), false);
+    assert.equal(streakAtRisk(empty, '2026-11-28', 21), false);
+  });
+  it('changes the flame at 30 and 100 days', () => {
+    assert.deepEqual([1, 29, 30, 99, 100].map(flameTier), ['fire', 'fire', 'blue', 'blue', 'violet']);
+  });
+  it('lists the week from Monday with done and frozen days', () => {
+    // 2026-11-28 is a Saturday.
+    const w = streakWeek({ ...empty, frozenDays: ['2026-11-27'] }, { '2026-11-26': 1, '2026-11-28': 2 }, '2026-11-28');
+    assert.equal(w[0].day, '2026-11-23');
+    assert.deepEqual(w.map((d) => d.state), ['open', 'open', 'open', 'done', 'frozen', 'done', 'open']);
+    assert.equal(streakWeek(empty, {}, '2026-11-29')[0].day, '2026-11-23');
   });
 });
 

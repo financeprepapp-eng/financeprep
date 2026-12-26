@@ -12,8 +12,8 @@ export const IB_UNITS: Unit[] = [
       lesson('ib1-l1', 'Enterprise value vs equity value', [
         mc(
           'Which bridge from equity value to enterprise value is right?',
-          ['EV = Equity value + Debt − Cash', 'EV = Equity value − Debt + Cash', 'EV = Equity value + Cash', 'EV = Assets − Liabilities'],
-          0,
+          ['EV = Equity value − Debt + Cash', 'EV = Equity value + Debt − Cash', 'EV = Equity value + Cash', 'EV = Assets − Liabilities'],
+          1,
           'EV is the value of the whole business to all capital providers. Add debt (plus preferred and minority interest), subtract cash.'
         ),
         num('Equity value $800, debt $300, cash $100. What is enterprise value?', 1000, 'EV = 800 + 300 − 100 = 1,000.', { unit: '$' }),
@@ -53,14 +53,14 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'A company uses $50 of cash to pay down $50 of debt. What happens to enterprise value?',
-          ['No change', 'It rises by $50', 'It falls by $50', 'It falls by $100'],
-          0,
+          ['It rises by $50', 'No change', 'It falls by $50', 'It falls by $100'],
+          1,
           'Debt −50 and cash −50. EV = equity + debt − cash, so the two changes cancel out.'
         ),
         mc(
           'Which pair matches each numerator to the right kind of metric?',
-          ['EV / EBITDA and Price / Earnings', 'EV / Net income and Price / EBITDA', 'EV / EPS and Equity value / Revenue', 'Equity value / EBITDA and EV / Net income'],
-          0,
+          ['Equity value / EBITDA and EV / Net income', 'EV / Net income and Price / EBITDA', 'EV / EPS and Equity value / Revenue', 'EV / EBITDA and Price / Earnings'],
+          3,
           'EV goes with metrics before interest (EBITDA, EBIT, revenue). Equity value goes with metrics after interest (net income, EPS).'
         ),
         order(
@@ -89,8 +89,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'Which method often gives the highest valuation?',
-          ['Precedent transactions', 'Trading comps', '52-week trading range', 'Liquidation value'],
-          0,
+          ['52-week trading range', 'Trading comps', 'Precedent transactions', 'Liquidation value'],
+          2,
           'Usually precedents, because of the control premium. A DCF can be higher or lower depending on assumptions.'
         ),
         num(
@@ -111,14 +111,14 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'Peer EV/EBITDA multiples are 6x, 7x, 8x, 9x and 20x. Which number is the best one to apply?',
-          ['The median, 8x', 'The mean, 10x', 'The highest, 20x', 'The lowest, 6x'],
-          0,
+          ['The lowest, 6x', 'The mean, 10x', 'The highest, 20x', 'The median, 8x'],
+          3,
           'The median ignores the 20x outlier. The mean of 10x is pulled up by one unusual company.'
         ),
         mc(
           'What is a football field chart?',
-          ['A bar chart of valuation ranges from each method', 'A chart of the deal timeline', 'A list of potential buyers', 'A map of company sites'],
-          0,
+          ['A chart of the deal timeline', 'A bar chart of valuation ranges from each method', 'A list of potential buyers', 'A map of company sites'],
+          1,
           'It shows the value range from comps, precedents, DCF and other methods next to each other.'
         ),
         num(
@@ -164,8 +164,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'WACC goes up. What happens to the DCF value?',
-          ['It falls', 'It rises', 'No change', 'Only the terminal value changes'],
-          0,
+          ['No change', 'It rises', 'It falls', 'Only the terminal value changes'],
+          2,
           'A higher discount rate lowers the present value of every future cash flow, including the terminal value.'
         ),
         match(
@@ -191,8 +191,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'Why is the cost of debt multiplied by (1 − tax rate) in WACC?',
-          ['Interest is tax-deductible', 'Debt is always cheaper than equity', 'Lenders pay taxes', 'To adjust for inflation'],
-          0,
+          ['Lenders pay taxes', 'Debt is always cheaper than equity', 'Interest is tax-deductible', 'To adjust for inflation'],
+          2,
           'Interest reduces taxable income, so the real cost of debt to the company is lower.'
         ),
         mc(
@@ -228,14 +228,14 @@ export const IB_UNITS: Unit[] = [
         }),
         mc(
           'Why can a strategic buyer often pay more than a financial buyer?',
-          ['It can realize synergies', 'It has no cost of capital', 'It never uses debt', 'It pays no taxes'],
-          0,
+          ['It pays no taxes', 'It has no cost of capital', 'It never uses debt', 'It can realize synergies'],
+          3,
           'Cost savings and revenue synergies make the target worth more to a strategic owner.'
         ),
         mc(
           'In an all-stock deal, what do target shareholders get?',
-          ['Shares of the buyer, so they share future upside and risk', 'Guaranteed cash', 'Bonds of the buyer', 'Nothing until closing'],
-          0,
+          ['Guaranteed cash', 'Shares of the buyer, so they share future upside and risk', 'Bonds of the buyer', 'Nothing until closing'],
+          1,
           'They become shareholders of the combined company. In a cash deal they exit fully.'
         ),
         num(
@@ -255,8 +255,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'Which is a cost synergy?',
-          ['Closing duplicate offices', 'Cross-selling to each other’s customers', 'Raising prices with more market power', 'Entering a new country'],
-          0,
+          ['Cross-selling to each other’s customers', 'Closing duplicate offices', 'Raising prices with more market power', 'Entering a new country'],
+          1,
           'Cost synergies cut duplicate spending. Revenue synergies are harder to achieve, so buyers value them less.'
         ),
         num(
@@ -267,8 +267,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'What is a hostile takeover?',
-          ['A bid made directly to shareholders against the board’s wishes', 'Any all-cash deal', 'A merger of equals', 'A deal blocked by regulators'],
-          0,
+          ['A deal blocked by regulators', 'Any all-cash deal', 'A merger of equals', 'A bid made directly to shareholders against the board’s wishes'],
+          3,
           'The buyer goes around the board, for example with a tender offer straight to shareholders.'
         ),
         order(
@@ -286,8 +286,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'Rule of thumb: an all-stock deal is accretive when…',
-          ['Buyer’s P/E is higher than target’s P/E', 'Buyer’s P/E is lower than target’s P/E', 'The target is smaller', 'Synergies are zero'],
-          0,
+          ['The target is smaller', 'Buyer’s P/E is lower than target’s P/E', 'Buyer’s P/E is higher than target’s P/E', 'Synergies are zero'],
+          2,
           'A high P/E buyer uses expensive stock to buy cheaper earnings. Ignores synergies and fees.'
         ),
         num('A target has a P/E of 20. What is its earnings yield?', 5, 'Earnings yield = 1 / P/E = 1 / 20 = 5%.', {
@@ -365,24 +365,24 @@ export const IB_UNITS: Unit[] = [
         mc(
           'What is a fairness opinion?',
           [
-            'A bank’s view that the price is fair from a financial point of view',
-            'A legal ruling on the deal',
             'A regulator’s approval',
+            'A legal ruling on the deal',
+            'A bank’s view that the price is fair from a financial point of view',
             'A buyer’s internal memo',
           ],
-          0,
+          2,
           'Boards get one to support their decision and protect themselves.'
         ),
         mc(
           'What is a teaser?',
-          ['A short anonymous summary sent to potential buyers', 'The final bid letter', 'A press release after closing', 'The buyer’s financing commitment'],
-          0,
+          ['The buyer’s financing commitment', 'The final bid letter', 'A press release after closing', 'A short anonymous summary sent to potential buyers'],
+          3,
           'It describes the business without naming it. Interested buyers then sign an NDA to get the CIM.'
         ),
         mc(
           'Why might a seller run a targeted process with only a few buyers instead of a broad auction?',
-          ['To keep the sale confidential and reduce disruption', 'To always get a higher price', 'Because regulators require it', 'To avoid due diligence'],
-          0,
+          ['To always get a higher price', 'To keep the sale confidential and reduce disruption', 'Because regulators require it', 'To avoid due diligence'],
+          1,
           'A broad auction creates competition, but more buyers means more leaks and more distraction for management.'
         ),
         match(
@@ -403,8 +403,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'What is a break-up fee?',
-          ['A payment if one side walks away from a signed deal', 'The bank’s success fee', 'The cost of splitting a company', 'A fee for the data room'],
-          0,
+          ['The bank’s success fee', 'A payment if one side walks away from a signed deal', 'The cost of splitting a company', 'A fee for the data room'],
+          1,
           'It protects the other side for time and money spent if, for example, the target takes a better offer.'
         ),
         order(
@@ -414,8 +414,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'Why is there often a gap of months between signing and closing?',
-          ['Regulatory and shareholder approvals take time', 'Banks need to print documents', 'The buyer is still deciding', 'The price is still being negotiated'],
-          0,
+          ['The price is still being negotiated', 'Banks need to print documents', 'The buyer is still deciding', 'Regulatory and shareholder approvals take time'],
+          3,
           'Antitrust reviews, shareholder votes and financing must be done before the deal can close.'
         ),
       ]),
@@ -442,19 +442,19 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'Why does using more debt increase equity returns (if the deal goes well)?',
-          ['Less equity is put in for the same gain in value', 'Debt is free', 'Debt raises EBITDA', 'Banks share profits'],
-          0,
+          ['Debt raises EBITDA', 'Debt is free', 'Less equity is put in for the same gain in value', 'Banks share profits'],
+          2,
           'Value gains accrue to equity while the debt amount is fixed, so a smaller equity check earns a bigger multiple.'
         ),
         mc(
           'Which company is the best LBO candidate?',
           [
-            'Stable cash flows, low capex, little existing debt',
-            'Fast growing, burning cash',
             'Cyclical with heavy capex',
+            'Fast growing, burning cash',
+            'Stable cash flows, low capex, little existing debt',
             'Pre-revenue biotech',
           ],
-          0,
+          2,
           'Debt needs steady cash to service it.'
         ),
         match(
@@ -485,8 +485,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'What is a dividend recapitalization?',
-          ['The company borrows new debt to pay a dividend to the sponsor', 'The sponsor buys more shares', 'The company stops paying dividends', 'The lenders turn debt into equity'],
-          0,
+          ['The sponsor buys more shares', 'The company borrows new debt to pay a dividend to the sponsor', 'The company stops paying dividends', 'The lenders turn debt into equity'],
+          1,
           'It returns cash to the sponsor early, which raises IRR, but leaves the company with more debt.'
         ),
         num(
@@ -497,8 +497,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'What is the main risk of using a lot of debt?',
-          ['If cash flow falls, the company may not be able to pay interest', 'Taxes go up', 'Equity returns are capped', 'The sponsor loses control'],
-          0,
+          ['The sponsor loses control', 'Taxes go up', 'Equity returns are capped', 'If cash flow falls, the company may not be able to pay interest'],
+          3,
           'Fixed interest and repayments do not shrink in a downturn. Too much debt can lead to default.'
         ),
       ]),
@@ -518,8 +518,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'Which is NOT a way an LBO creates returns?',
-          ['Paying a higher purchase multiple', 'Growing EBITDA', 'Paying down debt', 'Selling at a higher multiple'],
-          0,
+          ['Paying down debt', 'Growing EBITDA', 'Paying a higher purchase multiple', 'Selling at a higher multiple'],
+          2,
           'A higher entry price lowers returns. The three levers are EBITDA growth, debt paydown and multiple expansion.'
         ),
         num(
@@ -586,8 +586,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'What is “multiple expansion”?',
-          ['Selling at a higher EV/EBITDA multiple than you bought at', 'Adding more debt', 'Growing revenue', 'Issuing more shares'],
-          0,
+          ['Issuing more shares', 'Adding more debt', 'Growing revenue', 'Selling at a higher EV/EBITDA multiple than you bought at'],
+          3,
           'It helps returns but depends on markets, so sponsors rarely underwrite it.'
         ),
         num(
@@ -611,8 +611,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'In a paper LBO, which number do you most often have to assume or be given?',
-          ['The exit multiple', 'Tax law', 'The company’s founding year', 'The share price of peers'],
-          0,
+          ['Tax law', 'The exit multiple', 'The company’s founding year', 'The share price of peers'],
+          1,
           'Interviewers usually say “assume exit at the entry multiple”, so returns come from EBITDA growth and debt paydown.'
         ),
         num(
@@ -622,8 +622,8 @@ export const IB_UNITS: Unit[] = [
         ),
         mc(
           'Entry and exit multiples are the same and EBITDA does not grow. Where can returns still come from?',
-          ['Paying down debt with free cash flow', 'Multiple expansion', 'Higher entry price', 'Nowhere, returns are always zero'],
-          0,
+          ['Higher entry price', 'Multiple expansion', 'Paying down debt with free cash flow', 'Nowhere, returns are always zero'],
+          2,
           'Each dollar of debt repaid becomes a dollar of equity value at exit.'
         ),
       ]),

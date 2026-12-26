@@ -8,7 +8,7 @@ import { nativeDriver } from '@/components/ui';
 import { useReducedMotion } from '@/lib/motion';
 import { colors } from '@/theme';
 
-const CONFETTI_COLORS = [colors.primary, colors.xp, colors.streak, colors.gold, colors.success, '#FF5FA2'];
+const confettiColors = () => [colors.primary, colors.glowA, colors.glowB, colors.streak, colors.gold, colors.success];
 
 /** One-shot confetti burst from the top centre of its parent. Fills the parent, ignores touches. */
 export function Confetti({ count = 36, delay = 150 }: { count?: number; delay?: number }) {
@@ -16,8 +16,9 @@ export function Confetti({ count = 36, delay = 150 }: { count?: number; delay?: 
   const { width, height } = useWindowDimensions();
   const t = useRef(new Animated.Value(0)).current;
   const pieces = useMemo(
-    () =>
-      Array.from({ length: count }, (_, i) => {
+    () => {
+      const CONFETTI_COLORS = confettiColors();
+      return Array.from({ length: count }, (_, i) => {
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1;
         const speed = 0.35 + Math.random() * 0.45;
         return {
@@ -30,7 +31,8 @@ export function Confetti({ count = 36, delay = 150 }: { count?: number; delay?: 
           h: 10 + Math.random() * 8,
           round: Math.random() > 0.7,
         };
-      }),
+      });
+    },
     [count, width, height],
   );
 

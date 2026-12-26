@@ -125,8 +125,8 @@ export const QUANT_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'When does linearity of expectation hold?',
-          ['Always, even for dependent variables', 'Only for independent variables', 'Only for normal variables', 'Only for positive variables'],
-          0,
+          ['Only for normal variables', 'Only for independent variables', 'Always, even for dependent variables', 'Only for positive variables'],
+          2,
           'E[X + Y] = E[X] + E[Y] needs no independence. That is why indicator variables solve so many puzzles.'
         ),
         num(
@@ -164,12 +164,12 @@ export const QUANT_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is a martingale?',
           [
-            'A process whose expected next value, given the past, equals its current value',
             'A process that always rises',
+            'A process whose expected next value, given the past, equals its current value',
             'A process with independent steps of size 1',
             'A doubling betting system that always wins',
           ],
-          0,
+          1,
           'Fair games are martingales. The doubling system fails because of limited wealth and table limits.'
         ),
         num(
@@ -187,12 +187,12 @@ export const QUANT_ADVANCED_UNITS: Unit[] = [
         mc(
           'What does the optional stopping theorem say about a fair game with bounded stopping times?',
           [
-            'No stopping rule can give a positive expected profit',
+            'The game becomes unfair once you stop',
             'Stopping after a win guarantees a profit',
             'You should always stop after a loss',
-            'The game becomes unfair once you stop',
+            'No stopping rule can give a positive expected profit',
           ],
-          0,
+          3,
           'The expected value at a bounded stopping time equals the starting value.'
         ),
         num(
@@ -284,12 +284,12 @@ export const QUANT_ADVANCED_UNITS: Unit[] = [
         mc(
           'Which mistake is common when estimating price changes from duration?',
           [
-            'Using Macaulay instead of modified duration',
             'Using the yield in decimals',
+            'Using Macaulay instead of modified duration',
             'Adding the convexity term',
             'Using market value weights',
           ],
-          0,
+          1,
           'Price sensitivity is modified duration. Macaulay is a weighted average time.'
         ),
       ]),
@@ -339,18 +339,18 @@ export const QUANT_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why are futures rates usually above forward rates for the same period?',
           [
-            'Daily settlement of futures creates a convexity adjustment',
-            'Futures include a credit spread',
             'Forwards are taxed',
+            'Futures include a credit spread',
+            'Daily settlement of futures creates a convexity adjustment',
             'They are always equal',
           ],
-          0,
+          2,
           'Ignoring the convexity adjustment is a classic interview mistake, and it grows with maturity.'
         ),
         mc(
           'The zero curve slopes upward. Where do forward rates sit?',
-          ['Above the zero rates', 'Below the zero rates', 'Equal to the zero rates', 'At zero'],
-          0,
+          ['At zero', 'Below the zero rates', 'Equal to the zero rates', 'Above the zero rates'],
+          3,
           'Zero rates are averages of forward rates. A rising average needs forwards above it.'
         ),
         num(
@@ -376,12 +376,12 @@ export const QUANT_ADVANCED_UNITS: Unit[] = [
         mc(
           'In the Merton model, what is a firm’s equity?',
           [
-            'A call option on the firm’s assets with a strike equal to the face value of debt',
+            'A forward on the share price',
             'A put on the debt',
             'A bond with fixed coupons',
-            'A forward on the share price',
+            'A call option on the firm’s assets with a strike equal to the face value of debt',
           ],
-          0,
+          3,
           'Shareholders get assets minus debt if positive, otherwise nothing: max(V − D, 0).'
         ),
         num(
@@ -410,8 +410,8 @@ export const QUANT_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'For a fixed CDS spread, you raise the recovery assumption. What happens to the implied default probability?',
-          ['It rises', 'It falls', 'It stays the same', 'It becomes zero'],
-          0,
+          ['It falls', 'It rises', 'It stays the same', 'It becomes zero'],
+          1,
           'λ = s / (1 − R): a smaller loss per default needs more defaults to explain the same spread.'
         ),
         mc(
@@ -463,12 +463,12 @@ export const QUANT_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why do regulators prefer 97.5% expected shortfall to 99% VaR?',
           [
-            'ES measures how bad the tail is and is subadditive',
-            'ES is always smaller',
             'VaR cannot be computed',
+            'ES is always smaller',
+            'ES measures how bad the tail is and is subadditive',
             'ES ignores fat tails',
           ],
-          0,
+          2,
           'Under normality the two are almost equal (2.338σ vs 2.326σ), but ES reacts to fat tails and diversification works.'
         ),
         mc(
@@ -546,19 +546,19 @@ export const QUANT_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'What happens to long-run growth if you bet twice the Kelly fraction?',
-          ['It drops to about zero', 'It doubles', 'It stays the same', 'It rises slightly'],
-          0,
+          ['It stays the same', 'It doubles', 'It drops to about zero', 'It rises slightly'],
+          2,
           'k(2 − k) = 0 at k = 2. Over-betting is far worse than under-betting.'
         ),
         mc(
           'Why do many traders bet less than full Kelly?',
           [
-            'Edge estimates are noisy, and half Kelly cuts risk a lot for little lost growth',
+            'It lowers fees',
             'Kelly is illegal',
             'Full Kelly never wins',
-            'It lowers fees',
+            'Edge estimates are noisy, and half Kelly cuts risk a lot for little lost growth',
           ],
-          0,
+          3,
           'If you overestimate your edge, full Kelly becomes over-betting.'
         ),
         num(
@@ -608,12 +608,12 @@ export const QUANT_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is p-hacking?',
           [
-            'Trying many variants and reporting only the ones that look significant',
             'Using p-values in a regression',
+            'Trying many variants and reporting only the ones that look significant',
             'Testing on out-of-sample data',
             'Correcting for multiple tests',
           ],
-          0,
+          1,
           'Track every test you run. The number of trials belongs in the evaluation.'
         ),
         num(
@@ -642,8 +642,8 @@ export const QUANT_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'Real return distributions have fat tails. What does a normal model do to tail risk?',
-          ['It underestimates it', 'It overestimates it', 'It measures it exactly', 'It removes it'],
-          0,
+          ['It removes it', 'It overestimates it', 'It measures it exactly', 'It underestimates it'],
+          3,
           'Stress tests and expected shortfall on historical data help where the normal model fails.'
         ),
       ]),
@@ -698,12 +698,12 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         mc(
           'You are long a lot of inventory. How do you change your quotes?',
           [
-            'Lower both bid and ask to sell more and buy less',
             'Raise both quotes',
+            'Lower both bid and ask to sell more and buy less',
             'Widen only the bid',
             'Stop quoting the ask',
           ],
-          0,
+          1,
           'Skewing quotes is cheaper than crossing the spread to get flat.'
         ),
         num(
@@ -726,16 +726,16 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'More traders become informed. What happens to the spread?',
-          ['It widens', 'It narrows', 'It stays the same', 'It goes to zero'],
-          0,
+          ['It stays the same', 'It narrows', 'It widens', 'It goes to zero'],
+          2,
           'Market makers lose to informed traders and recover it from noise traders through the spread.'
         ),
       ]),
       lesson('qt3-l2', 'Trading games', [
         mc(
           'How is a Figgie deck of 40 cards split across the four suits?',
-          ['12, 10, 10 and 8 cards', '10 cards each', '13, 13, 7 and 7 cards', '16, 8, 8 and 8 cards'],
-          0,
+          ['10 cards each', '12, 10, 10 and 8 cards', '13, 13, 7 and 7 cards', '16, 8, 8 and 8 cards'],
+          1,
           'The split is random each round, which is what you trade on.'
         ),
         mc(
@@ -794,12 +794,12 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         mc(
           'In a market-making game, why quote a fairly tight market early and then adjust?',
           [
-            'Fills and the flow you see reveal information you can use',
-            'Tight quotes always win',
             'Wide quotes are not allowed',
+            'Tight quotes always win',
+            'Fills and the flow you see reveal information you can use',
             'Adjusting is against the rules',
           ],
-          0,
+          2,
           'Interviewers watch how you update after each trade, not only your first quote.'
         ),
       ]),
@@ -825,12 +825,12 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         mc(
           'Which statement about order types is right?',
           [
-            'Limit orders add liquidity; market orders take it',
+            'Market orders have price protection',
             'Market orders add liquidity',
             'Limit orders always fill',
-            'Market orders have price protection',
+            'Limit orders add liquidity; market orders take it',
           ],
-          0,
+          3,
           'Takers pay the spread and often a fee. Makers face adverse selection instead.'
         ),
         num(
@@ -842,12 +842,12 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         mc(
           'What does price-time priority mean?',
           [
-            'Better prices fill first; at the same price, earlier orders fill first',
-            'Larger orders always fill first',
             'Orders fill at random',
+            'Larger orders always fill first',
+            'Better prices fill first; at the same price, earlier orders fill first',
             'Market makers always fill first',
           ],
-          0,
+          2,
           'Queue position is valuable, which is one reason speed matters.'
         ),
         num(
@@ -865,12 +865,12 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         mc(
           'In a lock-free single-producer, single-consumer ring buffer, how are the indices usually synchronised?',
           [
-            'Two atomic indices with release on write and acquire on read',
+            'No synchronisation is needed',
             'One mutex around every access',
             'Relaxed ordering everywhere',
-            'No synchronisation is needed',
+            'Two atomic indices with release on write and acquire on read',
           ],
-          0,
+          3,
           'Relaxed ordering everywhere is the classic bug. A power-of-two capacity lets you mask instead of using modulo.'
         ),
         mc(
@@ -916,12 +916,12 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         mc(
           'When is an American call on a stock worth the same as a European call?',
           [
-            'When the stock pays no dividends',
             'Always',
+            'When the stock pays no dividends',
             'When rates are negative',
             'Only at expiry',
           ],
-          0,
+          1,
           'Without dividends, early exercise throws away time value, so it is never optimal.'
         ),
         num(
@@ -939,12 +939,12 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         mc(
           'What does in-out parity say for barrier options?',
           [
-            'Knock-in + knock-out with the same barrier = vanilla option',
             'Knock-ins are always worth more',
+            'Knock-in + knock-out with the same barrier = vanilla option',
             'Barrier options cannot be priced',
             'Knock-outs are free',
           ],
-          0,
+          1,
           'Exactly one of the two is alive at expiry in every path.'
         ),
         num(
@@ -987,8 +987,8 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'You are long gamma, implied vol 20%, realised 25%. What is the sign of your hedged P&L?',
-          ['Positive', 'Negative', 'Zero', 'It depends only on the stock’s direction'],
-          0,
+          ['It depends only on the stock’s direction', 'Negative', 'Zero', 'Positive'],
+          3,
           'P&L ≈ ½ΓS²(σ_r² − σ_i²)dt. Realised above implied pays the long gamma holder.'
         ),
         num(
@@ -1012,12 +1012,12 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         mc(
           'How are gamma and theta related for a delta-hedged option position?',
           [
-            'They have opposite signs: long gamma pays theta',
-            'They always have the same sign',
             'They are unrelated',
+            'They always have the same sign',
+            'They have opposite signs: long gamma pays theta',
             'Both are always zero',
           ],
-          0,
+          2,
           'You pay time decay for the right to profit from movement.'
         ),
         num(
@@ -1029,12 +1029,12 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         mc(
           'What is pin risk?',
           [
-            'Uncertainty about exercise when the stock closes near the strike at expiry',
-            'Risk of a trading halt',
             'Risk from a wrong order ID',
+            'Risk of a trading halt',
+            'Uncertainty about exercise when the stock closes near the strike at expiry',
             'Risk of a dividend cut',
           ],
-          0,
+          2,
           'Near expiry gamma is huge at the strike and you may not know your final position.'
         ),
       ]),
@@ -1066,12 +1066,12 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         mc(
           'How is a variance swap replicated?',
           [
-            'A strip of out-of-the-money options weighted by 1 / K², plus a delta hedge',
             'An at-the-money straddle only',
+            'A strip of out-of-the-money options weighted by 1 / K², plus a delta hedge',
             'A futures contract',
             'A bond and a call',
           ],
-          0,
+          1,
           'Low strikes get large weights, so put skew makes variance swaps expensive.'
         ),
         num(
@@ -1106,12 +1106,12 @@ export const QUANT_TRADER_ADVANCED_UNITS: Unit[] = [
         mc(
           'What does the SVI model describe?',
           [
-            'Total implied variance as a function of log-moneyness for one expiry',
+            'Option volume by strike',
             'The short rate over time',
             'Credit spreads by rating',
-            'Option volume by strike',
+            'Total implied variance as a function of log-moneyness for one expiry',
           ],
-          0,
+          3,
           'SVI fits each smile with five parameters. Checks for butterfly and calendar arbitrage come after the fit.'
         ),
       ]),
@@ -1130,19 +1130,19 @@ export const QUANT_RESEARCHER_ADVANCED_UNITS: Unit[] = [
       lesson('qr3-l1', 'Overfitting and validation', [
         mc(
           'A model fits the training data very well but does badly on new data. What is the problem?',
-          ['High variance (overfitting)', 'High bias (underfitting)', 'Too little training data is never a cause', 'The test data is wrong'],
-          0,
+          ['High bias (underfitting)', 'High variance (overfitting)', 'Too little training data is never a cause', 'The test data is wrong'],
+          1,
           'Simpler models, regularisation and more data reduce variance.'
         ),
         mc(
           'How should you cross-validate a model on financial time series?',
           [
-            'Walk-forward splits with no future data in training, plus a gap',
+            'No validation is needed',
             'Random shuffled k-fold',
             'Train and test on the same period',
-            'No validation is needed',
+            'Walk-forward splits with no future data in training, plus a gap',
           ],
-          0,
+          3,
           'Shuffled folds leak future information through autocorrelation.'
         ),
         num(
@@ -1159,8 +1159,8 @@ export const QUANT_RESEARCHER_ADVANCED_UNITS: Unit[] = [
         ),
         mc(
           'Your backtest uses today’s closing price to decide a trade at today’s close. What is the bias?',
-          ['Look-ahead bias', 'Survivorship bias', 'Selection bias', 'No bias'],
-          0,
+          ['Selection bias', 'Survivorship bias', 'Look-ahead bias', 'No bias'],
+          2,
           'Use only information available before the decision time, including report and data delays.'
         ),
         mc(
@@ -1227,18 +1227,18 @@ export const QUANT_RESEARCHER_ADVANCED_UNITS: Unit[] = [
         mc(
           'What does strong multicollinearity do?',
           [
-            'Inflates the standard errors of the correlated coefficients',
+            'Makes residuals autocorrelated',
             'Biases all coefficients to zero',
             'Raises R² to 1',
-            'Makes residuals autocorrelated',
+            'Inflates the standard errors of the correlated coefficients',
           ],
-          0,
+          3,
           'The fit can be fine while single coefficients become unstable.'
         ),
         mc(
           'Residual variance changes with the level of x. What do you use?',
-          ['Heteroskedasticity-robust standard errors', 'A higher R²', 'More regressors', 'Nothing'],
-          0,
+          ['More regressors', 'A higher R²', 'Heteroskedasticity-robust standard errors', 'Nothing'],
+          2,
           'Coefficients stay unbiased, but the usual standard errors are wrong.'
         ),
         num(
@@ -1288,12 +1288,12 @@ export const QUANT_RESEARCHER_ADVANCED_UNITS: Unit[] = [
         mc(
           'A signal’s predictive power halves within 2 days. What follows?',
           [
-            'Trade it quickly, and make sure costs do not eat the short-lived edge',
             'Hold positions for months',
+            'Trade it quickly, and make sure costs do not eat the short-lived edge',
             'Ignore it',
             'Rebalance once a year',
           ],
-          0,
+          1,
           'Signal decay sets the trading horizon and therefore the turnover and costs.'
         ),
         num(
@@ -1323,23 +1323,23 @@ export const QUANT_RESEARCHER_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why are signals often z-scored across stocks each day?',
           [
-            'To compare stocks on the same scale and limit outliers',
-            'To make returns normal',
             'To remove all risk',
+            'To make returns normal',
+            'To compare stocks on the same scale and limit outliers',
             'To increase turnover',
           ],
-          0,
+          2,
           'Ranks or winsorised z-scores keep a few extreme values from driving the portfolio.'
         ),
         mc(
           'A well-known factor has been crowded by many funds. What is a key risk?',
           [
-            'Sharp drawdowns when many holders exit at the same time',
+            'Costs fall to zero',
             'It cannot lose money',
             'It becomes risk-free',
-            'Costs fall to zero',
+            'Sharp drawdowns when many holders exit at the same time',
           ],
-          0,
+          3,
           'Crowding links your returns to other funds’ forced selling.'
         ),
       ]),
@@ -1374,12 +1374,12 @@ export const QUANT_RESEARCHER_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why do unconstrained mean-variance portfolios often look extreme?',
           [
-            'They amplify small errors in expected returns',
             'They ignore variance',
+            'They amplify small errors in expected returns',
             'They always hold equal weights',
             'They need no inputs',
           ],
-          0,
+          1,
           'Shrinkage, constraints and Black-Litterman are common fixes.'
         ),
         num(
@@ -1420,12 +1420,12 @@ export const QUANT_RESEARCHER_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why shrink a sample covariance matrix (for example Ledoit-Wolf)?',
           [
-            'Sample estimates are noisy with many assets, and shrinkage makes the optimiser stable',
-            'To make all correlations zero',
             'To raise expected returns',
+            'To make all correlations zero',
+            'Sample estimates are noisy with many assets, and shrinkage makes the optimiser stable',
             'Because covariance cannot be estimated',
           ],
-          0,
+          2,
           'With many assets and few observations, extreme eigenvalues are mostly noise.'
         ),
       ]),
@@ -1463,12 +1463,12 @@ export const QUANT_RESEARCHER_ADVANCED_UNITS: Unit[] = [
         mc(
           'You want only stock-specific returns. What do you do with factor exposures?',
           [
-            'Neutralise them, for example with futures or offsetting positions',
+            'Only hedge currency',
             'Double them',
             'Ignore them',
-            'Only hedge currency',
+            'Neutralise them, for example with futures or offsetting positions',
           ],
-          0,
+          3,
           'Market-neutral funds also hedge sectors and styles, not only beta.'
         ),
         num(
@@ -1522,12 +1522,12 @@ export const QUANT_RESEARCHER_ADVANCED_UNITS: Unit[] = [
         mc(
           'With trading costs, how should a portfolio move towards its target?',
           [
-            'Trade partially toward the target, aiming at where the target is heading',
             'Jump to the target every day',
+            'Trade partially toward the target, aiming at where the target is heading',
             'Never trade',
             'Trade the most in the least liquid stocks',
           ],
-          0,
+          1,
           'Partial trading balances tracking the signal against paying costs.'
         ),
         num(
@@ -1551,23 +1551,23 @@ export const QUANT_RESEARCHER_ADVANCED_UNITS: Unit[] = [
         mc(
           'Why rebalance with bands instead of on a fixed schedule?',
           [
-            'It trades only when weights drift enough to matter, saving costs',
-            'It always trades more',
             'It removes all risk',
+            'It always trades more',
+            'It trades only when weights drift enough to matter, saving costs',
             'It is required by law',
           ],
-          0,
+          2,
           'Bands set by costs and risk avoid many small, unprofitable trades.'
         ),
         mc(
           'What is the purpose of hard risk limits and a kill switch in an automated strategy?',
           [
-            'Stop losses from bugs or broken models before they become large',
             'Increase leverage automatically',
+            'Stop losses from bugs or broken models before they become large',
             'Hide losses',
             'Speed up order entry',
           ],
-          0,
+          1,
           'Limits on position, loss, order rate and price bands are standard controls.'
         ),
         order(

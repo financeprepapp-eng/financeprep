@@ -3,19 +3,32 @@ import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-n
 
 import { nativeDriver } from '@/components/ui';
 import { useReducedMotion } from '@/lib/motion';
+import { palette, PALETTES } from '@/theme';
 
-/** Background colour the artwork is drawn for. Screens using HorizonGlow use it as their bg. */
-export const HORIZON_BG = '#05070F';
+/** Background colours the artwork is drawn for (always dark), from the current color theme. */
+export function horizonColors() {
+  const p = PALETTES[palette];
+  const [top, bottom] = p.areas.welcome.dark;
+  return { top, bottom, planet: bottom, glow: p.dark.glowA };
+}
+
+
+const rgb = (hex: string) => {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
 
 // Many faint stacked rings above the rim. Their overlap adds up to a soft gradient glow,
-// from a wide blue haze to a tight, near-white edge.
-const HALOS = Array.from({ length: 18 }, (_, i) => {
-  const k = i / 17; // 0 = outermost, 1 = closest to the rim
-  const lift = Math.round(64 * (1 - k) ** 1.6) + 1;
-  const r = Math.round(36 + (200 - 36) * k);
-  const g = Math.round(86 + (215 - 86) * k);
-  return { lift, color: `rgba(${r}, ${g}, 255, ${(0.035 + 0.05 * k).toFixed(3)})` };
-});
+// from a wide haze in the theme's glow color to a tight, near-white edge.
+function halos(glow: string) {
+  const [r0, g0, b0] = rgb(glow);
+  return Array.from({ length: 18 }, (_, i) => {
+    const k = i / 17; // 0 = outermost, 1 = closest to the rim
+    const lift = Math.round(64 * (1 - k) ** 1.6) + 1;
+    const mix = (c: number, to: number) => Math.round(c + (to - c) * k * 0.85);
+    return { lift, color: `rgba(${mix(r0, 225)}, ${mix(g0, 230)}, ${mix(b0, 255)}, ${(0.035 + 0.05 * k).toFixed(3)})` };
+  });
+}
 
 // Sunrise flare at the top of the rim: stacked ellipses, wide and faint to small and bright.
 const FLARE = Array.from({ length: 16 }, (_, i) => {
@@ -57,6 +70,8 @@ export function HorizonGlow({ height = 280 }: { height?: number }) {
     return () => loop.stop();
   }, [reduced, breathe, rise]);
 
+  const { planet, glow } = horizonColors();
+  const HALOS = halos(glow);
   const size = Math.max(width, 360) * 2.6;
   const top = height * 0.5; // where the rim sits
   const circle = (lift: number) => ({
@@ -89,7 +104,7 @@ export function HorizonGlow({ height = 280 }: { height?: number }) {
             />
           ))}
         </Animated.View>
-        <View style={[styles.abs, circle(0), styles.planet]} />
+        <View style={[styles.abs, circle(0), styles.planet, { backgroundColor: planet }]} />
         <View style={[styles.spark, { top: top - 1, left: width / 2 - 22 }]} />
       </Animated.View>
     </View>
@@ -100,7 +115,6 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden' },
   abs: { position: 'absolute' },
   planet: {
-    backgroundColor: HORIZON_BG,
     borderTopWidth: 1.5,
     borderColor: 'rgba(225, 233, 255, 0.85)',
   },

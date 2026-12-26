@@ -2,15 +2,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown, FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
 import { BackgroundPicker } from '@/components/BackgroundPicker';
-import { Button, IconBadge, ProgressBar, Screen, Text, tap, type IconName } from '@/components/ui';
+import { Button, IconBadge, ProgressBar, Screen, Text, tap, usePop, usePressScale, type IconName } from '@/components/ui';
 import { firstLesson, getLesson, getPaths, type BranchId, type PathId } from '@/content';
 import { BACKGROUNDS, knownLessons, lessonMode, type BackgroundId } from '@/content/backgrounds';
 import { diagnosticFor, foundationLessonIds } from '@/content/diagnostic';
 import { useLocale, useT, type MessageKey } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { dayKey } from '@/lib/date';
+import { shuffle } from '@/lib/shuffle';
 import { buildPlan, diagnosticSkips, pathOrder, useProgress, type Goal, type Level } from '@/store/progress';
 import { colors, pathColors, radius, shade, spacing, themed, tint } from '@/theme';
 
@@ -52,7 +54,13 @@ export default function Onboarding() {
   const setGuest = useProgress((s) => s.setGuest);
   const { session } = useAuth();
 
-  const [step, setStep] = useState<Step>('goal');
+  const [step, setStepRaw] = useState<Step>('goal');
+  // Direction of the last move, so the next page slides in from the matching side.
+  const [dir, setDir] = useState<1 | -1>(1);
+  const setStep = (s: Step, d: 1 | -1 = 1) => {
+    setDir(d);
+    setStepRaw(s);
+  };
   const [goal, setGoal] = useState<Goal | null>(null);
   const [path, setPath] = useState<PathId | null>(null);
   const [branch, setBranch] = useState<BranchId | null>(null);
@@ -68,6 +76,8 @@ export default function Onboarding() {
   const paths = getPaths(locale);
   const chosen = paths.find((p) => p.id === path);
   const items = useMemo(() => (path ? diagnosticFor(path, locale) : []), [path, locale]);
+  // Random display order per question; answers stay indices into exercise.options.
+  const orders = useMemo(() => items.map((it) => shuffle(it.exercise.options.map((_, i) => i))), [items]);
   const item = items[pq];
   const correct = items.filter((it, i) => answers[i] === it.exercise.answer).length;
   // Skipped or wrong answers both mark the topic as weak.
@@ -108,8 +118,10 @@ export default function Onboarding() {
 
   const nextQuestion = () => {
     setChecked(false);
-    if (pq < items.length - 1) setPq(pq + 1);
-    else setStep('daily');
+    if (pq < items.length - 1) {
+      setDir(1);
+      setPq(pq + 1);
+    } else setStep('daily');
   };
 
   const next = () => {
@@ -136,6 +148,7 @@ export default function Onboarding() {
     if (step === 'goal') return router.canGoBack() ? router.back() : undefined;
     if (step === 'diagnostic' && pq > 0) {
       setChecked(false);
+      setDir(-1);
       return setPq(pq - 1);
     }
     const prev: Record<Step, Step> = {
@@ -147,7 +160,7 @@ export default function Onboarding() {
       daily: items.length ? 'diagnostic' : 'level',
       plan: 'daily',
     };
-    setStep(prev[step]);
+    setStep(prev[step], -1);
   };
 
   const pick = (fn: () => void) => () => {
@@ -156,7 +169,7 @@ export default function Onboarding() {
   };
 
   return (
-    <Screen>
+    <Screen area="onboarding">
       <View style={styles.header}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={back} hitSlop={12}>
           <Ionicons name="chevron-back" size={26} color={colors.textMuted} />
@@ -170,11 +183,15 @@ export default function Onboarding() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
+        <Animated.View
+          key={step === 'diagnostic' ? `diag-${pq}` : step}
+          entering={(dir === 1 ? FadeInRight : FadeInLeft).duration(320)}
+          style={styles.page}>
         {step === 'goal' && (
           <>
             <Heading title={t('onb.goal.title')} sub={t('onb.goal.subtitle')} />
-            {GOALS.map((g) => (
-              <Option key={g.id} on={goal === g.id} onPress={pick(() => setGoal(g.id))}>
+            {GOALS.map((g, i) => (
+              <Option key={g.id} index={i} on={goal === g.id} onPress={pick(() => setGoal(g.id))}>
                 <Label title={t(g.label)} sub={t(g.sub)} />
               </Option>
             ))}
@@ -184,9 +201,10 @@ export default function Onboarding() {
         {step === 'path' && (
           <>
             <Heading title={t('onb.path.title')} sub={t('onb.path.subtitle')} />
-            {paths.map((p) => (
+            {paths.map((p, i) => (
               <Option
                 key={p.id}
+                index={i}
                 on={path === p.id}
                 color={pathColors[p.id]}
                 onPress={pick(() => {
@@ -230,8 +248,8 @@ export default function Onboarding() {
         {step === 'level' && (
           <>
             <Heading title={t('onb.level.title')} sub={t('onb.level.subtitle')} />
-            {LEVELS.map((l) => (
-              <Option key={l.id} on={level === l.id} onPress={pick(() => setLevel(l.id))}>
+            {LEVELS.map((l, i) => (
+              <Option key={l.id} index={i} on={level === l.id} onPress={pick(() => setLevel(l.id))}>
                 <View style={styles.bars}>
                   {[1, 2, 3].map((n) => (
                     <View
@@ -255,13 +273,15 @@ export default function Onboarding() {
               {t('onb.diag.step', { n: pq + 1, total: items.length })}
             </Text>
             <Text variant="title">{item.exercise.prompt}</Text>
-            {item.exercise.options.map((o, i) => {
+            {(orders[pq] ?? []).map((i, pos) => {
+              const o = item.exercise.options[i];
               const picked = answers[pq] === i;
               const right = i === item.exercise.answer;
               const color = checked ? (right ? colors.success : picked ? colors.danger : colors.border) : colors.xp;
               return (
                 <Option
                   key={o}
+                  index={pos}
                   on={picked || (checked && right)}
                   color={color}
                   radio={false}
@@ -302,8 +322,8 @@ export default function Onboarding() {
         {step === 'daily' && (
           <>
             <Heading title={t('onb.daily.title')} sub={t('onb.daily.subtitle')} />
-            {DAILY.map((d) => (
-              <Option key={d.lessons} on={daily === d.lessons} onPress={pick(() => setDaily(d.lessons))}>
+            {DAILY.map((d, i) => (
+              <Option key={d.lessons} index={i} on={daily === d.lessons} onPress={pick(() => setDaily(d.lessons))}>
                 <View style={styles.minutes}>
                   <Text variant="bodyBold" color={colors.primary}>
                     {t('onb.daily.min', { n: d.minutes })}
@@ -382,6 +402,7 @@ export default function Onboarding() {
             </Option>
           </>
         )}
+        </Animated.View>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -442,6 +463,7 @@ function Option({
   color = colors.primary,
   radio = true,
   style,
+  index = 0,
   children,
 }: {
   on: boolean;
@@ -449,24 +471,32 @@ function Option({
   color?: string;
   radio?: boolean;
   style?: object;
+  /** Position in the list: tiles cascade in one after another. */
+  index?: number;
   children: ReactNode;
 }) {
+  const press = usePressScale(0.97);
+  const { style: popStyle, pop } = usePop();
   return (
-    <Pressable
-      accessibilityRole={radio ? 'radio' : 'button'}
-      accessibilityState={radio ? { checked: on } : { selected: on }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.option,
-        on && { borderColor: color, backgroundColor: tint(color, 0.92) },
-        pressed && styles.pressed,
-        style,
-      ]}>
-      {children}
-      {radio && <View style={[styles.radio, on && { borderColor: color, backgroundColor: color }]} />}
-    </Pressable>
+    <Animated.View entering={FadeInDown.delay(80 + index * 60).springify().damping(16)} style={[popStyle, style]}>
+      <AnimatedPressable
+        accessibilityRole={radio ? 'radio' : 'button'}
+        accessibilityState={radio ? { checked: on } : { selected: on }}
+        onPress={() => {
+          if (!on) pop();
+          onPress();
+        }}
+        onPressIn={press.onPressIn}
+        onPressOut={press.onPressOut}
+        style={[styles.option, on && { borderColor: color, backgroundColor: tint(color, 0.92) }, press.style]}>
+        {children}
+        {radio && <View style={[styles.radio, on && { borderColor: color, backgroundColor: color }, on && styles.radioOn]} />}
+      </AnimatedPressable>
+    </Animated.View>
   );
 }
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const styles = themed(() => StyleSheet.create({
   flex: { flex: 1 },
@@ -486,7 +516,8 @@ const styles = themed(() => StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  pressed: { opacity: 0.8 },
+  page: { gap: spacing.md },
+  radioOn: { borderWidth: 6, backgroundColor: colors.surface },
   label: { flex: 1, gap: 2 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.borderStrong },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, width: 32 },
@@ -514,5 +545,5 @@ const styles = themed(() => StyleSheet.create({
   dayLabel: { width: 52, paddingTop: 2 },
   planRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
   check: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' },
-  footer: { padding: spacing.xl, paddingTop: spacing.md, gap: spacing.xs, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
+  footer: { padding: spacing.xl, paddingTop: spacing.md, gap: spacing.xs },
 }));
