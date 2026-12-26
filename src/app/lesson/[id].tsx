@@ -2,6 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Reanimated, {
+  FadeInRight,
+  useAnimatedStyle,
+  useReducedMotion as useReducedMotionUI,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { Glass } from '@/components/Glass';
 import { Confetti, CountUp, GlowPulse, SparkleBurst } from '@/components/effects';
@@ -15,7 +23,7 @@ import { dayKey } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
 import { usePremium } from '@/lib/premium';
-import { dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
+import { STREAK_MILESTONES, dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
 import { colors, ink, radius, shade, shadow, spacing, themed } from '@/theme';
 
 const HINT_ICON: Record<Exercise['type'], IconName> = {
@@ -86,12 +94,13 @@ export default function LessonScreen() {
   const firstTryWrong = useRef(new Set<string>());
   const doneCount = useRef(0);
   const [combo, setCombo] = useState(0);
+  const [flash, setFlash] = useState<{ n: number; ok: boolean }>({ n: 0, ok: true });
   const shake = useRef(new Animated.Value(0)).current;
   const reduced = useReducedMotion();
 
   if (isReview && found && found.lesson.exercises.length === 0) {
     return (
-      <Screen style={styles.center}>
+      <Screen area="lesson" style={styles.center}>
         <Text>{t('lesson.reviewEmpty')}</Text>
         <Button title={t('common.back')} onPress={() => router.back()} />
       </Screen>
@@ -100,7 +109,7 @@ export default function LessonScreen() {
 
   if (!found || !adapted || blocked) {
     return (
-      <Screen style={styles.center}>
+      <Screen area="lesson" style={styles.center}>
         <Text>{t('lesson.notFound')}</Text>
         <Button title={t('common.back')} onPress={() => router.back()} />
       </Screen>
@@ -115,6 +124,7 @@ export default function LessonScreen() {
   const check = () => {
     setChecked(true);
     buzz(answer.correct);
+    setFlash((f) => ({ n: f.n + 1, ok: answer.correct }));
     // Feed the mistake queue. A right answer only counts if it was right the first time.
     if (!answer.correct) recordAnswer(exercise.id, lessonOf(exercise.id), false);
     else if (!firstTryWrong.current.has(exercise.id)) recordAnswer(exercise.id, lessonOf(exercise.id), true);
@@ -149,7 +159,7 @@ export default function LessonScreen() {
   };
 
   return (
-    <Screen>
+    <Screen area="lesson">
       <View style={styles.top}>
         <Pressable
           accessibilityRole="button"
@@ -173,7 +183,7 @@ export default function LessonScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
-        <FadeIn key={`${exercise.id}-${pos}-head`} style={styles.head}>
+        <Reanimated.View key={`${exercise.id}-${pos}-head`} entering={FadeInRight.duration(300)} style={styles.head}>
           <View style={styles.hintRow}>
             <Chip
               label={t(exerciseHint[exercise.type])}
@@ -186,15 +196,16 @@ export default function LessonScreen() {
             )}
           </View>
           <Text variant="h2">{exercise.prompt}</Text>
-        </FadeIn>
+        </Reanimated.View>
         {/* key resets local state when the same exercise comes back */}
         <Animated.View style={{ transform: [{ translateX: shake }] }}>
-          <FadeIn key={`${exercise.id}-${pos}`} delay={80}>
+          <Reanimated.View key={`${exercise.id}-${pos}`} entering={FadeInRight.delay(70).duration(320)}>
             <ExerciseView exercise={exercise} locked={checked} onChange={setAnswer} />
-          </FadeIn>
+          </Reanimated.View>
         </Animated.View>
       </ScrollView>
 
+      <Flash n={flash.n} ok={flash.ok} />
       {checked ? (
         <Feedback correct={answer.correct} explanation={exercise.explanation} note={extendedAt === pos ? t('lesson.fullAgain') : undefined} onNext={next} />
       ) : (
@@ -203,6 +214,23 @@ export default function LessonScreen() {
         </View>
       )}
     </Screen>
+  );
+}
+
+/** Brief full-screen wash in green or red when an answer is checked. Skipped with reduce motion. */
+function Flash({ n, ok }: { n: number; ok: boolean }) {
+  const o = useSharedValue(0);
+  const reduced = useReducedMotionUI();
+  useEffect(() => {
+    if (!n || reduced) return;
+    o.value = withSequence(withTiming(1, { duration: 90 }), withTiming(0, { duration: 520 }));
+  }, [n, reduced, o]);
+  const style = useAnimatedStyle(() => ({ opacity: o.value * 0.16 }));
+  return (
+    <Reanimated.View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { backgroundColor: ok ? colors.success : colors.danger }, style]}
+    />
   );
 }
 
@@ -257,8 +285,14 @@ function Feedback({ correct, explanation, note, onNext }: { correct: boolean; ex
 
 function Complete({ result, title, onboarding }: { result: Result; title: string; onboarding: boolean }) {
   const t = useT();
-  // After the first lesson in onboarding: reminder, then account (guests) and the paywall.
+  // After the first lesson in onboarding: streak, reminder, then account (guests) and the paywall.
   const done = () => {
+    // The first lesson of the day continues with the streak celebration.
+    if (result.firstToday) {
+      const scene = STREAK_MILESTONES.includes(result.streak.current) ? 'milestone' : 'plus';
+      router.replace({ pathname: '/streak', params: { scene, ...(onboarding && { next: 'reminder', xp: String(result.xp) }) } });
+      return;
+    }
     if (!onboarding) return router.back();
     router.replace({ pathname: '/reminder', params: { xp: String(result.xp) } });
   };
@@ -267,7 +301,7 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
     haptics.success();
   }, []);
   return (
-    <Screen style={styles.complete}>
+    <Screen area="lesson" glow style={styles.complete}>
       <Confetti count={perfect ? 48 : 30} />
       <View style={styles.completeBody}>
         <PopIn>
@@ -372,7 +406,7 @@ const styles = themed(() => StyleSheet.create({
   body: { padding: spacing.xl, paddingTop: spacing.md, gap: spacing.xl },
   head: { gap: spacing.md },
   hintRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  footer: { padding: spacing.xl, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
+  footer: { padding: spacing.xl, paddingTop: spacing.lg },
   feedback: {
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,

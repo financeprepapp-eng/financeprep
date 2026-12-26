@@ -4,6 +4,7 @@ import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Platform, StyleSheet, type ColorValue } from 'react-native';
 
 import { Glass, useGlass } from '@/components/Glass';
+import { useReducedMotion } from '@/lib/motion';
 import { useT } from '@/i18n';
 import { colors } from '@/theme';
 
@@ -24,10 +25,13 @@ export default function TabsLayout() {
   // With glass the bar floats over the content (so it has something to blur);
   // screens add its height as bottom padding via useTabBarInset().
   const glass = useGlass();
+  const reduced = useReducedMotion();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        // Screens slide a little and cross-fade when switching tabs; plain cut with reduce motion.
+        animation: reduced ? 'none' : 'shift',
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: glass
