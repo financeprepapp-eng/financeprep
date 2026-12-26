@@ -27,7 +27,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <Screen style={styles.screen}>
+    <Screen area="welcome" style={styles.screen}>
       <View style={styles.header}>
         <Text variant="title">{t('auth.resetTitle')}</Text>
         <Text color={colors.textMuted}>{t('auth.resetText')}</Text>

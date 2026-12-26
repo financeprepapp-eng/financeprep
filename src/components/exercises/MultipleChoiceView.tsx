@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { Text, tap } from '@/components/ui';
+import { Text, tap, usePop } from '@/components/ui';
 import type { MultipleChoice } from '@/content';
 import { shuffle } from '@/lib/shuffle';
 import { colors, spacing, themed } from '@/theme';
@@ -28,8 +29,8 @@ export function MultipleChoiceView({ exercise, locked, onChange }: ExerciseProps
         const badgeColor =
           state === 'idle' ? colors.textMuted : state === 'selected' ? colors.primary : state === 'right' ? colors.success : colors.danger;
         return (
+          <AnimatedTile key={i} index={pos} state={state}>
           <Pressable
-            key={i}
             disabled={locked}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
@@ -52,9 +53,26 @@ export function MultipleChoiceView({ exercise, locked, onChange }: ExerciseProps
               {opt}
             </Text>
           </Pressable>
+          </AnimatedTile>
         );
       })}
     </View>
+  );
+}
+
+/** Cascades tiles in on mount and pops a tile when it gets selected or revealed as right. */
+export function AnimatedTile({ index, state, children }: { index: number; state: TileState; children: ReactNode }) {
+  const { style: popStyle, pop } = usePop();
+  useEffect(() => {
+    if (state === 'right' || state === 'selected') pop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+  return (
+    <Animated.View
+      entering={FadeInDown.delay(60 + index * 55).springify().damping(16)}
+      style={popStyle}>
+      {children}
+    </Animated.View>
   );
 }
 

@@ -90,7 +90,7 @@ export default function InterviewChat() {
   if (feedback) return <FeedbackView feedback={feedback} color={color} />;
 
   return (
-    <Screen>
+    <Screen area="interview" glow={false}>
       <View style={styles.header}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="close" size={28} color={colors.textMuted} />
@@ -167,7 +167,7 @@ export default function InterviewChat() {
 function FeedbackView({ feedback, color }: { feedback: Feedback; color: string }) {
   const t = useT();
   return (
-    <Screen>
+    <Screen area="interview" glow={false}>
       <ScrollView contentContainerStyle={styles.feedback}>
         <Text variant="title">{t('chat.feedback')}</Text>
         <View style={[styles.score, { borderColor: color }]}>

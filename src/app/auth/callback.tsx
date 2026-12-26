@@ -30,7 +30,7 @@ export default function AuthCallback() {
   }, [params.code, params.next, params.error_description]);
 
   return (
-    <Screen style={styles.screen}>
+    <Screen area="welcome" style={styles.screen}>
       {error ? (
         <>
           <Text variant="h2">{t('auth.linkInvalidTitle')}</Text>
