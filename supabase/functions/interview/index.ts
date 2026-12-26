@@ -6,7 +6,7 @@
 //   npx supabase functions deploy interview
 //   npx supabase secrets set ANTHROPIC_API_KEY=... INTERVIEW_V2_ENABLED=true
 // Optional secrets: INTERVIEW_MODEL_<TASK>, INTERVIEW_EFFORT_<TASK> (TASK = INTERVIEWER, GRADER,
-// SCREEN), INTERVIEW_SCREEN=false, INTERVIEW_ALLOWED_ORIGIN, INTERVIEW_BETA_USERS (comma-separated
+// SCREEN), INTERVIEW_SCREEN=false, ALLOWED_ORIGINS (web origins that may call the function), INTERVIEW_BETA_USERS (comma-separated
 // user ids that may use the function while INTERVIEW_V2_ENABLED is not "true"),
 // ACCOUNT_HASH_SECRET (long random string, the same for all functions),
 // AI_GLOBAL_COST_PER_DAY_USD and AI_GLOBAL_CALLS_PER_DAY (app-wide daily budget, shared with the
@@ -16,6 +16,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { emailHash, isVerifiedAccount } from '../_shared/account.ts';
+import { allowedOrigins, withCors } from '../_shared/cors.ts';
 import { BodyError, readJson } from '../_shared/http.ts';
 import { createEngine, InterviewError } from '../_shared/interview/engine.ts';
 import { globalLimits } from '../_shared/interview/limits.ts';
@@ -40,16 +41,13 @@ const engine = createEngine({
   voiceEnabled: false,
 });
 
-const cors = {
-  'Access-Control-Allow-Origin': env('INTERVIEW_ALLOWED_ORIGIN') ?? '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+// Browser origins that may call this function (secret ALLOWED_ORIGINS). Default: none.
+const ORIGINS = allowedOrigins(env('ALLOWED_ORIGINS') ?? env('INTERVIEW_ALLOWED_ORIGIN'));
 
 const MAX_BODY_BYTES = 16_000;
 
 function json(body: unknown, status = 200, extra: Record<string, string> = {}) {
-  return new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra } });
 }
 
 /** Track list for the picker. No prompts, references or rubric anchors leave the server. */
@@ -68,8 +66,9 @@ function catalog() {
   });
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+Deno.serve((req) => withCors(req, ORIGINS, handle));
+
+async function handle(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   // Identify the caller from their Supabase JWT. Anonymous sessions are not accounts.
@@ -127,4 +126,4 @@ Deno.serve(async (req) => {
     console.error(e);
     return json({ error: 'Server error', code: 'server' }, 500);
   }
-});
+}

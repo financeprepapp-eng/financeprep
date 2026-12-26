@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
   // Any database error answers 500, so RevenueCat retries the event.
   const { data, error } = await admin
     .from('profiles')
-    .select('id, is_premium, premium_until, plan, sprint_started_at')
+    .select('id, is_premium, premium_until, plan, sprint_started_at, rc_event_at')
     .in('id', ids);
   if (error) return dbError(error);
 

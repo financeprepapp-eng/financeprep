@@ -6,6 +6,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { emailHash, isVerifiedAccount } from '../_shared/account.ts';
+import { allowedOrigins, withCors } from '../_shared/cors.ts';
 import { BodyError, readJson } from '../_shared/http.ts';
 import { detectInjection, sanitizeCandidateMessage } from '../_shared/interview/guard.ts';
 import { DEFAULT_RESERVE_USD, globalLimits, LIMITS, premiumActive, RESERVE_USD } from '../_shared/interview/limits.ts';
@@ -35,10 +36,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const anthropic = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY'), maxRetries: 2, timeout: 60_000 });
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+// Browser origins that may call this function (secret ALLOWED_ORIGINS). Default: none.
+const ORIGINS = allowedOrigins(Deno.env.get('ALLOWED_ORIGINS'));
 const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
   'Cache-Control': 'no-store',
@@ -65,7 +64,7 @@ function must<T>(res: { data: T | null; error: { message: string } | null }): T 
 const first = <T>(rows: T | T[] | null): T | undefined => (Array.isArray(rows) ? rows[0] : (rows ?? undefined));
 
 function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { ...cors, ...securityHeaders, 'Content-Type': 'application/json' } });
+  return new Response(JSON.stringify(body), { status, headers: { ...securityHeaders, 'Content-Type': 'application/json' } });
 }
 
 type Body = (
@@ -333,8 +332,9 @@ async function reply(userId: string, sessionId: string, message: string, languag
   return json({ reply: text, turnsLeft: MAX_USER_TURNS - (before + 1) });
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+Deno.serve((req) => withCors(req, ORIGINS, handle));
+
+async function handle(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   // Identify the caller from their Supabase JWT. Anonymous sessions are not accounts.
@@ -398,4 +398,4 @@ Deno.serve(async (req) => {
     console.error(e);
     return json({ error: 'Something went wrong. Try again.' }, 500);
   }
-});
+}
