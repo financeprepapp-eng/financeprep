@@ -6,6 +6,7 @@ import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LEGAL_LABEL, openLegal } from '@/components/LegalLinks';
+import { NativeLegalRows, NativeSettings } from '@/components/NativeSettings';
 import { Crew, Plant, WindowView } from '@/components/tower';
 import { ToyShelf } from '@/components/tower/ToyShelf';
 import { Button, Card, IconBadge, Screen, Text, tap, type IconName } from '@/components/ui';
@@ -127,13 +128,20 @@ export default function Profile() {
 
           <Button title={t('report.open')} kind="secondary" icon="stats-chart" onPress={() => router.push('/report')} />
 
-          <ThemeCard />
-          <PaletteCard />
-
-          <LanguageCard />
-
-          <SoundCard />
-          <HapticsCard />
+          {NativeSettings ? (
+            <>
+              <NativeSettings />
+              <PaletteCard />
+            </>
+          ) : (
+            <>
+              <ThemeCard />
+              <PaletteCard />
+              <LanguageCard />
+              <SoundCard />
+              <HapticsCard />
+            </>
+          )}
 
           <Card style={styles.card}>
             <Text variant="h3">{t('profile.subscription')}</Text>
@@ -202,16 +210,20 @@ export default function Profile() {
                 }
               />
             )}
-            {LEGAL_ORDER.map((d) => (
-              <Pressable
-                key={d}
-                accessibilityRole="link"
-                onPress={() => openLegal(d)}
-                style={({ pressed }) => [styles.legalRow, pressed && { opacity: 0.6 }]}>
-                <Text>{t(LEGAL_LABEL[d])}</Text>
-                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-              </Pressable>
-            ))}
+            {NativeLegalRows ? (
+              <NativeLegalRows />
+            ) : (
+              LEGAL_ORDER.map((d) => (
+                <Pressable
+                  key={d}
+                  accessibilityRole="link"
+                  onPress={() => openLegal(d)}
+                  style={({ pressed }) => [styles.legalRow, pressed && { opacity: 0.6 }]}>
+                  <Text>{t(LEGAL_LABEL[d])}</Text>
+                  <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                </Pressable>
+              ))
+            )}
           </Card>
 
           <Button
