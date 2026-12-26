@@ -72,16 +72,22 @@ export const OFFER = {
   sessionsPerMonth: { free: 1, premium: 20 },
 };
 
-export type Access = {
+/** What the user has bought. */
+export type PlanAccess = {
   premium: boolean;
   plan: string | null;
   sprintStartedAt: string | null;
 };
 
+export type Access = PlanAccess & {
+  /** The account has a stored confirmation that the user is 16 or older (profiles.age_confirmed_at). */
+  ageConfirmed: boolean;
+};
+
 export type QuotaWindow = { limit: number; since: string | null };
 
 /** The plan's mock allowance and the date from which sessions count against it. */
-export function quotaWindow(access: Access, now: Date, offer: typeof OFFER = OFFER): QuotaWindow {
+export function quotaWindow(access: PlanAccess, now: Date, offer: typeof OFFER = OFFER): QuotaWindow {
   if (offer.mode === 'sprint' && access.premium && access.plan === 'sprint') {
     return { limit: offer.sprintMocks, since: access.sprintStartedAt };
   }
@@ -94,7 +100,7 @@ export function quotaWindow(access: Access, now: Date, offer: typeof OFFER = OFF
 }
 
 /** Free users and sprint buyers get short mocks. Full length is for a later subscription tier. */
-export function allowedLength(access: Access, requested: InterviewLength, offer: typeof OFFER = OFFER): InterviewLength {
+export function allowedLength(access: PlanAccess, requested: InterviewLength, offer: typeof OFFER = OFFER): InterviewLength {
   if (requested === 'short') return 'short';
   return access.premium && (offer.mode === 'tiers' || access.plan === 'subscription') ? 'full' : 'short';
 }

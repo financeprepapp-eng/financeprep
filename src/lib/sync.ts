@@ -1,5 +1,5 @@
 import type { PathId } from '@/content/types';
-import { progressRows, useProgress, type LessonResult } from '@/store/progress';
+import { ownedByOther, progressRows, useProgress, type LessonResult } from '@/store/progress';
 
 import { supabase } from './supabase';
 
@@ -7,7 +7,18 @@ import { supabase } from './supabase';
  * Progress lives on the device first (works offline) and is mirrored to Supabase
  * when the user is signed in. Merge rule: keep the best of both sides.
  */
+/**
+ * Makes sure the progress on this device belongs to `userId` before anything is merged or
+ * uploaded. Progress left behind by another account is cleared; guest progress is adopted.
+ */
+export function claimProgress(userId: string) {
+  const s = useProgress.getState();
+  if (ownedByOther(s.ownerId, userId)) s.reset();
+  if (useProgress.getState().ownerId !== userId) useProgress.getState().setOwner(userId);
+}
+
 export async function pullProgress(userId: string) {
+  claimProgress(userId);
   const [{ data: profile, error: e1 }, { data: rows, error: e2 }] = await Promise.all([
     supabase.from('profiles').select('paths, xp, streak_current, streak_longest, streak_last_day').eq('id', userId).maybeSingle(),
     supabase.from('lesson_progress').select('lesson_id, score, xp, completed_at').eq('user_id', userId),
@@ -26,6 +37,7 @@ export async function pullProgress(userId: string) {
 }
 
 export async function pushProgress(userId: string) {
+  claimProgress(userId);
   const s = useProgress.getState();
   const { error: e1 } = await supabase
     .from('profiles')

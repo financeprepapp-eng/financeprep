@@ -30,7 +30,7 @@ function toSession(r: any) {
   return { ...session, feedback: r.feedback ?? null, endReason: r.end_reason ?? null };
 }
 
-type ProfileAccess = { is_premium: boolean | null; premium_until: string | null; plan: string | null; sprint_started_at: string | null };
+type ProfileAccess = { is_premium: boolean | null; premium_until: string | null; plan: string | null; sprint_started_at: string | null; age_confirmed_at: string | null };
 
 const first = <T>(rows: T | T[] | null): T | undefined => (Array.isArray(rows) ? rows[0] : (rows ?? undefined));
 
@@ -38,8 +38,8 @@ export function createSupabaseStore(admin: SupabaseClient, global: GlobalLimits,
   return {
     async access(userId) {
       // A failed read must stop the request, not downgrade or upgrade the plan silently.
-      const data = must(await admin.from('profiles').select('is_premium, premium_until, plan, sprint_started_at').eq('id', userId).maybeSingle()) as ProfileAccess | null;
-      return { premium: premiumActive(data, new Date()), plan: data?.plan ?? null, sprintStartedAt: data?.sprint_started_at ?? null };
+      const data = must(await admin.from('profiles').select('is_premium, premium_until, plan, sprint_started_at, age_confirmed_at').eq('id', userId).maybeSingle()) as ProfileAccess | null;
+      return { premium: premiumActive(data, new Date()), plan: data?.plan ?? null, sprintStartedAt: data?.sprint_started_at ?? null, ageConfirmed: !!data?.age_confirmed_at };
     },
 
     async startSession(req) {

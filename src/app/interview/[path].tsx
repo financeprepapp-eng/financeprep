@@ -16,6 +16,7 @@ import {
 import { Button, Card, Screen, Text } from '@/components/ui';
 import { getPath, type PathId } from '@/content';
 import { useLocale, useT } from '@/i18n';
+import { confirmAge } from '@/lib/interview';
 import { errorKey } from '@/lib/interviewUi';
 import { finishInterview, RecruiterError, RUBRIC, sendAnswer, startInterview, type Feedback } from '@/lib/recruiter';
 import { RubricBars } from '@/components/RubricBars';
@@ -45,10 +46,11 @@ export default function InterviewChat() {
     setError({ text: key ? t(key) : e.message, code: e.code });
   };
 
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    startInterview(path, locale)
+  const begin = (confirm: boolean) => {
+    setBusy(true);
+    setError(null);
+    (confirm ? confirmAge() : Promise.resolve())
+      .then(() => startInterview(path, locale))
       .then((r) => {
         setSessionId(r.sessionId ?? null);
         if (r.reply) setMessages([{ role: 'assistant', content: r.reply }]);
@@ -56,6 +58,13 @@ export default function InterviewChat() {
       })
       .catch(fail)
       .finally(() => setBusy(false));
+  };
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    begin(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, locale]);
 
   const send = async () => {
@@ -139,6 +148,8 @@ export default function InterviewChat() {
             <Card style={styles.error}>
               <Text color={colors.danger}>{error.text}</Text>
               {error.code === 'limit' && <Button title={t('common.seePremium')} onPress={() => router.push('/paywall')} />}
+              {/* Accounts from before the age confirmation was stored: ask once, then start. */}
+              {error.code === 'age' && !sessionId && <Button title={t('setup.age')} color={color} onPress={() => begin(true)} disabled={busy} />}
             </Card>
           )}
         </ScrollView>

@@ -3,11 +3,14 @@
 // Deploy: npx supabase functions deploy revenuecat-webhook --no-verify-jwt
 // Secret: npx supabase secrets set REVENUECAT_WEBHOOK_AUTH=<long random string>
 // In RevenueCat, set the webhook URL to this function and the Authorization header to the same string.
+// Sandbox (test) purchases are ignored unless REVENUECAT_SANDBOX_USERS lists the user id
+// (comma-separated) or REVENUECAT_ALLOW_SANDBOX=true (TestFlight phase only, remove before launch).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-import { eventUserIds, profileUpdates, type ProfileRow, type RcEvent } from '../_shared/revenuecat.ts';
+import { eventAllowed, eventUserIds, profileUpdates, sandboxPolicy, type ProfileRow, type RcEvent } from '../_shared/revenuecat.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+const sandbox = sandboxPolicy((name) => Deno.env.get(name));
 /** Constant-time compare, so the secret can't be guessed via response timing. */
 function safeEqual(a: string, b: string) {
   const x = new TextEncoder().encode(a);
@@ -33,6 +36,9 @@ Deno.serve(async (req) => {
 
   const ids = eventUserIds(event);
   if (!ids.length) return new Response('ok (no Supabase user id)');
+  // Test purchases cost nothing, so they only unlock access for listed test accounts.
+  // Answered with 200 so RevenueCat does not retry.
+  if (!eventAllowed(event, sandbox)) return new Response('ok (sandbox purchase ignored)');
 
   // Any database error answers 500, so RevenueCat retries the event.
   const { data, error } = await admin

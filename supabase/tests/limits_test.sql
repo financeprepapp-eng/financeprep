@@ -164,4 +164,69 @@ begin
 end $$;
 
 reset role;
+
+-- Age confirmation is stored on the account (M7).
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('aaaaaaaa-0000-0000-0000-000000000006', 'age-yes@test.dev', '{"age_confirmed": true}'),
+  ('aaaaaaaa-0000-0000-0000-000000000007', 'age-no@test.dev', '{"age_confirmed": "yes"}'),
+  ('aaaaaaaa-0000-0000-0000-000000000008', 'age-none@test.dev', null);
+do $$ begin
+  if (select age_confirmed_at from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000006') is null then raise exception 'sign-up confirmation not stored'; end if;
+  if (select count(*) from public.profiles where id in ('aaaaaaaa-0000-0000-0000-000000000007', 'aaaaaaaa-0000-0000-0000-000000000008') and age_confirmed_at is null) <> 2 then raise exception 'confirmation stored without a clear yes'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000008', false);
+do $$
+declare
+  t1 timestamptz;
+begin
+  begin
+    update public.profiles set age_confirmed_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000008';
+    raise exception 'user wrote the age confirmation directly';
+  exception when insufficient_privilege then null;
+  end;
+  t1 := public.confirm_age();
+  if t1 is null then raise exception 'confirm_age did not store'; end if;
+  if public.confirm_age() <> t1 then raise exception 'confirm_age changed an existing confirmation'; end if;
+end $$;
+reset role;
+do $$ begin
+  if (select age_confirmed_at from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000007') is not null then raise exception 'confirm_age touched another user'; end if;
+end $$;
+set role anon;
+do $$ begin
+  begin
+    perform public.confirm_age();
+    raise exception 'anon confirmed an age';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- One account cannot fill the table with invented lessons (M4).
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000008', false);
+insert into public.lesson_progress (user_id, lesson_id, score, xp)
+  select 'aaaaaaaa-0000-0000-0000-000000000008', 'ok-' || g, 1, 10 from generate_series(1, 2000) g;
+do $$ begin
+  begin
+    insert into public.lesson_progress (user_id, lesson_id, score, xp) values ('aaaaaaaa-0000-0000-0000-000000000008', 'one-too-many', 1, 10);
+    raise exception 'row cap not enforced for a single insert';
+  exception when program_limit_exceeded then null;
+  end;
+  begin
+    insert into public.lesson_progress (user_id, lesson_id, score, xp)
+      select 'aaaaaaaa-0000-0000-0000-000000000008', 'junk-' || g, 0, 0 from generate_series(1, 5000) g;
+    raise exception 'row cap not enforced for a bulk insert';
+  exception when program_limit_exceeded then null;
+  end;
+  -- Updating existing lessons (a normal sync) still works at the cap.
+  insert into public.lesson_progress (user_id, lesson_id, score, xp) values ('aaaaaaaa-0000-0000-0000-000000000008', 'ok-1', 1, 15)
+    on conflict (user_id, lesson_id) do update set xp = excluded.xp;
+  if (select count(*) from public.lesson_progress where user_id = 'aaaaaaaa-0000-0000-0000-000000000008') <> 2000 then raise exception 'row count wrong'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000007', false);
+insert into public.lesson_progress (user_id, lesson_id, score, xp) values ('aaaaaaaa-0000-0000-0000-000000000007', 'f1-l1', 1, 15);
+reset role;
+
 select 'Limit tests passed' as result;

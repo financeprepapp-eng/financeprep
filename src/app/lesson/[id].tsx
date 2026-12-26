@@ -25,6 +25,7 @@ import { useReducedMotion } from '@/lib/motion';
 import { usePremium } from '@/lib/premium';
 import { purchasesAvailable } from '@/lib/purchases';
 import { playSound, preloadSounds, useSoundOnMount } from '@/lib/sounds';
+import { lessonLocked } from '@/lib/sprint';
 import { STREAK_MILESTONES, dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
 import { colors, ink, radius, shade, shadow, spacing, themed } from '@/theme';
 
@@ -72,8 +73,17 @@ export default function LessonScreen() {
 
   // Sprint offer: free users get OFFER.freeLessons lessons. The first lesson in onboarding
   // and the review queue are always free.
-  const blocked =
-    sprintMode && !(testBuild && !purchasesAvailable) && !isReview && onboarding !== '1' && !alreadyDone && !premium.loading && !premium.active && completedCount >= OFFER.freeLessons;
+  // `onboarding` from the link only changes where the lesson returns to, never what is unlocked.
+  const blocked = lessonLocked({
+    sprintMode,
+    openForTesters: testBuild && !purchasesAvailable,
+    isReview,
+    alreadyDone,
+    premiumLoading: premium.loading,
+    premiumActive: premium.active,
+    completedCount,
+    freeLessons: OFFER.freeLessons,
+  });
   useEffect(() => {
     if (blocked) router.replace({ pathname: '/paywall', params: { from: 'limit' } });
   }, [blocked]);

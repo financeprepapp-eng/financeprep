@@ -13,6 +13,7 @@ import {
   MAX_LESSON_XP,
   mergeProgress,
   nextStreak,
+  ownedByOther,
   placementSkips,
   progressRows,
   streakAtRisk,
@@ -278,5 +279,15 @@ describe('lesson XP the server accepts', () => {
     const merged = mergeProgress(local, { completed: { 'f1-l1': { score: 0.8, xp: 15, completedAt: '2026-12-19T10:00:00.000Z' } }, xp: 15 });
     assert.equal(merged.completed['f1-l1'].xp, 15);
     assert.equal(merged.xp, 23, 'total XP keeps the replay XP');
+  });
+});
+
+// Security test 2026-12-26 (M5): progress left on a device must not end up in another account.
+describe('whose progress is on the device', () => {
+  it('guest progress is adopted, the same account continues, another account starts clean', () => {
+    assert.equal(ownedByOther(null, 'user-a'), false);
+    assert.equal(ownedByOther(undefined, 'user-a'), false);
+    assert.equal(ownedByOther('user-a', 'user-a'), false);
+    assert.equal(ownedByOther('user-a', 'user-b'), true);
   });
 });

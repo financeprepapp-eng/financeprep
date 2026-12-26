@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { OFFER } from '../src/config/offer';
-import { accessUntil, ENTITLEMENT, purchaseProblem, usableApiKey } from '../src/lib/sprint';
+import { accessUntil, ENTITLEMENT, lessonLocked, purchaseProblem, usableApiKey } from '../src/lib/sprint';
 import * as hook from '../supabase/functions/_shared/revenuecat.ts';
 
 const DAY = 86_400_000;
@@ -91,5 +91,58 @@ describe('RevenueCat webhook', () => {
     assert.deepEqual(hook.eventUserIds({ type: 'INITIAL_PURCHASE', app_user_id: '$RCAnonymousID:x' }), []);
     assert.deepEqual(hook.profileUpdates(event('NON_RENEWING_PURCHASE'), [], NOW), []);
     assert.deepEqual(hook.profileUpdates(event('INITIAL_PURCHASE', { product_id: 'x', entitlement_ids: ['other'] }), [free()], NOW), []);
+  });
+});
+
+// Security test 2026-12-26 (M1, M2).
+describe('test purchases (sandbox)', () => {
+  const buy = { type: 'NON_RENEWING_PURCHASE', app_user_id: A, product_id: hook.SPRINT_PRODUCT, purchased_at_ms: START };
+  const none = hook.sandboxPolicy(() => undefined);
+
+  it('are ignored by default, production purchases are not', () => {
+    assert.deepEqual(none, { allowAll: false, users: [] });
+    assert.equal(hook.eventAllowed({ ...buy, environment: 'PRODUCTION' }, none), true);
+    assert.equal(hook.eventAllowed(buy, none), true, 'no environment field: production');
+    assert.equal(hook.eventAllowed({ ...buy, environment: 'SANDBOX' }, none), false);
+    assert.equal(hook.eventAllowed({ ...buy, environment: 'sandbox' }, none), false);
+    assert.equal(hook.eventAllowed({ ...buy, environment: 'STAGING' }, none), false, 'unknown environments are not production');
+  });
+
+  it('count for listed test accounts only', () => {
+    const policy = hook.sandboxPolicy((n) => (n === 'REVENUECAT_SANDBOX_USERS' ? ` ${A.toUpperCase()} , not-a-uuid,` : undefined));
+    assert.deepEqual(policy, { allowAll: false, users: [A] });
+    assert.equal(hook.eventAllowed({ ...buy, environment: 'SANDBOX' }, policy), true);
+    assert.equal(hook.eventAllowed({ ...buy, app_user_id: B, environment: 'SANDBOX' }, policy), false);
+    // A transfer must not move sandbox access to an account that is not listed.
+    assert.equal(hook.eventAllowed({ type: 'TRANSFER', transferred_from: [A], transferred_to: [B], environment: 'SANDBOX' }, policy), false);
+    assert.equal(hook.eventAllowed({ type: 'NON_RENEWING_PURCHASE', app_user_id: '$RCAnonymousID:abc', environment: 'SANDBOX' }, policy), false);
+  });
+
+  it('can be allowed for everyone during the TestFlight phase, only with an explicit "true"', () => {
+    const on = hook.sandboxPolicy((n) => (n === 'REVENUECAT_ALLOW_SANDBOX' ? ' True ' : undefined));
+    assert.equal(hook.eventAllowed({ ...buy, environment: 'SANDBOX' }, on), true);
+    for (const v of ['1', 'yes', '', 'false']) {
+      assert.equal(hook.sandboxPolicy((n) => (n === 'REVENUECAT_ALLOW_SANDBOX' ? v : undefined)).allowAll, false, v);
+    }
+  });
+});
+
+describe('paywall on lessons', () => {
+  const free = { sprintMode: true, openForTesters: false, isReview: false, alreadyDone: false, premiumLoading: false, premiumActive: false, completedCount: 1, freeLessons: OFFER.freeLessons };
+  it('locks paid lessons for free users once the free lesson is used', () => {
+    assert.equal(lessonLocked(free), true);
+    assert.equal(lessonLocked({ ...free, completedCount: 0 }), false, 'the first lesson (onboarding) is free');
+  });
+  it('has no input a link could set', () => {
+    // The old `?onboarding=1` exception is gone: the function does not take it.
+    assert.equal(lessonLocked({ ...free, onboarding: '1' } as never), true);
+  });
+  it('keeps the review queue, finished lessons and buyers open', () => {
+    assert.equal(lessonLocked({ ...free, isReview: true }), false);
+    assert.equal(lessonLocked({ ...free, alreadyDone: true }), false);
+    assert.equal(lessonLocked({ ...free, premiumActive: true }), false);
+    assert.equal(lessonLocked({ ...free, premiumLoading: true }), false);
+    assert.equal(lessonLocked({ ...free, sprintMode: false }), false);
+    assert.equal(lessonLocked({ ...free, openForTesters: true }), false);
   });
 });

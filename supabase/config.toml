@@ -26,6 +26,18 @@ token_verifications = 30
 # Emails per hour (confirmations, password resets).
 email_sent = 2
 
+# The built-in mail service of Supabase sends only a couple of emails per hour (email_sent above)
+# and is meant for testing. Before launch, connect an own mail provider and raise email_sent,
+# or new users cannot confirm their address. See docs/Security-Deploy.md.
+# [auth.email.smtp]
+# enabled = true
+# host = "smtp.example.com"
+# port = 587
+# user = "apikey"
+# pass = "env(SUPABASE_AUTH_SMTP_PASS)"
+# admin_email = "no-reply@financeprep.app"
+# sender_name = "FinancePrep"
+
 [auth.email]
 # New accounts must confirm their email before they can sign in. The AI functions also refuse
 # accounts without a confirmed address (_shared/account.ts), which makes throwaway accounts costly.

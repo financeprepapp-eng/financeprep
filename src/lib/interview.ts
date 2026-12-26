@@ -107,17 +107,23 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
 export const listTracks = () => call<{ tracks: TrackInfo[] }>({ action: 'tracks' }).then((r) => r.tracks);
 
 /**
- * Starts a mock. `ageConfirmed` must come from the on-device age check done at sign-up
- * (16 or older); the year of birth itself is never sent.
+ * Stores on the account that the user confirmed being 16 or older. The AI functions read it from
+ * there; a flag in the request is not believed. Accounts created through the sign-up form have
+ * it already, so this only matters for older accounts. Safe to call again.
  */
-export const startInterviewV2 = (opts: { track: InterviewTrackId; locale: Locale; length?: InterviewLength; ageConfirmed: boolean }) =>
+export async function confirmAge(): Promise<void> {
+  const { error } = await supabase.rpc('confirm_age');
+  if (error) throw new InterviewError(t('common.somethingWrong'));
+}
+
+/** Starts a mock. The server needs a stored age confirmation on the account (see confirmAge). */
+export const startInterviewV2 = (opts: { track: InterviewTrackId; locale: Locale; length?: InterviewLength }) =>
   call<InterviewTurn>({
     action: 'start',
     track: opts.track,
     language: LOCALE_ENGLISH_NAMES[opts.locale],
     length: opts.length ?? 'short',
     mode: 'text',
-    ageConfirmed: opts.ageConfirmed,
   });
 
 export const sendAnswerV2 = (sessionId: string, message: string) => call<InterviewTurn>({ action: 'reply', sessionId, message });

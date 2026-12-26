@@ -7,7 +7,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { emailHash, isVerifiedAccount } from '../_shared/account.ts';
 import { BodyError, readJson } from '../_shared/http.ts';
+import { detectInjection, sanitizeCandidateMessage } from '../_shared/interview/guard.ts';
 import { DEFAULT_RESERVE_USD, globalLimits, LIMITS, premiumActive, RESERVE_USD } from '../_shared/interview/limits.ts';
+import { asAnswer, FEEDBACK_GUARD, GUARD_NOTE, safeReply } from './guard.ts';
 import { FEEDBACK_INSTRUCTIONS, FEEDBACK_SCHEMA, mockNote, PERSONAS, RUBRIC, type PathId } from './personas.ts';
 
 // Model choice per the project plan: Sonnet for the recruiter.
@@ -17,7 +19,6 @@ const PRICE = { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 };
 
 // Limits. Tune with real usage data.
 const MAX_USER_TURNS = 8;
-const MAX_MESSAGE_CHARS = 2000;
 // Offer (keep in sync with src/config/offer.ts). Sprint: one-time purchase with 5 mocks.
 // Free users get FREE_MOCKS in total. Subscriptions (tiers, switched off) get a monthly cap.
 const OFFER_MODE: 'sprint' | 'tiers' = 'sprint';
@@ -154,7 +155,7 @@ async function callModel(
     cache_control: { type: 'ephemeral' },
     // Persona first so its cache prefix is shared across mocks and languages.
     system: [
-      { type: 'text' as const, text: PERSONAS[session.path].prompt },
+      { type: 'text' as const, text: `${PERSONAS[session.path].prompt}\n\n${GUARD_NOTE}` },
       ...[mockNote(session.path, session.mock_number ?? 1), language === 'English' ? null : languageNote(language)]
         .filter((x): x is string => !!x)
         .map((text) => ({ type: 'text' as const, text })),
@@ -169,12 +170,11 @@ async function callModel(
   }
   await settle(callId, response.usage, response.stop_reason !== 'refusal');
   if (response.stop_reason === 'refusal') throw new UserError('The interviewer could not answer that. Try rephrasing.');
-  const text = response.content
+  return response.content
     .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text')
     .map((b) => b.text)
     .join('')
     .trim();
-  return text;
 }
 
 async function history(sessionId: string): Promise<Anthropic.Beta.BetaMessageParam[]> {
@@ -187,20 +187,23 @@ async function history(sessionId: string): Promise<Anthropic.Beta.BetaMessagePar
   // The API needs the first message to be from the user.
   return [
     { role: 'user', content: 'Hi, I am ready for the interview.' },
-    ...(data ?? []).map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content })),
+    ...(data ?? []).map((m) => ({ role: m.role as 'user' | 'assistant', content: m.role === 'user' ? asAnswer(m.content) : m.content })),
   ];
 }
 
 /** The plan's mock allowance and the date from which sessions count (null: ever). */
 async function quota(userId: string) {
   // A failed read stops the request: it must not turn into "free user" or "no limit".
-  const data = must(await admin.from('profiles').select('is_premium, premium_until, plan, sprint_started_at').eq('id', userId).maybeSingle()) as {
+  const data = must(await admin.from('profiles').select('is_premium, premium_until, plan, sprint_started_at, age_confirmed_at').eq('id', userId).maybeSingle()) as {
     is_premium: boolean | null;
     premium_until: string | null;
     plan: string | null;
     sprint_started_at: string | null;
+    age_confirmed_at: string | null;
   } | null;
   if (!data) throw new Error('profile missing');
+  // Stored on the account (profiles.age_confirmed_at), never taken from the request.
+  if (!data.age_confirmed_at) throw new UserError('AI interviews are for users aged 16 and over.', 403, 'age');
   const premium = premiumActive(data, new Date());
   if (OFFER_MODE === 'sprint' && premium && data.plan === 'sprint') {
     return { premium, limit: SPRINT_MOCKS, since: data.sprint_started_at as string | null };
@@ -215,7 +218,7 @@ type Session = { id: string; path: PathId; mock_number: number | null };
 
 async function finish(userId: string, session: Session, language: string) {
   const messages = await history(session.id);
-  messages.push({ role: 'user', content: FEEDBACK_INSTRUCTIONS });
+  messages.push({ role: 'user', content: `${FEEDBACK_INSTRUCTIONS}\n\n${FEEDBACK_GUARD}` });
   const text = await callModel(userId, 'recruiter_feedback', session, language, messages, {
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: FEEDBACK_SCHEMA } },
   });
@@ -285,7 +288,7 @@ async function start(userId: string, hash: string | null, path: PathId, language
   if (r?.status !== 'ok' || !r.session_id) throw new Error(`interview_start_session: ${r?.status}`);
   const session: Session = { id: r.session_id, path, mock_number: r.mock_number };
   try {
-    const reply = await callModel(userId, 'recruiter', session, language, await history(session.id));
+    const reply = safeReply(await callModel(userId, 'recruiter', session, language, await history(session.id)), language);
     await saveMessage(session, userId, 'assistant', reply);
     return json({ sessionId: session.id, reply, turnsLeft: MAX_USER_TURNS, mocksLeft: q.limit - r.used - 1 });
   } catch (e) {
@@ -321,9 +324,11 @@ async function reply(userId: string, sessionId: string, message: string, languag
   // The answer is saved only once the interviewer has replied, so a failed or refused call
   // (rate limit, model error) can be retried without the answer counting twice.
   const messages = await history(session.id);
-  messages.push({ role: 'user', content: message });
-  const text = await callModel(userId, 'recruiter', session, language, messages);
+  messages.push({ role: 'user', content: asAnswer(message) });
+  const text = safeReply(await callModel(userId, 'recruiter', session, language, messages), language);
   await saveMessage(session, userId, 'user', message);
+  // Counted for the cost and quality review (interview_sessions.injection_flags).
+  if (detectInjection(message).length > 0) await admin.rpc('interview_add_flag', { p_session: session.id });
   await saveMessage(session, userId, 'assistant', text);
   return json({ reply: text, turnsLeft: MAX_USER_TURNS - (before + 1) });
 }
@@ -376,7 +381,8 @@ Deno.serve(async (req) => {
 
     if (body.action === 'reply') {
       const sessionId = body.sessionId;
-      const message = (typeof body.message === 'string' ? body.message : '').trim().slice(0, MAX_MESSAGE_CHARS);
+      // Control and invisible characters are removed, length is capped (same rules as v2).
+      const message = sanitizeCandidateMessage(body.message);
       if (!message) return json({ error: 'Empty message' }, 400);
       const seen = await loadSession(sessionId, user.id);
       if (seen.status !== 'active') return json({ error: 'This interview is finished.' }, 409);

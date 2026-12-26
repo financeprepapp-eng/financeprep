@@ -46,7 +46,7 @@ const code = async (p: Promise<unknown>) => {
 };
 
 const start = (engine: ReturnType<typeof setup>['engine'], track = 'ib', extra: Record<string, unknown> = {}) =>
-  engine.start({ userId: USER, track, ageConfirmed: true, ...extra });
+  engine.start({ userId: USER, track, ...extra });
 
 describe('example interviews, replayed end to end', () => {
   for (const f of FIXTURES) {
@@ -127,17 +127,22 @@ describe('example interviews, replayed end to end', () => {
 describe('starting an interview', () => {
   const ok: Script = () => turn('Why banking?', { stage: 'fit', move: 'greeting' });
 
-  it('rejects unknown tracks and missing age confirmation', async () => {
-    const { engine, llm } = setup(ok);
+  it('rejects unknown tracks and accounts without a stored age confirmation', async () => {
+    const { engine, llm, store } = setup(ok);
     assert.equal(await code(start(engine, 'astrology')), 'unknown_track');
-    assert.equal(await code(engine.start({ userId: USER, track: 'ib' })), 'age');
-    assert.equal(await code(engine.start({ userId: USER, track: 'ib', ageConfirmed: 'yes' })), 'age');
+    store.profile = { ...store.profile, ageConfirmed: false };
+    assert.equal(await code(start(engine)), 'age');
+    // M7: what the request claims does not matter, only what is stored on the account.
+    assert.equal(await code(engine.start({ userId: USER, track: 'ib', ageConfirmed: true } as never)), 'age');
     assert.equal(llm.requests.length, 0);
+    assert.equal(store.sessions.size, 0);
+    store.profile = { ...store.profile, ageConfirmed: true };
+    assert.equal(await code(start(engine)), 'no error');
   });
 
   it('enforces the plan: one free mock, short length', async () => {
     const { engine, store } = setup(ok);
-    store.profile = { premium: false, plan: null, sprintStartedAt: null };
+    store.profile = { premium: false, plan: null, sprintStartedAt: null, ageConfirmed: true };
     const s = await start(engine, 'ib', { length: 'full' });
     assert.equal(s.length, 'short');
     assert.equal(s.mocksLeft, 0);
@@ -452,7 +457,7 @@ describe('limits under parallel requests', () => {
 
   it('gives a free user exactly one mock for 100 starts at once', async () => {
     const { engine, store, llm } = fixedSetup();
-    store.profile = { premium: false, plan: null, sprintStartedAt: null };
+    store.profile = { premium: false, plan: null, sprintStartedAt: null, ageConfirmed: true };
     const codes = await Promise.all(Array.from({ length: 100 }, () => code(start(engine))));
     assert.deepEqual(tally(codes), { 'no error': 1, limit: 99 });
     assert.equal(store.sessions.size, 1);
@@ -541,12 +546,12 @@ describe('limits under parallel requests', () => {
 
   it('does not hand out the free mock again after delete and re-register (H2)', async () => {
     const { engine, store, llm } = fixedSetup();
-    store.profile = { premium: false, plan: null, sprintStartedAt: null };
+    store.profile = { premium: false, plan: null, sprintStartedAt: null, ageConfirmed: true };
     const hash = 'a'.repeat(64);
     const codes: string[] = [];
     for (let i = 0; i < 5; i++) {
       const userId = `account-${i}`;
-      codes.push(await code(engine.start({ userId, track: 'ib', ageConfirmed: true, emailHash: hash })));
+      codes.push(await code(engine.start({ userId, track: 'ib', emailHash: hash })));
       store.deleteAccount(userId, hash);
     }
     assert.deepEqual(codes, ['no error', 'limit', 'limit', 'limit', 'limit']);
@@ -555,7 +560,7 @@ describe('limits under parallel requests', () => {
     assert.equal(store.usage.length, 1);
     assert.equal(store.usage[0].userId, '');
     // A different mailbox still gets its free mock.
-    assert.equal(await code(engine.start({ userId: 'someone-new', track: 'ib', ageConfirmed: true, emailHash: 'b'.repeat(64) })), 'no error');
+    assert.equal(await code(engine.start({ userId: 'someone-new', track: 'ib', emailHash: 'b'.repeat(64) })), 'no error');
   });
 
   it('books a failed call as a call without cost', async () => {
