@@ -33,15 +33,23 @@ const players = new Map<SoundName, AudioPlayer>();
 let current: AudioPlayer | null = null;
 let mode: Promise<void> | null = null;
 
+/** Sound is a bonus: a failure never breaks a lesson, but it shows up in the development log. */
+const report = (e: unknown) => {
+  if (__DEV__) console.warn('[sounds]', e);
+};
+
 const setMode = () =>
-  (mode ??= setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' }).catch(() => {
+  (mode ??= setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' }).catch((e) => {
+    report(e);
     mode = null; // try again next time
   }));
 
 function load(name: SoundName): AudioPlayer {
   let p = players.get(name);
   if (!p) {
-    p = createAudioPlayer(FILES[name]);
+    // iOS otherwise closes the audio session 100 ms after the previous sound is paused, which can
+    // cut off a new sound that is still loading. Safe to keep open: we mix with other apps.
+    p = createAudioPlayer(FILES[name], { keepAudioSessionActive: true });
     players.set(name, p);
   }
   return p;
@@ -53,8 +61,8 @@ export function preloadSounds(...names: SoundName[]) {
   try {
     setMode();
     names.forEach(load);
-  } catch {
-    // Sound is a bonus: never let it break a lesson.
+  } catch (e) {
+    report(e);
   }
 }
 
@@ -64,10 +72,10 @@ export async function playSound(name: SoundName) {
     await setMode();
     current?.pause();
     current = load(name);
-    current.seekTo(0).catch(() => {});
+    current.seekTo(0).catch(report);
     current.play();
-  } catch {
-    // Same here.
+  } catch (e) {
+    report(e);
   }
 }
 
