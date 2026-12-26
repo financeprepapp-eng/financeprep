@@ -105,7 +105,6 @@ Deno.serve(async (req) => {
             language: body.language,
             length: body.length,
             mode: body.mode,
-            ageConfirmed: body.ageConfirmed,
             emailHash: await emailHash(user.email, env('ACCOUNT_HASH_SECRET')),
           })
         );

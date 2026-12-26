@@ -109,7 +109,7 @@ export default function Profile() {
           {session ? (
             <>
               <Text color={colors.textMuted}>{t('profile.signedInAs', { email: session.user.email ?? '' })}</Text>
-              <Button title={t('profile.signOut')} kind="secondary" onPress={() => signOut()} />
+              <Button title={t('profile.signOut')} kind="secondary" onPress={() => signOut().then(() => router.replace('/'))} />
               <Button
                 title={t('profile.deleteAccount')}
                 kind="ghost"

@@ -29,7 +29,7 @@ export class MemoryStore implements InterviewStore {
   sessions = new Map<string, Row>();
   msgs = new Map<string, (StoredMessage & { at: Date })[]>();
   usage: UsageEntry[] = [];
-  profile: Access = { premium: true, plan: 'subscription', sprintStartedAt: null };
+  profile: Access = { premium: true, plan: 'subscription', sprintStartedAt: null, ageConfirmed: true };
   now: () => Date = () => new Date();
   limits: typeof LIMITS = LIMITS;
   global: GlobalLimits = { ...GLOBAL_DEFAULTS };

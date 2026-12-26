@@ -36,7 +36,11 @@ type State = {
   planStartedOn: string | null;
   /** Bumped on each local change, used to know what to sync. */
   updatedAt: string | null;
+  /** Account this device's progress was last synced for. null: guest progress, not tied to anyone yet. */
+  ownerId: string | null;
 
+  /** Ties the progress on this device to an account (see ownedByOther in logic.ts). */
+  setOwner: (userId: string) => void;
   choosePaths: (paths: PathId[]) => void;
   setActivePath: (p: PathId) => void;
   setGuest: (g: boolean) => void;
@@ -80,12 +84,15 @@ const initial = {
   diagnostic: null as Diagnostic | null,
   planStartedOn: null as string | null,
   updatedAt: null as string | null,
+  ownerId: null as string | null,
 };
 
 export const useProgress = create<State>()(
   persist(
     (set, get) => ({
       ...initial,
+
+      setOwner: (ownerId) => set({ ownerId }),
 
       choosePaths: (paths) =>
         set({ paths, activePath: paths[0] ?? null, onboarded: paths.length > 0, updatedAt: new Date().toISOString() }),
@@ -173,6 +180,7 @@ export const useProgress = create<State>()(
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({
+        setOwner,
         choosePaths,
         setActivePath,
         setGuest,

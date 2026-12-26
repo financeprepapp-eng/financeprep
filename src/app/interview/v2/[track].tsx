@@ -24,6 +24,7 @@ import {
   finishInterviewV2,
   InterviewError,
   sendAnswerV2,
+  confirmAge,
   startInterviewV2,
   type InterviewFeedback,
   type InterviewLength,
@@ -78,7 +79,10 @@ export default function InterviewV2() {
     setBusy(true);
     setError(null);
     try {
-      apply(await startInterviewV2({ track: track.id, locale, length, ageConfirmed: ageOk }));
+      // The checkbox above is stored on the account; the server checks it there.
+      if (!ageOk) return;
+      await confirmAge();
+      apply(await startInterviewV2({ track: track.id, locale, length }));
     } catch (e) {
       fail(e);
     } finally {

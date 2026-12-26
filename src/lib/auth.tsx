@@ -4,7 +4,10 @@ import { createContext, ReactNode, useContext, useEffect, useState } from 'react
 
 import { t } from '@/i18n';
 
+import { useProgress } from '@/store/progress';
+
 import { supabase } from './supabase';
+import { pushProgress } from './sync';
 
 type AuthState = { session: Session | null; loading: boolean };
 
@@ -49,14 +52,34 @@ export async function signUp(email: string, password: string): Promise<boolean> 
   const { data, error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
-    options: { emailRedirectTo: authRedirect() },
+    // The sign-up form only gets here after the on-device age check (16 or older). The year of
+    // birth is not sent; the server stores the confirmation on the profile (handle_new_user).
+    options: { emailRedirectTo: authRedirect(), data: { age_confirmed: true } },
   });
   if (error) throw error;
   return !data.session;
 }
 
+/**
+ * Signs out. The progress is saved to the account first and then removed from the device, so
+ * the next person who signs in here does not inherit it. If saving fails (offline), it stays on
+ * the device, tied to this account: it is uploaded at the next sign-in of the same account and
+ * cleared if a different account signs in (see claimProgress).
+ */
 export async function signOut() {
+  const { data } = await supabase.auth.getSession();
+  const userId = data.session?.user.id;
+  let saved = false;
+  if (userId) {
+    try {
+      await pushProgress(userId);
+      saved = true;
+    } catch {
+      // Kept locally, see above.
+    }
+  }
   await supabase.auth.signOut();
+  if (saved) useProgress.getState().reset();
 }
 
 export async function resetPassword(email: string) {
@@ -69,4 +92,5 @@ export async function deleteAccount() {
   const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
   if (error) throw new Error(t('profile.deleteFailed'));
   await supabase.auth.signOut();
+  useProgress.getState().reset();
 }

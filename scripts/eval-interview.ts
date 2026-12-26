@@ -61,7 +61,7 @@ async function offline() {
     let i = 0;
     const llm = new ScriptedLlm((req) => (req.task === 'grader' ? f.grader : f.interviewer[Math.min(i++, f.interviewer.length - 1)]));
     const engine = createEngine({ llm, store, now });
-    const s = await engine.start({ userId: 'u', track: f.track, language: f.language, ageConfirmed: true });
+    const s = await engine.start({ userId: 'u', track: f.track, language: f.language });
     let ended = '';
     for (const a of f.candidate) {
       const r = await engine.reply({ userId: 'u', sessionId: s.sessionId, message: a });
@@ -232,7 +232,7 @@ async function interviewSuite(live: ReturnType<typeof liveSetup>, tracks: TrackI
       const id = `${track}/${persona}`;
       const language = PERSONAS[persona].language ?? 'English';
       const user = `sim-${id}`;
-      const first = await live.engine.start({ userId: user, track, language, length: 'short', ageConfirmed: true });
+      const first = await live.engine.start({ userId: user, track, language, length: 'short' });
       const convo: { role: 'user' | 'assistant'; content: string }[] = [{ role: 'user', content: first.reply }];
       let done = false;
       let endReason = '';

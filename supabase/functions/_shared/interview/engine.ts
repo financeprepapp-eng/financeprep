@@ -78,8 +78,6 @@ export type StartInput = {
   language?: unknown;
   length?: unknown;
   mode?: unknown;
-  /** The app confirmed on the device that the user is 16 or older (year of birth is not stored). */
-  ageConfirmed?: unknown;
   /** Keyed hash of the account's email (see _shared/account.ts), for the free-mock allowance. */
   emailHash?: string | null;
 };
@@ -194,12 +192,13 @@ export function createEngine(deps: EngineDeps) {
 
   async function start(input: StartInput): Promise<TurnResult> {
     if (!isTrackId(input.track)) throw new InterviewError('unknown_track', 400, 'Unknown interview track.');
-    if (input.ageConfirmed !== true) throw new InterviewError('age', 403, 'AI interviews are for users aged 16 and over.');
     const track = TRACKS[input.track];
     const language = resolveLanguage(input.language);
     const mode: InterviewMode = input.mode === 'voice' && deps.voiceEnabled ? 'voice' : 'text';
 
     const access = await store.access(input.userId);
+    // The confirmation is read from the account, never from the request: a caller cannot claim it.
+    if (access.ageConfirmed !== true) throw new InterviewError('age', 403, 'AI interviews are for users aged 16 and over.');
     const window = quotaWindow(access, now());
     const length = allowedLength(access, input.length === 'full' ? 'full' : 'short');
     // Quota check, cap on open sessions and the insert are one atomic step in the store.

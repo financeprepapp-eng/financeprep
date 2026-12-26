@@ -162,6 +162,16 @@ export function streakWeek(s: Streak, lessonsDone: Record<string, number>, today
   });
 }
 
+/**
+ * True when the progress on this device was last synced for a different account. It must then
+ * be cleared before the new account is loaded, or one person's progress would be merged into
+ * another's (security test 2026-12-26, M5). Guest progress (no owner) is adopted by whoever
+ * signs in first: that is the normal path from onboarding to an account.
+ */
+export function ownedByOther(ownerId: string | null | undefined, userId: string): boolean {
+  return !!ownerId && ownerId !== userId;
+}
+
 export type LocalProgress = {
   paths: PathId[];
   activePath: PathId | null;

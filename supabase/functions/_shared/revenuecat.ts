@@ -15,6 +15,8 @@ const ACTIVE = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANC
 
 export type RcEvent = {
   type: string;
+  /** "PRODUCTION" or "SANDBOX" (test purchases: Xcode, TestFlight, App Review, sandbox testers). */
+  environment?: string | null;
   app_user_id?: string;
   original_app_user_id?: string;
   aliases?: string[];
@@ -42,6 +44,34 @@ const uuids = (ids: (string | undefined)[] | undefined) => (ids ?? []).filter((i
 export function eventUserIds(e: RcEvent): string[] {
   if (e.type === 'TRANSFER') return [...new Set([...uuids(e.transferred_from), ...uuids(e.transferred_to)])];
   return uuids([e.app_user_id, e.original_app_user_id, ...(e.aliases ?? [])]).slice(0, 1);
+}
+
+export type SandboxPolicy = {
+  /** Accept every sandbox event. For the TestFlight phase only; switch off before the store launch. */
+  allowAll: boolean;
+  /** Supabase user ids whose sandbox purchases count (own test accounts, the App Review demo account). */
+  users: string[];
+};
+
+/** Reads REVENUECAT_ALLOW_SANDBOX ("true") and REVENUECAT_SANDBOX_USERS (comma-separated user ids). */
+export function sandboxPolicy(env: (name: string) => string | undefined): SandboxPolicy {
+  return {
+    allowAll: env('REVENUECAT_ALLOW_SANDBOX')?.trim().toLowerCase() === 'true',
+    users: (env('REVENUECAT_SANDBOX_USERS') ?? '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => UUID.test(s)),
+  };
+}
+
+/**
+ * False for a test purchase that must not give real access. Anyone can make sandbox purchases
+ * for free, so they only count for listed test accounts (or for everyone while allowAll is on).
+ * Events without an environment are treated as production, as RevenueCat marks every test event.
+ */
+export function eventAllowed(e: RcEvent, policy: SandboxPolicy): boolean {
+  const env = (e.environment ?? '').trim().toUpperCase();
+  if (!env || env === 'PRODUCTION') return true;
+  if (policy.allowAll) return true;
+  const ids = eventUserIds(e).map((id) => id.toLowerCase());
+  return ids.length > 0 && ids.every((id) => policy.users.includes(id));
 }
 
 const ms = (iso: string | null) => (iso ? Date.parse(iso) : null);

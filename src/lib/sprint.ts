@@ -3,6 +3,28 @@ import { OFFER } from '../config/offer';
 
 const DAY_MS = 86_400_000;
 
+/**
+ * True when a lesson is behind the paywall for this user. Free users get `freeLessons` lessons;
+ * the review queue and lessons already finished stay open. Nothing in the link can lift this:
+ * the old `?onboarding=1` exception opened every paid lesson (security test 2026-12-26, M1).
+ * The first onboarding lesson needs no exception, since nothing is completed at that point.
+ */
+export function lessonLocked(o: {
+  sprintMode: boolean;
+  /** Test build without a working store: testers could not buy, so nothing is locked. */
+  openForTesters: boolean;
+  isReview: boolean;
+  alreadyDone: boolean;
+  premiumLoading: boolean;
+  premiumActive: boolean;
+  completedCount: number;
+  freeLessons: number;
+}): boolean {
+  if (!o.sprintMode || o.openForTesters || o.isReview || o.alreadyDone) return false;
+  if (o.premiumLoading || o.premiumActive) return false;
+  return o.completedCount >= o.freeLessons;
+}
+
 export function isSprintProduct(productId: string): boolean {
   return productId.toLowerCase() === OFFER.sprintProductId;
 }
