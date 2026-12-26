@@ -34,8 +34,8 @@ export const PE_UNITS: Unit[] = [
         num('A $500m fund charges a 2% management fee. How much is that per year, in $m?', 10, '500 × 2% = 10.', { unit: '$m' }),
         mc(
           'What is a typical life of a buyout fund?',
-          ['About 10 years', 'About 1 year', 'About 3 years', 'Forever'],
-          0,
+          ['About 3 years', 'About 1 year', 'About 10 years', 'Forever'],
+          2,
           'Roughly 5 years to invest and another 5 to exit, often with extensions.'
         ),
         num(
@@ -51,8 +51,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'What is a capital call?',
-          ['The GP asks LPs to send part of their committed money', 'An LP asks for its money back', 'A bank demands loan repayment', 'A company issues new shares'],
-          0,
+          ['An LP asks for its money back', 'The GP asks LPs to send part of their committed money', 'A bank demands loan repayment', 'A company issues new shares'],
+          1,
           'LPs commit up front but only pay in when the GP needs money for a deal or fees.'
         ),
         match(
@@ -97,8 +97,8 @@ export const PE_UNITS: Unit[] = [
         num('Ignoring the hurdle, the fund makes 100 of profit and carry is 20%. How much carry does the GP get?', 20, '100 × 20% = 20.'),
         mc(
           'What is “dry powder”?',
-          ['Committed capital not yet invested', 'Cash on portfolio balance sheets', 'Unused debt facilities', 'Fees not yet collected'],
-          0,
+          ['Unused debt facilities', 'Cash on portfolio balance sheets', 'Committed capital not yet invested', 'Fees not yet collected'],
+          2,
           'High dry powder means many funds compete for deals, which pushes prices up.'
         ),
         num(
@@ -122,8 +122,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'What is the main difference between a European and an American waterfall?',
-          ['European pays carry after the whole fund returns capital, American pays deal by deal', 'European has no hurdle', 'American has no carry', 'There is no difference'],
-          0,
+          ['There is no difference', 'European has no hurdle', 'American has no carry', 'European pays carry after the whole fund returns capital, American pays deal by deal'],
+          3,
           'European is more LP-friendly. American lets the GP earn carry earlier.'
         ),
         num(
@@ -133,8 +133,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'A fund returns exactly the capital LPs put in, and no profit. How much carry does the GP get?',
-          ['None', '20% of the capital', '2% of the capital', 'Half of the fees'],
-          0,
+          ['Half of the fees', '20% of the capital', '2% of the capital', 'None'],
+          3,
           'Carry is a share of profit. No profit, no carry. The GP still earned management fees.'
         ),
       ]),
@@ -159,12 +159,12 @@ export const PE_UNITS: Unit[] = [
         mc(
           'Why do PE funds show a “J-curve”?',
           [
-            'Fees and early costs make returns negative before investments mature',
-            'Returns always rise linearly',
             'LPs withdraw early',
+            'Returns always rise linearly',
+            'Fees and early costs make returns negative before investments mature',
             'Debt is repaid first',
           ],
-          0,
+          2,
           'Value creation and exits come later, so early years look bad.'
         ),
         num(
@@ -187,8 +187,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'What does it mean that a fund is “top quartile”?',
-          ['Its returns are in the best 25% of funds from the same vintage year', 'It is one of the four largest funds', 'It returned 4x', 'It charges 25% carry'],
-          0,
+          ['It is one of the four largest funds', 'Its returns are in the best 25% of funds from the same vintage year', 'It returned 4x', 'It charges 25% carry'],
+          1,
           'Funds are compared with funds that started investing in the same year, because market conditions differ.'
         ),
         order(
@@ -198,8 +198,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'What is a public market equivalent (PME)?',
-          ['A comparison of the fund’s returns with what the same cash flows would have earned in a stock index', 'A fund listed on the stock market', 'The fund’s share price', 'A tax rule'],
-          0,
+          ['The fund’s share price', 'A fund listed on the stock market', 'A comparison of the fund’s returns with what the same cash flows would have earned in a stock index', 'A tax rule'],
+          2,
           'PME answers the LP’s question: did private equity beat simply buying the index?'
         ),
       ]),
@@ -225,19 +225,19 @@ export const PE_UNITS: Unit[] = [
         }),
         mc(
           'What is PIK interest?',
-          ['Interest added to the loan balance instead of paid in cash', 'Interest paid upfront', 'A fixed fee', 'Interest paid by the sponsor'],
-          0,
+          ['Interest paid upfront', 'Interest added to the loan balance instead of paid in cash', 'A fixed fee', 'Interest paid by the sponsor'],
+          1,
           'Payment-in-kind preserves cash but the debt grows over time.'
         ),
         mc(
           'What do maintenance covenants do?',
           [
-            'Require the borrower to stay within limits like max leverage',
+            'Guarantee equity returns',
             'Set the interest rate',
             'Fix the exit date',
-            'Guarantee equity returns',
+            'Require the borrower to stay within limits like max leverage',
           ],
-          0,
+          3,
           'Breaching them gives lenders rights. Many recent loans are “covenant-lite”.'
         ),
         num(
@@ -269,8 +269,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'What does “amortization” mean for a term loan?',
-          ['Regular scheduled repayments of principal', 'Interest added to the loan', 'Writing off the loan', 'Changing the interest rate'],
-          0,
+          ['Writing off the loan', 'Interest added to the loan', 'Regular scheduled repayments of principal', 'Changing the interest rate'],
+          2,
           'Amortizing loans shrink over time. Bonds usually pay back everything at maturity (a bullet).'
         ),
       ]),
@@ -313,8 +313,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'What is a buy-and-build strategy?',
-          ['Buying a platform company and adding smaller add-on acquisitions', 'Buying land and building factories', 'Buying public shares and holding them', 'Building a company from scratch'],
-          0,
+          ['Buying land and building factories', 'Buying a platform company and adding smaller add-on acquisitions', 'Buying public shares and holding them', 'Building a company from scratch'],
+          1,
           'Small add-ons are often bought at lower multiples than the platform is worth, which creates value on its own.'
         ),
         num(
@@ -333,8 +333,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'EBITDA grows from 100 to 150 and the multiple stays at 8x. What happens to EV?',
-          ['It rises by 400', 'It rises by 50', 'It rises by 8', 'It stays the same'],
-          0,
+          ['It stays the same', 'It rises by 50', 'It rises by 8', 'It rises by 400'],
+          3,
           '8 × 150 − 8 × 100 = 400.'
         ),
       ]),
@@ -349,8 +349,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'More leverage at entry, everything else equal, makes equity returns…',
-          ['Higher, but riskier', 'Lower and safer', 'Unchanged', 'Always negative'],
-          0,
+          ['Lower and safer', 'Higher, but riskier', 'Unchanged', 'Always negative'],
+          1,
           'Leverage magnifies gains and losses and raises the risk of default.'
         ),
         num(
@@ -375,8 +375,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'A sponsor can exit now at 2.0x after 3 years, or later at 2.5x after 6 years. Which has the higher IRR?',
-          ['Exit now at 2.0x', 'Exit later at 2.5x', 'Same IRR', 'Cannot compare'],
-          0,
+          ['Same IRR', 'Exit later at 2.5x', 'Exit now at 2.0x', 'Cannot compare'],
+          2,
           '2x in 3 years ≈ 26%. 2.5x in 6 years ≈ 16.5%. The later exit gives more money but a lower IRR.'
         ),
         order(
@@ -386,8 +386,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'Why can IRR flatter a deal with a quick early distribution?',
-          ['IRR rewards speed even if the total profit is small', 'IRR ignores cash flows', 'IRR only counts the final exit', 'IRR is always higher than MOIC'],
-          0,
+          ['IRR is always higher than MOIC', 'IRR ignores cash flows', 'IRR only counts the final exit', 'IRR rewards speed even if the total profit is small'],
+          3,
           'A fast small win can have a high IRR but low MOIC. LPs check both.'
         ),
       ]),
@@ -404,12 +404,12 @@ export const PE_UNITS: Unit[] = [
         mc(
           'What is an investment thesis?',
           [
-            'A short argument for why this deal will make money',
-            'The legal agreement',
             'A list of comparable companies',
+            'The legal agreement',
+            'A short argument for why this deal will make money',
             'The fund’s marketing brochure',
           ],
-          0,
+          2,
           'It names the key value drivers and the main risks.'
         ),
         match(
@@ -424,8 +424,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'Which is the biggest red flag?',
-          ['One customer is 60% of revenue', 'Recurring revenue', 'Stable margins', 'Low capex'],
-          0,
+          ['Recurring revenue', 'One customer is 60% of revenue', 'Stable margins', 'Low capex'],
+          1,
           'Customer concentration means one lost contract can break the deal.'
         ),
         num(
@@ -447,8 +447,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'Which is a key risk to name in a thesis for a heavily indebted company?',
-          ['Rising interest rates on floating-rate debt', 'Too much cash', 'Too many customers', 'Low capex'],
-          0,
+          ['Low capex', 'Too much cash', 'Too many customers', 'Rising interest rates on floating-rate debt'],
+          3,
           'Most LBO loans are floating rate. Higher rates mean higher interest costs and less cash for debt paydown.'
         ),
         match(
@@ -468,8 +468,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'What is a “value creation plan”?',
-          ['The list of concrete actions to raise value during the holding period', 'The fund’s marketing plan', 'The bank’s debt term sheet', 'The exit press release'],
-          0,
+          ['The fund’s marketing plan', 'The list of concrete actions to raise value during the holding period', 'The bank’s debt term sheet', 'The exit press release'],
+          1,
           'It turns the thesis into actions: pricing, cost savings, add-ons, new markets, with owners and timelines.'
         ),
       ]),
@@ -508,8 +508,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'What is a quality of earnings (QoE) report?',
-          ['An accountant’s review of how real and repeatable the earnings are', 'The company’s annual report', 'A credit rating', 'A stock analyst’s rating'],
-          0,
+          ['A stock analyst’s rating', 'The company’s annual report', 'A credit rating', 'An accountant’s review of how real and repeatable the earnings are'],
+          3,
           'QoE checks add-backs, revenue recognition and one-offs so the buyer pays for real earnings.'
         ),
         mc(
@@ -540,8 +540,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'What is net working capital (NWC) in a deal?',
-          ['Receivables plus inventory minus payables', 'Cash minus debt', 'Total assets minus equity', 'Revenue minus costs'],
-          0,
+          ['Total assets minus equity', 'Cash minus debt', 'Receivables plus inventory minus payables', 'Revenue minus costs'],
+          2,
           'Buyers agree a normal level of NWC. If less is delivered at closing, the price goes down.'
         ),
       ]),
@@ -566,8 +566,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'A target has 5% EBITDA margins and is highly cyclical. What is the main concern for an LBO?',
-          ['A downturn could wipe out cash flow needed to pay interest', 'Margins are too high', 'It has too little debt', 'It grows too fast'],
-          0,
+          ['Margins are too high', 'A downturn could wipe out cash flow needed to pay interest', 'It has too little debt', 'It grows too fast'],
+          1,
           'Thin margins plus cyclicality make high leverage dangerous.'
         ),
         num(
@@ -583,8 +583,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'Your returns fall short of a 20% IRR target. Which change helps most without overpaying?',
-          ['Find more cost savings or growth in the plan', 'Raise the purchase price', 'Assume a much higher exit multiple', 'Delay the exit'],
-          0,
+          ['Assume a much higher exit multiple', 'Raise the purchase price', 'Find more cost savings or growth in the plan', 'Delay the exit'],
+          2,
           'Real operating improvements are the safest way. Assuming multiple expansion makes the case fragile.'
         ),
         order(
@@ -603,8 +603,8 @@ export const PE_UNITS: Unit[] = [
         ),
         mc(
           'In a downside case, EBITDA falls 30% and leverage goes from 5x to about 7x. What is the main worry?',
-          ['Breaching covenants and running short of cash', 'Paying too much tax', 'Growing too fast', 'The exit multiple rising'],
-          0,
+          ['The exit multiple rising', 'Paying too much tax', 'Growing too fast', 'Breaching covenants and running short of cash'],
+          3,
           'Debt stays the same while EBITDA falls, so leverage jumps and covenants or interest payments may fail.'
         ),
       ]),

@@ -17,6 +17,7 @@ import { ExerciseView, exerciseHint, type AnswerState } from '@/components/exerc
 import { Button, Chip, FadeIn, PopIn, ProgressBar, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
 import { OFFER, sprintMode } from '@/config/offer';
 import { getLesson, type Exercise, type Lesson } from '@/content';
+import { adaptLesson, needsFullLesson } from '@/content/backgrounds';
 import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
 import { dayKey } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
@@ -74,8 +75,18 @@ export default function LessonScreen() {
     if (blocked) router.replace({ pathname: '/paywall', params: { from: 'limit' } });
   }, [blocked]);
 
+  // Shorter for people who know the topic from their career. A finished lesson replays in full.
+  const [adapted] = useState(() => {
+    if (!found) return null;
+    const s = useProgress.getState();
+    return adaptLesson(found.lesson, isReview || alreadyDone ? null : s.plan.background, s.diagnostic?.weak);
+  });
+  // Too many misses in a shortened lesson bring the left-out exercises back.
+  const [extendedAt, setExtendedAt] = useState<number | null>(null);
+  const full = extendedAt !== null;
+
   // Wrong answers go back into the queue until answered right, like Duolingo.
-  const [queue, setQueue] = useState<Exercise[]>(() => found?.lesson.exercises ?? []);
+  const [queue, setQueue] = useState<Exercise[]>(() => adapted?.exercises ?? []);
   const [pos, setPos] = useState(0);
   const [answer, setAnswer] = useState<AnswerState>({ canCheck: false, correct: false });
   const [checked, setChecked] = useState(false);
@@ -96,7 +107,7 @@ export default function LessonScreen() {
     );
   }
 
-  if (!found || blocked) {
+  if (!found || !adapted || blocked) {
     return (
       <Screen area="lesson" style={styles.center}>
         <Text>{t('lesson.notFound')}</Text>
@@ -105,7 +116,7 @@ export default function LessonScreen() {
     );
   }
 
-  const total = found.lesson.exercises.length;
+  const total = adapted.exercises.length + (full ? adapted.rest.length : 0);
   const exercise = queue[pos];
 
   if (result) return <Complete result={result} title={found.lesson.title} onboarding={onboarding === '1'} />;
@@ -122,7 +133,9 @@ export default function LessonScreen() {
       setCombo((c) => c + 1);
     } else {
       firstTryWrong.current.add(exercise.id);
-      setQueue((q) => [...q, exercise]);
+      const extend = !full && needsFullLesson(adapted, firstTryWrong.current);
+      if (extend) setExtendedAt(pos);
+      setQueue((q) => [...q, ...(extend ? adapted.rest : []), exercise]);
       setCombo(0);
       shake.setValue(0);
       if (!reduced) Animated.sequence(
@@ -177,6 +190,7 @@ export default function LessonScreen() {
               icon={HINT_ICON[exercise.type]}
               color={colors.primary}
             />
+            {adapted.kind === 'review' && !full && <Chip label={t('lesson.quickCheck')} icon="flash" color={colors.xp} />}
             {firstTryWrong.current.has(exercise.id) && !checked && (
               <Chip label={t('lesson.tryAgain')} icon="refresh" color={colors.streak} />
             )}
@@ -193,7 +207,7 @@ export default function LessonScreen() {
 
       <Flash n={flash.n} ok={flash.ok} />
       {checked ? (
-        <Feedback correct={answer.correct} explanation={exercise.explanation} onNext={next} />
+        <Feedback correct={answer.correct} explanation={exercise.explanation} note={extendedAt === pos ? t('lesson.fullAgain') : undefined} onNext={next} />
       ) : (
         <View style={styles.footer}>
           <Button title={t('lesson.check')} disabled={!answer.canCheck} onPress={check} />
@@ -222,7 +236,7 @@ function Flash({ n, ok }: { n: number; ok: boolean }) {
 
 const PRAISE: MessageKey[] = ['lesson.praise1', 'lesson.praise2', 'lesson.praise3', 'lesson.praise4', 'lesson.praise5'];
 
-function Feedback({ correct, explanation, onNext }: { correct: boolean; explanation: string; onNext: () => void }) {
+function Feedback({ correct, explanation, note, onNext }: { correct: boolean; explanation: string; note?: string; onNext: () => void }) {
   const t = useT();
   const slide = useRef(new Animated.Value(0)).current;
   const titleKey = useMemo(() => (correct ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'lesson.notQuite'), [correct]);
@@ -258,6 +272,11 @@ function Feedback({ correct, explanation, onNext }: { correct: boolean; explanat
         <Text variant="small" color={fg}>
           {explanation}
         </Text>
+        {note && (
+          <Text variant="bodyBold" color={fg}>
+            {note}
+          </Text>
+        )}
         <Button title={t('common.continue')} kind={correct ? 'success' : 'danger'} onPress={onNext} />
       </Glass>
     </Animated.View>
