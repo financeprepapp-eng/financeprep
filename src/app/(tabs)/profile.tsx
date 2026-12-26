@@ -12,6 +12,7 @@ import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { exportMyData } from '@/lib/export';
 import { haptics, useHapticsStore } from '@/lib/haptics';
 import { usePremium } from '@/lib/premium';
+import { playSound, useSoundStore } from '@/lib/sounds';
 import { useTabBarInset } from '@/lib/tabInset';
 import { PALETTE_IDS, THEME_CHOICES, useThemeStore, type ThemeChoice } from '@/lib/theme';
 import { useProgress, visibleStreak } from '@/store/progress';
@@ -88,6 +89,7 @@ export default function Profile() {
 
         <LanguageCard />
 
+        <SoundCard />
         <HapticsCard />
 
         <Card style={styles.card}>
@@ -297,6 +299,32 @@ function LanguageCard() {
           );
         })}
       </View>
+    </Card>
+  );
+}
+
+/** Sound on/off. Turning it on plays a sample. */
+function SoundCard() {
+  const t = useT();
+  const enabled = useSoundStore((s) => s.enabled);
+  const setEnabled = useSoundStore((s) => s.setEnabled);
+  return (
+    <Card style={styles.switchRow}>
+      <View style={styles.flex}>
+        <Text variant="bodyBold">{t('profile.sounds')}</Text>
+        <Text variant="small" color={colors.textMuted}>
+          {t('profile.soundsHint')}
+        </Text>
+      </View>
+      <Switch
+        accessibilityLabel={t('profile.sounds')}
+        value={enabled}
+        onValueChange={(on) => {
+          setEnabled(on);
+          if (on) playSound('correct');
+        }}
+        trackColor={{ true: colors.success }}
+      />
     </Card>
   );
 }

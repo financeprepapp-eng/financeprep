@@ -155,6 +155,8 @@ export const zh: Dictionary = {
   'profile.deleteFailed': '无法删除账户，请稍后再试。',
   'profile.localOnly': '你的进度只保存在本设备。',
   'profile.reset': '重置本设备上的进度',
+  'profile.sounds': '音效',
+  'profile.soundsHint': '答题、课程和连胜时的简短音效',
   'profile.haptics': '触感反馈',
   'profile.hapticsHint': '回答和按钮时的轻微振动',
   'profile.resetAction': '重置',

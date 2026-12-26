@@ -167,6 +167,8 @@ export const en = {
   'profile.deleteFailed': 'Could not delete your account. Try again later.',
   'profile.localOnly': 'Your progress is only saved on this device.',
   'profile.reset': 'Reset progress on this device',
+  'profile.sounds': 'Sounds',
+  'profile.soundsHint': 'Short sounds for answers, lessons and streaks',
   'profile.haptics': 'Haptics',
   'profile.hapticsHint': 'Short vibrations for answers and buttons',
   'profile.resetAction': 'Reset',

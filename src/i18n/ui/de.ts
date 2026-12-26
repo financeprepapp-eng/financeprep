@@ -156,6 +156,8 @@ export const de: Dictionary = {
   'profile.deleteFailed': 'Konto konnte nicht gelöscht werden. Versuche es später nochmal.',
   'profile.localOnly': 'Dein Fortschritt ist nur auf diesem Gerät gespeichert.',
   'profile.reset': 'Fortschritt auf diesem Gerät zurücksetzen',
+  'profile.sounds': 'Sounds',
+  'profile.soundsHint': 'Kurze Töne bei Antworten, Lektionen und Streaks',
   'profile.haptics': 'Haptik',
   'profile.hapticsHint': 'Kurze Vibrationen bei Antworten und Buttons',
   'profile.resetAction': 'Zurücksetzen',

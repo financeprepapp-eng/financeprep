@@ -14,6 +14,7 @@ import { useT, type MessageKey } from '@/i18n';
 import { dayKey } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
+import { useSoundOnMount, type SoundName } from '@/lib/sounds';
 import {
   FREEZE_EVERY,
   MAX_FREEZES,
@@ -45,6 +46,12 @@ const FLAME: Record<FlameTier, Clip> = { fire: 'flame-idle', blue: 'flame-blue',
 const CREW: CrewId[] = ['bix', 'ava', 'kai', 'nova', 'rio', 'theo'];
 const SAY: MessageKey[] = ['streak.say1', 'streak.say2', 'streak.say3'];
 const CHEER_MS = 1850;
+// `at` lines the sound's main hit up with the number jump, the flame burst or the freeze clip.
+const SOUND: Partial<Record<Scene, { name: SoundName; at: number }>> = {
+  plus: { name: 'streakPlusOne', at: 250 },
+  milestone: { name: 'streakMilestone', at: 700 },
+  freeze: { name: 'streakFreeze', at: 900 },
+};
 
 function toLearn() {
   if (router.canGoBack()) router.back();
@@ -73,6 +80,9 @@ export default function StreakScreen() {
   useEffect(() => {
     if (scene === 'plus' || scene === 'milestone' || scene === 'freeze') haptics.success();
   }, [scene]);
+
+  const sound = SOUND[scene];
+  useSoundOnMount(sound?.name ?? null, sound?.at);
 
   const leave = () => {
     if (params.next === 'reminder') router.replace({ pathname: '/reminder', params: { xp: params.xp ?? '0' } });
