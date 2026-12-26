@@ -156,6 +156,8 @@ export const fr: Dictionary = {
   'profile.deleteFailed': 'Impossible de supprimer ton compte. Réessaie plus tard.',
   'profile.localOnly': 'Ta progression est enregistrée uniquement sur cet appareil.',
   'profile.reset': 'Réinitialiser la progression sur cet appareil',
+  'profile.sounds': 'Sons',
+  'profile.soundsHint': 'Sons courts pour les réponses, les leçons et les séries',
   'profile.haptics': 'Retour haptique',
   'profile.hapticsHint': 'Courtes vibrations pour les réponses et les boutons',
   'profile.resetAction': 'Réinitialiser',

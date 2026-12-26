@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { firstLesson, getLesson, isUnlocked, nextLesson, pathProgress, sectionsFor } from '../src/content';
+import { finishesUnit, firstLesson, getLesson, isUnlocked, nextLesson, pathProgress, sectionsFor } from '../src/content';
 import { daysBetween } from '../src/lib/date';
 import { isNumberCorrect, parseNumber } from '../src/lib/grading';
 import {
@@ -219,4 +219,14 @@ describe('sync merge', () => {
     assert.equal(m.activePath, 'quant');
     assert.equal(m.onboarded, true);
   });
+});
+
+it('finishesUnit is true only for the last open lesson of a unit, once', () => {
+  const ids = getLesson('f1-l1')!.unit.lessons.map((l) => l.id);
+  const last = ids[ids.length - 1];
+  const done = new Set(ids.slice(0, -1));
+  assert.equal(finishesUnit(last, (id) => done.has(id)), true);
+  assert.equal(finishesUnit(ids[0], () => false), false);
+  assert.equal(finishesUnit(last, () => true), false); // a replay
+  assert.equal(finishesUnit('nope', () => true), false);
 });

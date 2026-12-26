@@ -16,7 +16,7 @@ import { Confetti, CountUp, GlowPulse, SparkleBurst } from '@/components/effects
 import { ExerciseView, exerciseHint, type AnswerState } from '@/components/exercises';
 import { Button, Chip, FadeIn, PopIn, ProgressBar, Screen, Text, nativeDriver, type IconName } from '@/components/ui';
 import { OFFER, sprintMode, testBuild } from '@/config/offer';
-import { getLesson, type Exercise, type Lesson } from '@/content';
+import { finishesUnit, getLesson, type Exercise, type Lesson } from '@/content';
 import { adaptLesson, needsFullLesson } from '@/content/backgrounds';
 import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
 import { dayKey } from '@/lib/date';
@@ -24,6 +24,7 @@ import { haptics } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
 import { usePremium } from '@/lib/premium';
 import { purchasesAvailable } from '@/lib/purchases';
+import { playSound, preloadSounds, useSoundOnMount } from '@/lib/sounds';
 import { STREAK_MILESTONES, dueMistakes, lessonOf, useProgress, type Mistakes, type Streak } from '@/store/progress';
 import { colors, ink, radius, shade, shadow, spacing, themed } from '@/theme';
 
@@ -34,7 +35,7 @@ const HINT_ICON: Record<Exercise['type'], IconName> = {
   order: 'reorder-four',
 };
 
-type Result = { xp: number; score: number; streak: Streak; firstToday: boolean };
+type Result = { xp: number; score: number; streak: Streak; firstToday: boolean; unitDone: boolean };
 
 /** Id of the daily review session: the missed exercises that are due today. */
 const REVIEW = 'review';
@@ -46,8 +47,9 @@ function reviewLesson(mistakes: Mistakes, locale: Locale, title: string): Lesson
   return { id: REVIEW, title, exercises };
 }
 
-/** Result haptic: system success/error patterns, used only for their documented meaning. */
+/** Result feedback: sound plus the system success/error haptic, used only for its documented meaning. */
 function buzz(ok: boolean) {
+  playSound(ok ? 'correct' : 'wrong');
   if (ok) haptics.success();
   else haptics.error();
 }
@@ -75,6 +77,7 @@ export default function LessonScreen() {
   useEffect(() => {
     if (blocked) router.replace({ pathname: '/paywall', params: { from: 'limit' } });
   }, [blocked]);
+  useEffect(() => preloadSounds('correct', 'wrong', 'lessonComplete'), []);
 
   // Shorter for people who know the topic from their career. A finished lesson replays in full.
   const [adapted] = useState(() => {
@@ -150,8 +153,10 @@ export default function LessonScreen() {
   const next = () => {
     if (pos + 1 >= queue.length) {
       const score = (total - firstTryWrong.current.size) / total;
+      // Read before saving: only the first time a unit is completed counts.
+      const unitDone = !isReview && finishesUnit(found.lesson.id, (l) => !!useProgress.getState().completed[l]);
       const r = isReview ? completeReview(score) : completeLesson(found.lesson.id, score);
-      setResult({ ...r, score });
+      setResult({ ...r, score, unitDone });
       return;
     }
     setPos(pos + 1);
@@ -298,6 +303,7 @@ function Complete({ result, title, onboarding }: { result: Result; title: string
     router.replace({ pathname: '/reminder', params: { xp: String(result.xp) } });
   };
   const perfect = result.score >= 1;
+  useSoundOnMount(result.unitDone ? 'levelUp' : 'lessonComplete');
   useEffect(() => {
     haptics.success();
   }, []);

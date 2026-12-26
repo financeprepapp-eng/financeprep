@@ -156,6 +156,8 @@ export const ru: Dictionary = {
   'profile.deleteFailed': 'Не удалось удалить аккаунт. Попробуйте позже.',
   'profile.localOnly': 'Ваш прогресс сохранён только на этом устройстве.',
   'profile.reset': 'Сбросить прогресс на этом устройстве',
+  'profile.sounds': 'Звуки',
+  'profile.soundsHint': 'Короткие звуки при ответах, уроках и сериях',
   'profile.haptics': 'Вибрация',
   'profile.hapticsHint': 'Короткая вибрация при ответах и нажатиях',
   'profile.resetAction': 'Сбросить',

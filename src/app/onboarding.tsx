@@ -13,6 +13,7 @@ import { useLocale, useT, type MessageKey } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { dayKey } from '@/lib/date';
 import { shuffle } from '@/lib/shuffle';
+import { playSound } from '@/lib/sounds';
 import { buildPlan, diagnosticSkips, pathOrder, useProgress, type Goal, type Level } from '@/store/progress';
 import { colors, pathColors, radius, shade, spacing, themed, tint } from '@/theme';
 
@@ -131,7 +132,10 @@ export default function Onboarding() {
     if (step === 'level') return items.length ? startDiagnostic() : setStep('daily');
     if (step === 'diagnostic') {
       // First press shows why the answer is right or wrong, the second moves on.
-      if (!checked) return setChecked(true);
+      if (!checked) {
+        playSound(answers[pq] === item.exercise.answer ? 'correct' : 'wrong');
+        return setChecked(true);
+      }
       return nextQuestion();
     }
     if (step === 'daily') return setStep('plan');
