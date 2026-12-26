@@ -5,7 +5,6 @@ import { describe, it } from 'node:test';
 import { getLesson } from '../src/content';
 import { DIAGNOSTIC_LESSONS, diagnosticFor, foundationLessonIds } from '../src/content/diagnostic';
 import { addDays } from '../src/lib/date';
-import { entitlementActive } from '../src/lib/sprint';
 import {
   buildPlan,
   diagnosticSkips,
@@ -99,20 +98,5 @@ describe('14-day plan', () => {
     assert.equal(planDay('2026-12-01', '2026-12-14'), 14);
     assert.equal(planDay('2026-12-01', '2026-12-15'), null);
     assert.equal(planDay(null, '2026-12-01'), null);
-  });
-});
-
-describe('sprint access', () => {
-  const now = Date.parse('2026-12-20T00:00:00Z');
-  const sprint = (purchased: string) => ({ productIdentifier: 'financeprep_ib_sprint_4w', latestPurchaseDate: purchased, expirationDate: null });
-  it('lasts 28 days after purchase', () => {
-    assert.equal(entitlementActive(sprint('2026-12-01T00:00:00Z'), now), true);
-    assert.equal(entitlementActive(sprint('2026-11-21T00:00:00Z'), now), false);
-  });
-  it('uses the store expiry for subscriptions', () => {
-    const sub = { productIdentifier: 'financeprep_pro_monthly', latestPurchaseDate: '2026-12-01T00:00:00Z', expirationDate: '2026-12-31T00:00:00Z' };
-    assert.equal(entitlementActive(sub, now), true);
-    assert.equal(entitlementActive({ ...sub, expirationDate: '2026-12-10T00:00:00Z' }, now), false);
-    assert.equal(entitlementActive(undefined, now), false);
   });
 });

@@ -7,17 +7,55 @@ export function isSprintProduct(productId: string): boolean {
   return productId.toLowerCase() === OFFER.sprintProductId;
 }
 
+/** RevenueCat entitlement id that unlocks premium. Must match the RevenueCat dashboard exactly. */
+export const ENTITLEMENT = 'FinancePrep';
+
+type Info = {
+  entitlements: { active: Record<string, { productIdentifier: string; latestPurchaseDate: string; expirationDate: string | null }> };
+  nonSubscriptionTransactions: { productIdentifier: string; purchaseDate: string }[];
+};
+
 /**
- * A one-time sprint has no store expiry, so access ends `sprintDays` after the purchase.
- * Store subscriptions (tiers mode) keep the store's own expiry.
+ * When access from the store ends, as a timestamp. 0 = no access, Infinity = no end.
+ * A one-time sprint has no store expiry (RevenueCat reports it as lifetime), so access ends
+ * `sprintDays` after the latest purchase. Store subscriptions (tiers mode) keep the store's expiry.
  */
-export function entitlementActive(
-  e: { productIdentifier: string; latestPurchaseDate: string; expirationDate: string | null } | undefined,
-  now: number = Date.now()
-): boolean {
-  if (!e) return false;
-  if (isSprintProduct(e.productIdentifier) && !e.expirationDate) {
-    return new Date(e.latestPurchaseDate).getTime() + OFFER.sprintDays * DAY_MS > now;
+export function accessUntil(info: Info | null): number {
+  const e = info?.entitlements.active[ENTITLEMENT];
+  if (!info || !e) return 0;
+  if (e.expirationDate) return Date.parse(e.expirationDate);
+  if (!isSprintProduct(e.productIdentifier)) return Infinity;
+  const purchases = info.nonSubscriptionTransactions.filter((t) => isSprintProduct(t.productIdentifier)).map((t) => Date.parse(t.purchaseDate));
+  return Math.max(Date.parse(e.latestPurchaseDate), ...purchases) + OFFER.sprintDays * DAY_MS;
+}
+
+export type PurchaseProblem = 'cancelled' | 'pending' | 'offline' | 'notAllowed' | 'otherAccount' | 'failed';
+
+/** Groups RevenueCat error codes (PURCHASES_ERROR_CODE) into what the user can do about them. */
+export function purchaseProblem(e: unknown): PurchaseProblem {
+  const { code, userCancelled } = (e ?? {}) as { code?: string | number; userCancelled?: boolean | null };
+  if (userCancelled) return 'cancelled';
+  switch (String(code)) {
+    case '1':
+      return 'cancelled';
+    case '20': // Ask to Buy / bank approval: the purchase can still complete later.
+      return 'pending';
+    case '10':
+    case '35':
+      return 'offline';
+    case '3':
+      return 'notAllowed';
+    case '7':
+    case '13':
+    case '40':
+      return 'otherAccount';
+    default:
+      return 'failed';
   }
-  return e.expirationDate ? new Date(e.expirationDate).getTime() > now : true;
+}
+
+/** A Test Store key crashes every release build (also TestFlight) on purpose, so it counts as no key there. */
+export function usableApiKey(key: string | undefined, dev: boolean): string | null {
+  if (!key || (!dev && key.startsWith('test_'))) return null;
+  return key;
 }

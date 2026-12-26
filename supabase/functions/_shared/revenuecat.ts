@@ -1,0 +1,105 @@
+// Pure rules for the RevenueCat webhook: event + current profiles in, profile updates out.
+// No Deno or Supabase imports, so it is unit tested with Node (tests/revenuecat.test.ts).
+
+/** Entitlement id in the RevenueCat dashboard (keep in sync with src/lib/sprint.ts). */
+export const ENTITLEMENT = 'FinancePrep';
+// One-time 4-week IB sprint (keep in sync with src/config/offer.ts). It has no store expiry,
+// so access ends SPRINT_DAYS after the purchase.
+export const SPRINT_PRODUCT = 'financeprep_ib_sprint_4w';
+export const SPRINT_DAYS = 28;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Events that mean the user has (or keeps) access until expiration_at_ms (subscriptions only).
+const ACTIVE = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANCELLATION', 'NON_RENEWING_PURCHASE', 'CANCELLATION', 'BILLING_ISSUE', 'SUBSCRIPTION_EXTENDED', 'TEMPORARY_ENTITLEMENT_GRANT']);
+
+export type RcEvent = {
+  type: string;
+  app_user_id?: string;
+  original_app_user_id?: string;
+  aliases?: string[];
+  entitlement_ids?: string[] | null;
+  expiration_at_ms?: number | null;
+  purchased_at_ms?: number | null;
+  product_id?: string | null;
+  transferred_from?: string[];
+  transferred_to?: string[];
+};
+
+export type ProfileRow = {
+  id: string;
+  is_premium: boolean;
+  premium_until: string | null;
+  plan: string | null;
+  sprint_started_at: string | null;
+};
+
+export type ProfileUpdate = Partial<Omit<ProfileRow, 'id'>>;
+
+const uuids = (ids: (string | undefined)[] | undefined) => (ids ?? []).filter((id): id is string => !!id && UUID.test(id));
+
+/** Profile ids an event is about. The app uses the Supabase user id as the RevenueCat app user id. */
+export function eventUserIds(e: RcEvent): string[] {
+  if (e.type === 'TRANSFER') return [...new Set([...uuids(e.transferred_from), ...uuids(e.transferred_to)])];
+  return uuids([e.app_user_id, e.original_app_user_id, ...(e.aliases ?? [])]).slice(0, 1);
+}
+
+const ms = (iso: string | null) => (iso ? Date.parse(iso) : null);
+// sprint_started_at stays after a refund or transfer, so a late retry of the purchase can't unlock it again.
+const REVOKED: ProfileUpdate = { is_premium: false, premium_until: null, plan: null };
+
+/** Updates to apply in order. Safe to run again when RevenueCat retries an event. */
+export function profileUpdates(e: RcEvent, rows: ProfileRow[], now: number): { id: string; update: ProfileUpdate }[] {
+  if (e.type === 'TRANSFER') return transferUpdates(e, rows, now);
+
+  const id = eventUserIds(e)[0];
+  const row = rows.find((r) => r.id === id);
+  if (!row) return [];
+
+  // The sprint is recognized by product id, so a paying user gets access even if the
+  // product is not attached to the entitlement in RevenueCat.
+  if ((e.product_id ?? '').toLowerCase() === SPRINT_PRODUCT) {
+    const start = e.purchased_at_ms ?? now;
+    const known = ms(row.sprint_started_at);
+    if (e.type === 'NON_RENEWING_PURCHASE' || e.type === 'REFUND_REVERSED') {
+      // Late or repeated event: a newer sprint, or this one, is already recorded.
+      if (known !== null && (known > start || (known === start && e.type === 'NON_RENEWING_PURCHASE'))) return [];
+      const update: ProfileUpdate = {
+        is_premium: true,
+        premium_until: new Date(start + SPRINT_DAYS * 86_400_000).toISOString(),
+        plan: 'sprint',
+        sprint_started_at: new Date(start).toISOString(),
+      };
+      return [{ id, update }];
+    }
+    // For a one-time purchase, CANCELLATION means refunded. Only the current sprint is revoked.
+    if (e.type === 'CANCELLATION' || e.type === 'EXPIRATION') {
+      return row.plan === 'sprint' && known === start ? [{ id, update: REVOKED }] : [];
+    }
+    return [];
+  }
+
+  if (e.entitlement_ids && !e.entitlement_ids.includes(ENTITLEMENT)) return [];
+  if (ACTIVE.has(e.type)) {
+    const until = e.expiration_at_ms ? new Date(e.expiration_at_ms).toISOString() : null;
+    return [{ id, update: { is_premium: true, premium_until: until, plan: 'subscription' } }];
+  }
+  if (e.type === 'EXPIRATION') return [{ id, update: REVOKED }];
+  return [];
+}
+
+/** "Restore" on another account moved the purchase there: move the access too, receiver first. */
+function transferUpdates(e: RcEvent, rows: ProfileRow[], now: number) {
+  const until = (r: ProfileRow) => (r.is_premium ? (ms(r.premium_until) ?? Infinity) : 0);
+  const to = uuids(e.transferred_to);
+  const from = rows.filter((r) => uuids(e.transferred_from).includes(r.id) && !to.includes(r.id) && until(r) > now);
+  if (!from.length) return [];
+  const best = from.reduce((a, b) => (until(b) > until(a) ? b : a));
+  const { is_premium, premium_until, plan, sprint_started_at } = best;
+  return [
+    ...rows
+      .filter((r) => to.includes(r.id) && until(r) < until(best))
+      .map((r) => ({ id: r.id, update: { is_premium, premium_until, plan, sprint_started_at } as ProfileUpdate })),
+    ...from.map((r) => ({ id: r.id, update: REVOKED })),
+  ];
+}

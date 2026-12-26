@@ -7,6 +7,7 @@ import { Button, Card, Chip, IconBadge, Screen, Text, tap, type IconName } from 
 import { getPath } from '@/content';
 import { LEGAL_ORDER } from '@/content/legal';
 import { deviceLocale, LOCALE_NAMES, LOCALES, t as tr, useLocaleStore, useT, useLocale } from '@/i18n';
+import { sprintMode } from '@/config/offer';
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { exportMyData } from '@/lib/export';
 import { haptics, useHapticsStore } from '@/lib/haptics';
@@ -90,8 +91,14 @@ export default function Profile() {
 
         <Card style={styles.card}>
           <Text variant="h3">{t('profile.subscription')}</Text>
-          <Text color={colors.textMuted}>{premium.active ? t('profile.premiumActive') : t('profile.freePlan')}</Text>
-          {!premium.active && <Button title={t('common.seePremium')} onPress={() => router.push('/paywall')} />}
+          <Text color={colors.textMuted}>
+            {premium.active
+              ? sprintMode && premium.until
+                ? t('sprint.active', { date: premium.until.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) })
+                : t('profile.premiumActive')
+              : t('profile.freePlan')}
+          </Text>
+          {!premium.active && <Button title={t(sprintMode ? 'interview.seeSprint' : 'common.seePremium')} onPress={() => router.push('/paywall')} />}
         </Card>
 
         <Card style={styles.card}>
