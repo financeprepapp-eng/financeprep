@@ -1,83 +1,55 @@
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { horizonColors, HorizonGlow } from '@/components/HorizonGlow';
-import { FadeIn, Screen, Text, tap } from '@/components/ui';
+import { Sky, useSkyPhase } from '@/components/tower';
+import { Entrance } from '@/components/tower/Entrance';
+import { Button, FadeIn, Text } from '@/components/ui';
 import { useT } from '@/i18n';
-import { radius, spacing } from '@/theme';
+import { SKY, colors, skin, spacing, themed } from '@/theme';
 
-// Clean, dark first screen: real artwork, one line of copy, two clear actions.
+// You stand on the street in front of the tower. The lights go on from the lobby upwards.
 export default function Welcome() {
   const t = useT();
   const { height } = useWindowDimensions();
-  const { top, bottom } = horizonColors();
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
+  const phase = useSkyPhase();
+  const ink = SKY[phase].ink;
+  const small = height < 700;
   return (
-    <Screen
-      glow={false}
-      style={[styles.screen, { backgroundColor: bottom, backgroundImage: `linear-gradient(180deg, ${top} 0%, ${bottom} 70%)` }]}>
-      <StatusBar style="light" />
-      <HorizonGlow height={Math.min(560, height * 0.62)} />
-      <View style={styles.hero}>
-        <FadeIn delay={500} style={styles.brand}>
-          <View style={styles.mark}>
-            <Ionicons name="stats-chart" size={18} color={horizonColors().bottom} />
-          </View>
-          <Text variant="title" color="#FFFFFF" style={styles.wordmark}>
+    <View style={styles.screen}>
+      {focused && <StatusBar style={phase === 'day' ? 'dark' : 'light'} />}
+      <View style={styles.scene}>
+        <Sky phase={phase} cityHeight={height * 0.42} />
+        <View style={[styles.hero, { paddingTop: insets.top + (small ? spacing.lg : spacing.xxl) }]}>
+          <Text variant="display" color={ink} numberOfLines={1} adjustsFontSizeToFit style={small ? styles.wordmarkSmall : styles.wordmark}>
             FinancePrep
           </Text>
-        </FadeIn>
-        <FadeIn delay={650}>
-          <Text color="rgba(255,255,255,0.62)" style={styles.tagline}>
+          <Text color={ink} maxFontSizeMultiplier={1.6}>
             {t('welcome.tagline')}
           </Text>
+        </View>
+        <Entrance floors={height > 960 ? 5 : small ? 3 : 4} small={small} style={styles.tower} />
+      </View>
+      <View style={[styles.street, { paddingBottom: insets.bottom + spacing.lg }]}>
+        <FadeIn delay={500} style={styles.actions}>
+          <Button title={t('welcome.start')} onPress={() => router.push('/onboarding')} />
+          <Button title={t('common.haveAccount')} kind="secondary" onPress={() => router.push('/sign-in')} />
         </FadeIn>
       </View>
-      <FadeIn delay={800} style={styles.actions}>
-        <Pill label={t('welcome.start')} solid onPress={() => router.push('/onboarding')} />
-        <Pill label={t('common.haveAccount')} onPress={() => router.push('/sign-in')} />
-      </FadeIn>
-    </Screen>
+    </View>
   );
 }
 
-function Pill({ label, solid, onPress }: { label: string; solid?: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => {
-        tap();
-        onPress();
-      }}
-      style={({ pressed }) => [
-        styles.pill,
-        solid ? styles.pillSolid : styles.pillGhost,
-        { opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
-      ]}>
-      <Text variant="bodyBold" color={solid ? horizonColors().bottom : '#FFFFFF'}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
-const styles = StyleSheet.create({
-  screen: { padding: spacing.xl, justifyContent: 'space-between' },
-  hero: { flex: 1, justifyContent: 'center', paddingTop: '30%', alignItems: 'center', gap: spacing.md, paddingBottom: spacing.xxl },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  mark: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  wordmark: { letterSpacing: -0.3 },
-  tagline: { textAlign: 'center', maxWidth: 320 },
-  actions: { gap: spacing.sm },
-  pill: { minHeight: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
-  pillSolid: { backgroundColor: '#FFFFFF' },
-  pillGhost: { backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
-});
+const styles = themed(() => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.navy },
+  scene: { flex: 1, overflow: 'hidden' },
+  hero: { paddingHorizontal: spacing.xl, gap: spacing.sm, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  wordmark: { fontSize: 52, lineHeight: 60 },
+  wordmarkSmall: { fontSize: 42, lineHeight: 48 },
+  tower: { flex: 1, minHeight: 0, marginTop: spacing.lg },
+  street: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, backgroundColor: colors.navy, borderTopWidth: 5, borderTopColor: skin.stone },
+  actions: { gap: spacing.md, width: '100%', maxWidth: 512, alignSelf: 'center' },
+}));

@@ -20,19 +20,21 @@ export function ExerciseView({
   exercise,
   locked,
   onChange,
+  onReveal,
 }: {
   exercise: Exercise;
   locked: boolean;
   onChange: (s: AnswerState) => void;
+  onReveal?: (top: number, bottom: number) => void;
 }) {
   switch (exercise.type) {
     case 'mc':
-      return <MultipleChoiceView exercise={exercise} locked={locked} onChange={onChange} />;
+      return <MultipleChoiceView exercise={exercise} locked={locked} onChange={onChange} onReveal={onReveal} />;
     case 'number':
       return <NumberInputView exercise={exercise} locked={locked} onChange={onChange} />;
     case 'match':
       return <MatchPairsView exercise={exercise} locked={locked} onChange={onChange} />;
     case 'order':
-      return <OrderStepsView exercise={exercise} locked={locked} onChange={onChange} />;
+      return <OrderStepsView exercise={exercise} locked={locked} onChange={onChange} onReveal={onReveal} />;
   }
 }

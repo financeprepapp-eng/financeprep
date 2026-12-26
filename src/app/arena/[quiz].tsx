@@ -9,7 +9,8 @@ import { Alert, AppState, BackHandler, Platform, Pressable, ScrollView, StyleShe
 import { ArenaErrorCard, ArenaHeader, QUIZ_ICON, quizColor } from '@/components/arena';
 import { Confetti, CountUp } from '@/components/effects';
 import { AnimatedTile } from '@/components/exercises/MultipleChoiceView';
-import { pressedTile, tileBase, tileState, tileText, type TileState } from '@/components/exercises/tile';
+import { tileBase, tileState, tileText, type TileState } from '@/components/exercises/tile';
+import { FloorDisplay } from '@/components/tower';
 import { Button, Card, FadeIn, IconBadge, ProgressBar, Screen, Text, tap, type IconName } from '@/components/ui';
 import { FLAGS } from '@/config/flags';
 import { useT, type MessageKey } from '@/i18n';
@@ -17,7 +18,7 @@ import { ArenaError, getArena, getBoard, nextQuestion, sendChoice, startQuiz, up
 import { beatenPercent, isArenaQuiz, QUESTION_COUNT, QUESTION_MS, type ArenaQuiz } from '@/lib/arenaUi';
 import { haptics } from '@/lib/haptics';
 import { playSound } from '@/lib/sounds';
-import { colors, spacing, themed } from '@/theme';
+import { colors, ink, spacing, themed } from '@/theme';
 
 type Open = Extract<ArenaQuestion, { done: false }>;
 
@@ -201,7 +202,7 @@ function Rules({ quiz, busy, onStart, error }: { quiz: ArenaQuiz; busy: boolean;
         <Card style={styles.rules}>
           {RULES.map((r) => (
             <View key={r.key} style={styles.rule}>
-              <Ionicons name={r.icon} size={22} color={color} />
+              <Ionicons name={r.icon} size={22} color={ink(color)} />
               <Text style={styles.flex}>{t(r.key, { n: QUESTION_COUNT, s: QUESTION_MS / 1000 })}</Text>
             </View>
           ))}
@@ -209,7 +210,7 @@ function Rules({ quiz, busy, onStart, error }: { quiz: ArenaQuiz; busy: boolean;
         {error}
       </ScrollView>
       <View style={styles.footer}>
-        <Button title={t('arena.start')} color={color} loading={busy} onPress={onStart} />
+        <Button title={t('arena.start')} loading={busy} onPress={onStart} />
       </View>
     </>
   );
@@ -278,11 +279,9 @@ function Question({
         </View>
         <View style={styles.timer} accessible accessibilityLabel={t('arena.secondsLeft', { s: seconds })}>
           <View style={styles.flex}>
-            <ProgressBar value={left / QUESTION_MS} color={hurry ? colors.danger : color} height={10} />
+            <ProgressBar value={left / QUESTION_MS} color={hurry ? colors.danger : ink(color)} height={10} />
           </View>
-          <Text variant="h3" color={hurry ? colors.danger : colors.text} style={styles.seconds}>
-            {seconds}
-          </Text>
+          <FloorDisplay value={seconds} />
         </View>
 
         {/* Selectable text would make copying into a chat easier, so it stays plain. */}
@@ -311,7 +310,7 @@ function Question({
                     tap();
                     pick(i);
                   }}
-                  style={({ pressed }) => [tileBase, tileState[state], pressed && pressedTile]}>
+                  style={({ pressed }) => [tileBase, tileState[state], pressed && styles.pressed]}>
                   <Text variant="bodyBold" color={tileText[state]} selectable={false}>
                     {opt}
                   </Text>
@@ -330,7 +329,7 @@ function Question({
               {`  ${answer.points > 0 ? '+' : ''}${answer.points || '±0'}`}
             </Text>
             <Text variant="small">{answer.why}</Text>
-            <Button title={t(answer.done ? 'arena.seeResult' : 'arena.next')} color={color} loading={busy} onPress={onNext} />
+            <Button title={t(answer.done ? 'arena.seeResult' : 'arena.next')} loading={busy} onPress={onNext} />
           </FadeIn>
         ) : (
           <Button title={t('arena.skip')} kind="ghost" disabled={locked} onPress={() => pick(null)} />
@@ -423,7 +422,7 @@ const styles = themed(() => StyleSheet.create({
   footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   timer: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  seconds: { width: 32, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  pressed: { opacity: 0.84 },
   options: { gap: spacing.md },
   feedback: { gap: spacing.sm },
   place: { alignItems: 'center', gap: spacing.xs },

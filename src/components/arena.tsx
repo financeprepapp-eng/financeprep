@@ -116,7 +116,7 @@ export function ProofSheet({ name, onClose }: { name: string; onClose: () => voi
             <ActivityIndicator color={colors.primary} style={styles.loading} />
           ) : (
             <>
-              <ArenaBanner item={proof.item} style={styles.sheetBanner} />
+              <ArenaBanner item={proof.item} />
               <View style={styles.proofHead}>
                 <Ionicons name="shield-checkmark" size={24} color={colors.success} />
                 <Text variant="h3" style={styles.flex}>
@@ -222,12 +222,11 @@ const styles = themed(() => StyleSheet.create({
   face: { alignItems: 'center', overflow: 'hidden', backgroundColor: colors.primarySoft },
   figure: { position: 'absolute' },
   crown: { position: 'absolute', textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } },
-  banner: { width: '100%', aspectRatio: 2, borderRadius: radius.lg, backgroundColor: '#0B0A0D' },
-  tag: { alignSelf: 'flex-start', paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill },
+  banner: { width: '100%', aspectRatio: 2, borderRadius: radius.sm, backgroundColor: '#0B0A0D' },
+  tag: { alignSelf: 'flex-start', paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.sm },
   bold: { fontWeight: '800' },
   backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg, backgroundColor: 'rgba(5,10,25,0.72)' },
   sheet: { width: '100%', maxWidth: 400, gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface },
-  sheetBanner: { borderRadius: radius.md },
   loading: { marginVertical: spacing.xl },
   proofHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   proofRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },

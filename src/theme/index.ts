@@ -1,5 +1,5 @@
-// Design tokens. Calm, professional look (see vault 03-Design): muted accents, flat surfaces,
-// thin borders, restrained type weights. Two palettes, light and dark, chosen in Profile.
+// Design tokens of the tower look. The rules are in DESIGN.md. Light, dark and the color theme
+// are chosen in Profile.
 //
 // How theming works: `colors` is a live palette. `applyScheme()` swaps its values in place and
 // the root layout remounts the tree, so every render reads the new values. Module-level styles
@@ -7,9 +7,10 @@
 import { Platform, type ViewStyle } from 'react-native';
 
 import { contrast, ink as darkInk } from './contrast';
-import { DEFAULT_PALETTE, PALETTES, type Area, type PaletteId } from './palettes';
+import { DEFAULT_PALETTE, PALETTES, type Area, type PaletteId, type Skin } from './palettes';
 
-export { AREAS, PALETTE_IDS, PALETTES, type Area, type PaletteId } from './palettes';
+export { AREAS, PALETTE_IDS, PALETTES, type Area, type PaletteId, type Skin } from './palettes';
+export * from './tower';
 
 export type Scheme = 'light' | 'dark';
 
@@ -25,9 +26,10 @@ const light = {
   primary: '#2A5BD7',
   primaryDark: '#1D449F',
   primarySoft: '#EAF0FC',
+  cta: '#2A5BD7',
   navy: '#0E1A2E',
   navySoft: '#1F304D',
-  success: '#1E8E5A',
+  success: '#1A7F4F',
   successDark: '#166B44',
   successSoft: '#E7F5EE',
   danger: '#D0453F',
@@ -61,6 +63,7 @@ const dark: Palette = {
   primary: '#5A8BEF',
   primaryDark: '#A3BEF7',
   primarySoft: '#15233D',
+  cta: '#2A5BD7',
   navy: '#0F1A2C',
   navySoft: '#2A3B58',
   success: '#3DBE81',
@@ -87,6 +90,9 @@ const build = (s: Scheme, p: PaletteId): Palette => ({ ...(s === 'dark' ? dark :
 /** Live palette. Read it during render or inside `themed()`, never copy values at module load. */
 export const colors: Palette = build('light', DEFAULT_PALETTE);
 
+/** Building materials of the current color theme. Live like `colors`. */
+export const skin: Skin = { ...PALETTES[DEFAULT_PALETTE].skin };
+
 /** Current scheme and color theme, outside React. */
 export let scheme: Scheme = 'light';
 export let palette: PaletteId = DEFAULT_PALETTE;
@@ -99,6 +105,7 @@ export function applyTheme(next: Scheme, nextPalette: PaletteId = palette): bool
   palette = PALETTES[nextPalette] ? nextPalette : DEFAULT_PALETTE;
   Object.assign(colors, build(scheme, palette));
   Object.assign(pathColors, PALETTES[palette].paths);
+  Object.assign(skin, PALETTES[palette].skin);
   version++;
   return true;
 }
@@ -187,7 +194,7 @@ export function ink(hex: string, bg?: string): string {
 }
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 6, md: 10, lg: 12, xl: 16, pill: 999 } as const;
+export const radius = { sm: 4, md: 6, lg: 8, xl: 10, pill: 999 } as const;
 
 // Type ramp aligned with Apple's iOS text styles (HIG > Typography): Large Title 34,
 // Title 1 28, Title 2 22, Title 3 20, Headline/Body 17, Subheadline 15, Caption 12.

@@ -1,5 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { AgreeNotice } from '@/components/LegalLinks';
 import { Button, Text } from '@/components/ui';
@@ -46,23 +47,17 @@ export function AuthForm({
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.form}>
-      <TextInput
-        style={styles.input}
-        placeholder={t('common.email')}
-        accessibilityLabel={t('common.email')}
-        placeholderTextColor={colors.textMuted}
+    <View style={styles.form}>
+      <Field
+        label={t('common.email')}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
         value={email}
         onChangeText={setEmail}
       />
-      <TextInput
-        style={styles.input}
-        placeholder={t('auth.password')}
-        accessibilityLabel={t('auth.password')}
-        placeholderTextColor={colors.textMuted}
+      <Field
+        label={t('auth.password')}
         secureTextEntry
         autoComplete={signUp ? 'new-password' : 'password'}
         value={password}
@@ -70,12 +65,9 @@ export function AuthForm({
       />
       {signUp && (
         <View style={styles.extra}>
-          <TextInput
-            style={styles.input}
-            placeholder={t('auth.birthYear')}
-            accessibilityLabel={t('auth.birthYear')}
+          <Field
+        label={t('auth.birthYear')}
             accessibilityHint={t('auth.birthYearHint')}
-            placeholderTextColor={colors.textMuted}
             keyboardType="number-pad"
             maxLength={4}
             editable={!tooYoung}
@@ -87,15 +79,17 @@ export function AuthForm({
               if (a !== null && a < MIN_ACCOUNT_AGE) setTooYoung(true);
             }}
           />
-          <Text variant="caption" color={tooYoung ? colors.danger : colors.textMuted}>
-            {tooYoung ? t('auth.tooYoung', { age: MIN_ACCOUNT_AGE }) : t('auth.birthYearHint')}
-          </Text>
+          {tooYoung ? (
+            <Notice text={t('auth.tooYoung', { age: MIN_ACCOUNT_AGE })} error />
+          ) : (
+            <Text variant="caption" color={colors.textMuted}>
+              {t('auth.birthYearHint')}
+            </Text>
+          )}
         </View>
       )}
       {message && (
-        <Text variant="small" color={message.error ? colors.danger : colors.success}>
-          {message.text}
-        </Text>
+        <Notice text={message.text} error={message.error} />
       )}
       <Button
         title={submitLabel}
@@ -105,21 +99,73 @@ export function AuthForm({
       />
       {signUp && <AgreeNotice />}
       <View style={styles.extra}>{children}</View>
-    </KeyboardAvoidingView>
+    </View>
+  );
+}
+
+/** Form field with its name above it, so the name stays readable while typing. */
+export function Field({ label, onFocus, onBlur, ...props }: TextInputProps & { label: string }) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <View style={styles.field}>
+      <Text variant="small" accessible={false} style={styles.fieldLabel}>
+        {label}
+      </Text>
+      <TextInput
+        accessibilityLabel={label}
+        {...props}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
+        style={[styles.input, focused && styles.inputOn, props.editable === false && styles.inputOff]}
+      />
+    </View>
+  );
+}
+
+/** Result of an account action: words and an icon, not only a color. */
+export function Notice({ text, error }: { text: string; error: boolean }) {
+  return (
+    <View accessible accessibilityLiveRegion="polite" accessibilityLabel={text} style={[styles.notice, error && styles.noticeError]}>
+      <Ionicons name={error ? 'alert-circle' : 'checkmark-circle'} size={22} color={error ? colors.dangerDark : colors.successDark} />
+      <Text variant="small" color={error ? colors.dangerDark : colors.successDark} style={styles.flex}>
+        {text}
+      </Text>
+    </View>
   );
 }
 
 const styles = themed(() => StyleSheet.create({
-  form: { gap: spacing.md },
+  flex: { flex: 1 },
+  form: { gap: spacing.lg },
+  field: { gap: spacing.xs },
+  fieldLabel: { fontWeight: '600' },
   input: {
     minHeight: 52,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: colors.textMuted,
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.lg,
-    fontSize: 16,
+    fontSize: 17,
     color: colors.text,
   },
+  inputOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  inputOff: { opacity: 0.6 },
   extra: { gap: spacing.sm },
+  notice: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: colors.success,
+    backgroundColor: colors.successSoft,
+  },
+  noticeError: { borderColor: colors.danger, backgroundColor: colors.dangerSoft },
 }));

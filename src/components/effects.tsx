@@ -1,20 +1,21 @@
-// Celebration effects: confetti, sparkle burst, count-up numbers, glow pulse.
+// Celebration effects: confetti, sparkle burst, count-up numbers, soft disc.
 // All use RN Animated with the native driver where possible and do nothing fancy when
 // the OS reduce-motion setting is on (static end state, no particles).
-import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { nativeDriver } from '@/components/ui';
 import { useReducedMotion } from '@/lib/motion';
-import { colors } from '@/theme';
+import { LAMP, PLANT, WALLS, colors, skin } from '@/theme';
 
-const confettiColors = () => [colors.primary, colors.glowA, colors.glowB, colors.streak, colors.gold, colors.success];
+/** Paper from the building: lamp light, room walls, brass and the main button color. */
+const confettiColors = () => [colors.cta, LAMP, WALLS[2], skin.stone, PLANT.leaf, WALLS[3]];
 
 /** One-shot confetti burst from the top centre of its parent. Fills the parent, ignores touches. */
 export function Confetti({ count = 36, delay = 150 }: { count?: number; delay?: number }) {
   const reduced = useReducedMotion();
   const { width, height } = useWindowDimensions();
-  const t = useRef(new Animated.Value(0)).current;
+  const [t] = useState(() => new Animated.Value(0));
   const pieces = useMemo(
     () => {
       const CONFETTI_COLORS = confettiColors();
@@ -29,7 +30,7 @@ export function Confetti({ count = 36, delay = 150 }: { count?: number; delay?: 
           color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
           w: 6 + Math.random() * 5,
           h: 10 + Math.random() * 8,
-          round: Math.random() > 0.7,
+          round: Math.random() > 0.85,
         };
       });
     },
@@ -60,7 +61,7 @@ export function Confetti({ count = 36, delay = 150 }: { count?: number; delay?: 
                 left: width / 2 - p.w / 2,
                 width: p.w,
                 height: p.round ? p.w : p.h,
-                borderRadius: p.round ? p.w / 2 : 2,
+                borderRadius: p.round ? p.w / 2 : 1,
                 backgroundColor: p.color,
                 opacity,
                 transform: [{ translateX }, { translateY }, { rotate }],
@@ -73,23 +74,23 @@ export function Confetti({ count = 36, delay = 150 }: { count?: number; delay?: 
   );
 }
 
-/** Ring of small dots that bursts out from the centre of its children (e.g. a correct-answer icon). */
+/** Ring of small paper squares that bursts out from the centre of its children (e.g. a correct-answer icon). */
 export function SparkleBurst({ children, color = colors.success, play = true }: { children: ReactNode; color?: string; play?: boolean }) {
   const reduced = useReducedMotion();
-  const t = useRef(new Animated.Value(0)).current;
+  const [t] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduced || !play) return;
     t.setValue(0);
     Animated.timing(t, { toValue: 1, duration: 650, delay: 150, easing: Easing.out(Easing.cubic), useNativeDriver: nativeDriver }).start();
   }, [reduced, play, t]);
-  const dots = 8;
+  const dots = 6;
   return (
     <View style={styles.burstWrap}>
       {!reduced &&
         play &&
         Array.from({ length: dots }, (_, i) => {
           const a = (i / dots) * Math.PI * 2;
-          const r = i % 2 ? 26 : 34;
+          const r = i % 2 ? 24 : 29;
           return (
             <Animated.View
               key={i}
@@ -102,7 +103,7 @@ export function SparkleBurst({ children, color = colors.success, play = true }: 
                   transform: [
                     { translateX: t.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(a) * r] }) },
                     { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(a) * r] }) },
-                    { scale: t.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0.4, 1.1, 0.3] }) },
+                    { scale: t.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0.4, 1, 0.4] }) },
                   ],
                 },
               ]}
@@ -149,20 +150,16 @@ export function CountUp({
   return <>{render(`${prefix}${shown}${suffix}`)}</>;
 }
 
-/** Soft breathing glow behind its children (e.g. a trophy). */
+/** Flat, quiet disc behind its children. Opens once and then stays still. */
 export function GlowPulse({ children, color, size, style }: { children: ReactNode; color: string; size: number; style?: StyleProp<ViewStyle> }) {
   const reduced = useReducedMotion();
-  const t = useRef(new Animated.Value(0)).current;
+  const [t] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    if (reduced) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(t, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: nativeDriver }),
-        Animated.timing(t, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: nativeDriver }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
+    if (reduced) {
+      t.setValue(1);
+      return;
+    }
+    Animated.timing(t, { toValue: 1, duration: 500, easing: Easing.out(Easing.cubic), useNativeDriver: nativeDriver }).start();
   }, [reduced, t]);
   return (
     <View style={[styles.glowWrap, { width: size, height: size }, style]}>
@@ -175,8 +172,8 @@ export function GlowPulse({ children, color, size, style }: { children: ReactNod
             height: size,
             borderRadius: size / 2,
             backgroundColor: color,
-            opacity: t.interpolate({ inputRange: [0, 1], outputRange: [0.18, 0.32] }),
-            transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.08] }) }],
+            opacity: t.interpolate({ inputRange: [0, 1], outputRange: [0, 0.2] }),
+            transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }],
           },
         ]}
       />
@@ -188,7 +185,7 @@ export function GlowPulse({ children, color, size, style }: { children: ReactNod
 const styles = StyleSheet.create({
   piece: { position: 'absolute', top: '22%' },
   burstWrap: { alignItems: 'center', justifyContent: 'center' },
-  dot: { position: 'absolute', width: 6, height: 6, borderRadius: 3 },
+  dot: { position: 'absolute', width: 6, height: 6, borderRadius: 1 },
   glowWrap: { alignItems: 'center', justifyContent: 'center' },
   glow: { position: 'absolute' },
 });
