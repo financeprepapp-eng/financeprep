@@ -13,7 +13,7 @@ function jwtRole(token) {
 }
 
 const problems = [];
-if (!url.startsWith('https://')) problems.push('EXPO_PUBLIC_SUPABASE_URL is missing or not https (see eas.json).');
+if (!url.startsWith('https://')) problems.push('EXPO_PUBLIC_SUPABASE_URL is missing or not https. Set it with "eas env:set", see docs/TestFlight.md.');
 if (!key) problems.push('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY is missing. Set it with "eas env:set", see docs/TestFlight.md.');
 if (key.startsWith('sb_secret_') || jwtRole(key) === 'service_role') {
   problems.push('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY holds a secret key. Use the publishable key and rotate the secret one.');

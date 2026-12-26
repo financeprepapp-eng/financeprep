@@ -25,13 +25,14 @@ npx eas-cli@latest init
 
 `init` schreibt die Projekt-ID in `app.json`. Diese Änderung committen.
 
-- [ ] Supabase-Schlüssel hinterlegen. Ohne ihn stoppt der Build absichtlich, sonst würde die App beim Start abstürzen. Den **publishable** key (nie den secret key) aus [Supabase > API Keys](https://supabase.com/dashboard/project/cfinuqlkpcamomwruxkk/settings/api-keys) einsetzen:
+- [ ] Supabase-Werte hinterlegen (`.env` wird nicht hochgeladen). Ohne sie stoppt der Build absichtlich, sonst würde die App beim Start abstürzen. Den **publishable** key (nie den secret key) aus [Supabase > API Keys](https://supabase.com/dashboard/project/cfinuqlkpcamomwruxkk/settings/api-keys) einsetzen:
 
 ```bash
+npx eas-cli@latest env:set production --name EXPO_PUBLIC_SUPABASE_URL --value "https://cfinuqlkpcamomwruxkk.supabase.co" --visibility plaintext
 npx eas-cli@latest env:set production --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value "HIER_EINSETZEN" --visibility plaintext
 ```
 
-- [ ] Sobald RevenueCat eingerichtet ist (für den Paywall-Test), genauso den öffentlichen iOS-Schlüssel setzen: `--name EXPO_PUBLIC_REVENUECAT_IOS_KEY`. Der erste Build geht auch ohne.
+- [ ] Sobald RevenueCat eingerichtet ist (für den Paywall-Test), genauso den öffentlichen iOS-Schlüssel setzen: `--name EXPO_PUBLIC_REVENUECAT_IOS_KEY`. Er beginnt mit `appl_`; ein `test_`-Schlüssel wird im Build ignoriert. Der erste Build geht auch ohne.
 
 ## 3. Bauen und hochladen
 

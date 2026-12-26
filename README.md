@@ -68,4 +68,4 @@ Limits (in `index.ts`): 8 answers per interview, 1 interview per month on free, 
 npx eas-cli@latest build --platform ios --profile testflight --auto-submit
 ```
 
-Every build needs `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as an EAS environment variable; `scripts/check-build-env.mjs` stops the build without it. Full steps (German): [docs/TestFlight.md](docs/TestFlight.md).
+Every build needs `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as EAS environment variables; `scripts/check-build-env.mjs` stops the build without them. Full steps (German): [docs/TestFlight.md](docs/TestFlight.md).
