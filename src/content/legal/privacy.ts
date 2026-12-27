@@ -24,6 +24,7 @@ export const privacy: LegalDoc = {
       body: [
         '- You can use the app without an account. Then your progress stays on your device and is not sent to us.',
         '- With an account we store your email address, your learning progress and your AI mock interviews.',
+        '- If you join the waitlist on our website, we store your email address to tell you about the launch.',
         '- We do not show ads, do not use analytics or tracking tools, do not record your screen and do not sell your data.',
         '- You can download a copy of your data and delete your account at any time in the app (Profile).',
       ],
@@ -53,8 +54,17 @@ export const privacy: LegalDoc = {
       ],
     },
     {
+      heading: 'Waitlist on our website',
+      body: [
+        `If you join the waitlist, we store your email address, the language of the page, the date and time, and the version of the consent text you agreed to. You must be at least ${MIN_ACCOUNT_AGE} years old. We use the address only to email you about the launch of FinancePrep.`,
+        `You can withdraw your consent at any time: use the unsubscribe link in the email or write to ${BUSINESS.email}. We then delete your entry. All other entries are deleted once the launch emails have been sent.`,
+        'To stop spam, we also store the IP address of each sign-up attempt, separately from your email address. It is used only to count attempts within one hour and is deleted automatically with the next sign-up attempt after that hour.',
+      ],
+    },
+    {
       heading: 'Why we process it (legal basis)',
       body: [
+        '- To email you about the launch if you joined the waitlist (your consent, GDPR Art. 6(1)(a)).',
         '- To provide the app, save your progress across devices and run AI mock interviews (performance of our contract with you, GDPR Art. 6(1)(b)).',
         '- To prevent abuse, keep the service secure and control AI costs (legitimate interest, GDPR Art. 6(1)(f)).',
         '- To keep purchase records where the law requires it (legal obligation, GDPR Art. 6(1)(c)).',
@@ -65,7 +75,7 @@ export const privacy: LegalDoc = {
       heading: 'Service providers',
       body: [
         'We use the following providers, who process data on our behalf under data processing agreements:',
-        `- Supabase (database, login, server functions, sign-up and password emails). Data region: ${BUSINESS.dataRegion}.`,
+        `- Supabase (database, waitlist, login, server functions, sign-up and password emails). Data region: ${BUSINESS.dataRegion}.`,
         '- Anthropic (Claude AI model), USA: receives your interview messages to generate replies and feedback. Under Anthropic\'s commercial terms, API data is not used to train its models.',
         '- RevenueCat, USA: manages in-app purchases. It receives an anonymous app user ID (your account ID when signed in), purchase receipts and basic device data.',
         '- Apple (App Store) and Google (Google Play): distribute the app and process payments under their own privacy policies.',

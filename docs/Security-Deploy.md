@@ -11,7 +11,7 @@ Befehle im Projektordner ausführen. `<ref>` ist die Projekt-ID aus dem Supabase
 - [ ] Vorschau, was eingespielt wird: `npx supabase db push --dry-run`
 - [ ] Einspielen: `npx supabase db push`
 
-Neu sind fünf Dateien in `supabase/migrations/` (alle `20261226…`): atomare KI-Limits, gelöschte Konten, Alter und Zeilenlimit, Abo-Reihenfolge, Arena. Falls noch keine Migration live ist, spielt der Befehl alle neun der Reihe nach ein.
+Neu sind sechs Dateien in `supabase/migrations/` (`20261226…` und `20261227…`): atomare KI-Limits, gelöschte Konten, Alter und Zeilenlimit, Abo-Reihenfolge, Arena, Warteliste ([Waitlist.md](Waitlist.md)). Falls noch keine Migration live ist, spielt der Befehl alle zehn der Reihe nach ein.
 
 ## 2. Geheimnisse (Secrets)
 
