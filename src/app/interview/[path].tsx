@@ -74,7 +74,8 @@ function InterviewChat() {
       .then(() => startInterview(path, locale))
       .then((r) => {
         setSessionId(r.sessionId ?? null);
-        if (r.reply) setMessages([{ role: 'assistant', content: r.reply }]);
+        if (r.messages?.length) setMessages(r.messages);
+        else if (r.reply) setMessages([{ role: 'assistant', content: r.reply }]);
         setTurnsLeft(r.turnsLeft ?? null);
       })
       .catch((e) => fail(e, 'start'))
@@ -111,6 +112,11 @@ function InterviewChat() {
       // The server stores an answer only once the interviewer has replied (or grades what it
       // has), so the same text can be sent again: take the panel back and refill the field.
       setMessages((m) => m.slice(0, -1));
+      // The answer did arrive and the interview was graded, only the response got lost: show the result.
+      if (e instanceof RecruiterError && e.code === 'finished') {
+        const r = await finishInterview(sessionId, locale).catch(() => null);
+        if (r?.feedback) return setFeedback(r.feedback);
+      }
       setInput((typed) => (typed.trim() ? `${text}\n${typed}` : text));
       fail(e, 'send');
     } finally {

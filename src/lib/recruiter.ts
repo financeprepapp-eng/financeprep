@@ -22,6 +22,8 @@ export type Feedback = {
 
 export type RecruiterResponse = {
   sessionId?: string;
+  /** An open interview was picked up again: everything said so far. */
+  messages?: { role: 'user' | 'assistant'; content: string }[];
   reply?: string;
   turnsLeft?: number;
   /** Mocks the plan still allows after this one. */
@@ -70,6 +72,8 @@ export async function finishedMocks(path: PathId): Promise<MockSummary[]> {
     .select('id, path, mock_number, score, feedback, ended_at')
     .eq('path', path)
     .eq('status', 'finished')
+    // Interviews closed without a result (abandoned) have no score and are not shown.
+    .not('score', 'is', null)
     .order('created_at');
   if (error) throw error;
   return (data ?? []).map((r) => ({
