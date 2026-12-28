@@ -25,7 +25,7 @@ export const BUSINESS = {
 export const MIN_ACCOUNT_AGE = 16;
 
 /** Date shown as "Last updated" on every legal text. */
-export const LEGAL_UPDATED = '2026-12-05';
+export const LEGAL_UPDATED = '2026-12-27';
 
 /** Public web addresses of the legal pages, for store listings. Fill in once the website has a domain. */
 export const LEGAL_URLS = {

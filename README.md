@@ -43,6 +43,10 @@ Email links (sign-up confirmation, password reset) open the app at `auth/callbac
 
 Never put the `service_role` key in the app or in `.env`. It is only used inside Edge Functions as a Supabase secret.
 
+## Website and waitlist
+
+`website/src/` holds the page (English text, `translations.json` for the other languages), `website/static/` images and fonts. `npm run build:website` writes the finished site with the legal pages to `website/dist/`. The waitlist form uses the two `EXPO_PUBLIC_SUPABASE_*` values from `.env`; without the key it stays a preview that stores nothing. Going live and exporting the emails (German): [docs/Waitlist.md](docs/Waitlist.md).
+
 ## AI recruiter (Edge Function)
 
 `supabase/functions/recruiter` runs the mock interviews on Claude Sonnet 5.5 and logs tokens and cost to `ai_usage`.
