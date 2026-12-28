@@ -260,8 +260,40 @@ async function saveMessage(session: Session, userId: string, role: 'user' | 'ass
   must(await admin.from('interview_messages').insert({ session_id: session.id, user_id: userId, role, content }).select('id'));
 }
 
+/**
+ * The user's open interview on this path, if any. A mock is counted when it starts, and the app
+ * only knows the session while its screen is open: without this, closing the screen (or a lost
+ * start response) used up the mock and left no way back to it.
+ */
+async function openSession(userId: string, path: PathId) {
+  const session = must(
+    await admin
+      .from('interview_sessions')
+      .select('id, path, mock_number')
+      .eq('user_id', userId)
+      .eq('engine', 'v1')
+      .eq('path', path)
+      .eq('status', 'active')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+  ) as Session | null;
+  if (!session) return null;
+  const messages = (must(
+    await admin.from('interview_messages').select('role, content').eq('session_id', session.id).order('id')
+  ) ?? []) as { role: 'user' | 'assistant'; content: string }[];
+  // A session without its first question is being started by a parallel request, or is about to be discarded.
+  if (!messages.some((m) => m.role === 'assistant')) return null;
+  return { session, messages };
+}
+
 async function start(userId: string, hash: string | null, path: PathId, language: string) {
   const q = await quota(userId);
+  const open = await openSession(userId, path);
+  if (open) {
+    const answered = open.messages.filter((m) => m.role === 'user').length;
+    return json({ sessionId: open.session.id, resumed: true, messages: open.messages, turnsLeft: Math.max(0, MAX_USER_TURNS - answered) });
+  }
   // Quota check and insert are one locked step in the database: parallel starts cannot all pass.
   const r = first(
     must(
@@ -315,7 +347,7 @@ async function exclusive(sessionId: string, userId: string, work: () => Promise<
 async function reply(userId: string, sessionId: string, message: string, language: string) {
   // Read again now that the session is ours: a parallel request may have finished it.
   const session = await loadSession(sessionId, userId);
-  if (session.status !== 'active') return json({ error: 'This interview is finished.' }, 409);
+  if (session.status !== 'active') return json({ error: 'This interview is finished.', code: 'finished' }, 409);
   const before = await userTurns(session.id);
   // All answers are in (an earlier feedback call failed): no further answer, grade what is there.
   if (before >= MAX_USER_TURNS) return json({ feedback: await finish(userId, session, language) });
@@ -388,7 +420,7 @@ async function handle(req: Request): Promise<Response> {
       const message = sanitizeCandidateMessage(body.message);
       if (!message) return json({ error: 'Empty message' }, 400);
       const seen = await loadSession(sessionId, user.id);
-      if (seen.status !== 'active') return json({ error: 'This interview is finished.' }, 409);
+      if (seen.status !== 'active') return json({ error: 'This interview is finished.', code: 'finished' }, 409);
       return await exclusive(sessionId, user.id, () => reply(user.id, sessionId, message, language));
     }
 

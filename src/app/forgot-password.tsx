@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { Field, Notice } from '@/components/AuthForm';
@@ -6,6 +5,7 @@ import { ReceptionScreen } from '@/components/tower/Reception';
 import { Button, Text } from '@/components/ui';
 import { useT } from '@/i18n';
 import { resetPassword } from '@/lib/auth';
+import { goBack } from '@/lib/nav';
 import { colors } from '@/theme';
 
 export default function ForgotPassword() {
@@ -42,7 +42,7 @@ export default function ForgotPassword() {
       />
       {message && <Notice text={message.text} error={message.error} />}
       <Button title={t('auth.sendLink')} loading={busy} disabled={!email.includes('@')} onPress={send} />
-      <Button title={t('common.back')} kind="ghost" onPress={() => router.back()} />
+      <Button title={t('common.back')} kind="ghost" onPress={() => goBack('/sign-in')} />
     </ReceptionScreen>
   );
 }

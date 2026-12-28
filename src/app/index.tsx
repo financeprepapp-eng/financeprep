@@ -7,9 +7,11 @@ export default function Index() {
   const { session } = useAuth();
   const onboarded = useProgress((s) => s.onboarded);
   const guest = useProgress((s) => s.guest);
+  const known = useProgress((s) => !!s.ownerId && !s.signedOut);
 
   if (!onboarded && !session) return <Redirect href="/welcome" />;
   if (!onboarded) return <Redirect href="/onboarding" />;
-  if (!session && !guest) return <Redirect href="/sign-up" />;
+  // A device that belongs to an account stays in the app while the session is still loading (offline start).
+  if (!session && !guest && !known) return <Redirect href="/sign-up" />;
   return <Redirect href="/learn" />;
 }

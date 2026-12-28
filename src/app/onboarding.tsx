@@ -18,6 +18,7 @@ import { diagnosticFor, foundationLessonIds } from '@/content/diagnostic';
 import { useLocale, useT, type MessageKey } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { dayKey } from '@/lib/date';
+import { replaceAll } from '@/lib/nav';
 import { shuffle } from '@/lib/shuffle';
 import { playSound } from '@/lib/sounds';
 import { buildPlan, diagnosticSkips, pathOrder, useProgress, type Goal, type Level } from '@/store/progress';
@@ -164,7 +165,7 @@ export default function Onboarding() {
     savePlan(path, { goal, level, branch, background, dailyLessons, reminder: null, skipFoundations });
     if (!session) setGuest(true);
     const first = plan[0]?.lessons[0] ?? firstLesson(path, { skipFoundations, known });
-    router.replace({ pathname: '/lesson/[id]', params: { id: first, onboarding: '1' } });
+    replaceAll({ pathname: '/lesson/[id]', params: { id: first, onboarding: '1' } });
   };
 
   const back = () => {
@@ -271,7 +272,7 @@ export default function Onboarding() {
 
         {step === 'level' && (
           <>
-            <Text color={colors.textMuted}>{t('onb.level.subtitle')}</Text>
+            {items.length > 0 && <Text color={colors.textMuted}>{t('onb.level.subtitle', { n: items.length })}</Text>}
             {LEVELS.map((l, i) => (
               <Choice key={l.id} index={i} on={level === l.id} onPress={pick(() => setLevel(l.id))}>
                 <View style={styles.floors}>
@@ -438,7 +439,16 @@ export default function Onboarding() {
           onPress={next}
         />
         {step === 'diagnostic' && !checked && (
-          <Button title={t('onb.skip')} kind="ghost" color={colors.textMuted} onPress={nextQuestion} />
+          <Button
+            title={t('onb.skip')}
+            kind="ghost"
+            color={colors.textMuted}
+            onPress={() => {
+              // A skipped question counts as not answered, also when an option was tapped first.
+              setAnswers((a) => a.map((x, j) => (j === pq ? null : x)));
+              nextQuestion();
+            }}
+          />
         )}
         </View>
       </View>

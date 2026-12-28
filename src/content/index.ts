@@ -116,6 +116,8 @@ export type PathOptions = {
   skipFoundations?: boolean;
   /** Lessons the learner knows from an earlier career: optional, and they never block what follows. */
   known?: ReadonlySet<string>;
+  /** Role picked in onboarding: its branch comes first once the core is done. */
+  branch?: string | null;
 };
 
 export function sectionsFor(
@@ -170,7 +172,8 @@ export function isUnlocked(section: Section, lessonId: string, done: (id: string
 
 /** Next lesson to do in a path, or null when everything is done. */
 export function nextLesson(pathId: PathId, done: (id: string) => boolean, opts: PathOptions = {}): string | null {
-  const { trunk, branches } = sectionsFor(pathId, 'en', opts);
+  const { trunk, branches: all } = sectionsFor(pathId, 'en', opts);
+  const branches = [...all.filter((b) => b.key === opts.branch), ...all.filter((b) => b.key !== opts.branch)];
   // With foundations skipped, start at the path core rather than the first foundations lesson.
   const sections = opts.skipFoundations ? [trunk[1], ...branches, trunk[0]] : [...trunk, ...branches];
   const open = sections.flatMap((s) => lessonIds(s.units).filter((id) => !done(id) && isUnlocked(s, id, done, opts.known)));

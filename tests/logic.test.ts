@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 
 import { finishesUnit, firstLesson, getLesson, isUnlocked, nextLesson, pathProgress, sectionsFor } from '../src/content';
 import { daysBetween } from '../src/lib/date';
-import { isNumberCorrect, parseNumber } from '../src/lib/grading';
+import { isNumberCorrect, isTypedCorrect, parseNumber } from '../src/lib/grading';
 import {
   applyFreezes,
   dailyGoalXp,
@@ -116,7 +116,8 @@ describe('number grading', () => {
     assert.equal(parseNumber('1.5', true), 1.5);
     assert.equal(parseNumber('1 210', true), 1210);
     assert.equal(parseNumber("1'210", true), 1210);
-    assert.equal(parseNumber('1,5'), 15);
+    assert.equal(parseNumber('1,5'), 1.5);
+    assert.equal(parseNumber('0.167', true), 0.167);
   });
   it('respects tolerance', () => {
     assert.equal(isNumberCorrect({ answer: 0.1667, tolerance: 0.005 }, 0.167), true);
@@ -289,5 +290,56 @@ describe('whose progress is on the device', () => {
     assert.equal(ownedByOther(undefined, 'user-a'), false);
     assert.equal(ownedByOther('user-a', 'user-a'), false);
     assert.equal(ownedByOther('user-a', 'user-b'), true);
+  });
+});
+
+describe('bug fixes 2026-12-29', () => {
+  it('accepts a decimal typed in either style', () => {
+    const sixth = { answer: 0.1667, tolerance: 0.005 };
+    assert.equal(isTypedCorrect(sixth, '0.167', true), true);
+    assert.equal(isTypedCorrect(sixth, '0,167', true), true);
+    assert.equal(isTypedCorrect(sixth, '0,167', false), true);
+    assert.equal(isTypedCorrect({ answer: 1.9167, tolerance: 0.005 }, '1.917', true), true);
+    assert.equal(isTypedCorrect({ answer: 1100 }, '1.100', true), true);
+    assert.equal(isTypedCorrect({ answer: 1100 }, '1,100', false), true);
+    assert.equal(isTypedCorrect({ answer: 1.5 }, '1,5', false), true);
+    assert.equal(isTypedCorrect({ answer: 1100 }, '1.2', true), false);
+    assert.equal(isTypedCorrect({ answer: 5 }, 'abc', true), false);
+  });
+
+  it('keeps the streak when the local date goes back', () => {
+    const s = { current: 50, longest: 50, lastDay: '2026-12-29', freezes: 1 };
+    assert.equal(nextStreak(s, '2026-12-28'), s);
+  });
+
+  it('follows the chosen quant role after the core', () => {
+    const all = new Set<string>();
+    let id: string | null;
+    // Finish everything the default order offers before the first branch lesson.
+    while ((id = nextLesson('quant', (x) => all.has(x), { branch: 'quant-researcher' })) && /^(f|q)\d/.test(id)) all.add(id);
+    const trader = nextLesson('quant', (x) => all.has(x));
+    assert.ok(id && trader && id !== trader, `${id} vs ${trader}`);
+  });
+
+  it('joins guest progress to an existing account without losing its streak, paths or XP', () => {
+    const local = {
+      paths: ['pe' as const],
+      activePath: 'pe' as const,
+      onboarded: true,
+      completed: { 'f1-l1': { score: 1, xp: 15, completedAt: '2026-12-29T10:00:00Z' } },
+      xp: 15,
+      streak: { current: 1, longest: 1, lastDay: '2026-12-29', freezes: 1 },
+    };
+    const remote = { paths: ['ib' as const, 'quant' as const], xp: 300, streak: { current: 9, longest: 9, lastDay: '2026-12-28' }, completed: {} };
+    const m = mergeProgress(local, remote, true);
+    assert.equal(m.streak.current, 10);
+    assert.equal(m.streak.longest, 10);
+    assert.deepEqual(m.paths, ['ib', 'quant', 'pe']);
+    assert.equal(m.xp, 315);
+    // Without adoption (normal sync) the local side still wins, as before.
+    assert.deepEqual(mergeProgress(local, remote).paths, ['pe']);
+    // A broken streak is not glued together.
+    const old = { ...remote, streak: { current: 9, longest: 9, lastDay: '2026-12-20' } };
+    assert.equal(mergeProgress(local, old, true).streak.current, 1);
   });
 });

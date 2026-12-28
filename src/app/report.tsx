@@ -33,12 +33,18 @@ export default function Report() {
   const path: PathId = s.diagnostic?.path ?? s.activePath ?? 'ib';
   const color = pathColors[path] ?? colors.primary;
   const [mocks, setMocks] = useState<MockSummary[] | null>(null);
+  // Offline: say so, the sample must not look like the user's own result.
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!session) return setMocks([]);
+    setFailed(false);
     finishedMocks(path)
       .then(setMocks)
-      .catch(() => setMocks([]));
+      .catch(() => {
+        setFailed(true);
+        setMocks([]);
+      });
   }, [session, path]);
 
   const sample = mocks !== null && mocks.length === 0;
@@ -124,7 +130,7 @@ export default function Report() {
               <View style={styles.sample}>
                 <Ionicons name="information-circle" size={18} color={colors.text} />
                 <Text variant="small" style={styles.flex}>
-                  {t('report.sample')}
+                  {failed ? t('common.offline') : t('report.sample')}
                 </Text>
               </View>
             )}

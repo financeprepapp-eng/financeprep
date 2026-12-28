@@ -9,6 +9,7 @@ export const en = {
   'common.done': 'Done',
   'common.error': 'Error',
   'common.somethingWrong': 'Something went wrong',
+  'common.offline': 'No connection. Check your internet and try again.',
   'common.seePremium': 'See Premium',
   'common.createAccount': 'Create account',
   'common.signIn': 'Sign in',
@@ -132,7 +133,7 @@ export const en = {
   'chat.wentWell': 'What went well',
   'chat.improve': 'What to improve',
   'chat.review': 'Lessons to review',
-  'chat.limit': 'You have used all your interviews for this month.',
+  'chat.limit': 'You have used all your mock interviews.',
   'chat.unreachable': 'Could not reach the interviewer. Check your connection.',
 
   // Profile
@@ -264,7 +265,7 @@ export const en = {
   'lesson.quickCheck': "Quick check",
   'lesson.fullAgain': "Two misses, so here is the full lesson.",
   'onb.level.title': 'How much do you already know?',
-  'onb.level.subtitle': 'Above beginner, 3 short placement questions follow.',
+  'onb.level.subtitle': '{n} short questions follow. They build your plan.',
   'onb.level.beginner': 'Beginner',
   'onb.level.beginnerSub': 'I am starting from zero',
   'onb.level.basics': 'I know the basics',

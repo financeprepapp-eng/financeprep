@@ -12,6 +12,7 @@ import { CardFloor, KeyCard } from '@/components/tower/KeyCard';
 import { Button, Text, tap } from '@/components/ui';
 import { OFFER, sprintMode } from '@/config/offer';
 import { useAuth } from '@/lib/auth';
+import { replaceAll } from '@/lib/nav';
 import { useLocale, useT, type MessageKey } from '@/i18n';
 import { usePremium } from '@/lib/premium';
 import { buy, getPackages, getSprintPackage, purchasesAvailable, restore, tierOf, type BuyResult, type Tier } from '@/lib/purchases';
@@ -105,7 +106,8 @@ function SprintPaywall() {
   // A purchase can unlock later (approval, slow store): then "waiting" or "failed" is out of date.
   const shown = message && (!premium.active || message === 'sprint.welcome' || message === 'sprint.restored') ? t(message) : null;
 
-  const close = () => (onboarding || from === 'limit' || !router.canGoBack() ? router.replace('/learn') : router.back());
+  // After a lesson limit the tabs are still under this screen; in onboarding nothing useful is.
+  const close = () => (onboarding || !router.canGoBack() ? replaceAll('/learn') : router.back());
 
   const purchase = async () => {
     if (!pkg || !userId) return;

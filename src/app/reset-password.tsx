@@ -41,6 +41,7 @@ export default function ResetPassword() {
       />
       {error && <Notice text={error} error />}
       <Button title={t('auth.savePassword')} loading={busy} disabled={!session || password.length < 8} onPress={save} />
+      <Button title={t('common.cancel')} kind="ghost" onPress={() => router.replace('/')} />
     </ReceptionScreen>
   );
 }

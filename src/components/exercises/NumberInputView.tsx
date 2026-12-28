@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import type { NumberInput } from '@/content';
 import { useLocale, useT } from '@/i18n';
-import { isNumberCorrect, parseNumber } from '@/lib/grading';
+import { isTypedCorrect, parseNumber } from '@/lib/grading';
 import { LAMP_INK, colors, spacing, themed } from '@/theme';
 
 import { tileBase, tileState, tileText } from './tile';
@@ -20,8 +20,7 @@ export function NumberInputView({ exercise, locked, onChange }: ExerciseProps<Nu
   const comma = COMMA_LOCALES.has(useLocale());
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
-  const n = parseNumber(text, comma);
-  const verdict = locked ? (n !== null && isNumberCorrect(exercise, n) ? 'right' : 'wrong') : focused ? 'selected' : 'idle';
+  const verdict = locked ? (isTypedCorrect(exercise, text, comma) ? 'right' : 'wrong') : focused ? 'selected' : 'idle';
 
   return (
     <View style={styles.row}>
@@ -34,13 +33,14 @@ export function NumberInputView({ exercise, locked, onChange }: ExerciseProps<Nu
         autoFocus
         editable={!locked}
         value={text}
-        keyboardType="numbers-and-punctuation"
+        // "numbers-and-punctuation" is iOS only; Android would show the letter keyboard.
+        keyboardType={Platform.OS === 'android' ? 'numeric' : 'numbers-and-punctuation'}
         placeholder={tr('common.yourAnswer')}
         placeholderTextColor={verdict === 'selected' ? LAMP_INK : colors.textMuted}
         onChangeText={(t) => {
           setText(t);
           const v = parseNumber(t, comma);
-          onChange({ canCheck: v !== null, correct: v !== null && isNumberCorrect(exercise, v) });
+          onChange({ canCheck: v !== null, correct: isTypedCorrect(exercise, t, comma) });
         }}
       />
       {locked && (

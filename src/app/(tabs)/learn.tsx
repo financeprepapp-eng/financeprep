@@ -14,7 +14,7 @@ import { Button, FadeIn, Screen, Text, tap } from '@/components/ui';
 import { getPath, isUnlocked, nextLesson, pathProgress, sectionsFor, type Section } from '@/content';
 import { knownLessons, lessonMode } from '@/content/backgrounds';
 import { useLocale, useT } from '@/i18n';
-import { dayKey } from '@/lib/date';
+import { useToday } from '@/lib/today';
 import { useStreakPrompts } from '@/lib/streakPrompts';
 import { useTabBarInset } from '@/lib/tabInset';
 import { dueMistakes, planDay, useProgress } from '@/store/progress';
@@ -28,13 +28,15 @@ export default function Learn() {
   const setActivePath = useProgress((s) => s.setActivePath);
   const completed = useProgress((s) => s.completed);
   const skipFoundations = useProgress((s) => s.plan.skipFoundations);
+  const branch = useProgress((s) => s.plan.branch);
   const background = useProgress((s) => s.plan.background);
   const weak = useProgress((s) => s.diagnostic?.weak);
   const known = useMemo(() => knownLessons(background, weak), [background, weak]);
   const mistakes = useProgress((s) => s.mistakes);
   const startedOn = useProgress((s) => s.planStartedOn);
-  const due = useMemo(() => dueMistakes(mistakes ?? {}, dayKey(), 99).length, [mistakes]);
-  const day = planDay(startedOn ?? null, dayKey());
+  const today = useToday();
+  const due = useMemo(() => dueMistakes(mistakes ?? {}, today, 99).length, [mistakes, today]);
+  const day = planDay(startedOn ?? null, today);
   const inset = useTabBarInset();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
@@ -50,8 +52,8 @@ export default function Learn() {
     [activePath, locale, skipFoundations]
   );
   const next = useMemo(
-    () => (activePath ? nextLesson(activePath, done, { skipFoundations, known }) : null),
-    [activePath, done, skipFoundations, known]
+    () => (activePath ? nextLesson(activePath, done, { skipFoundations, known, branch }) : null),
+    [activePath, done, skipFoundations, known, branch]
   );
   const plan = useMemo(() => {
     if (!sections) return null;
