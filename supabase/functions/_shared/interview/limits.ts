@@ -30,6 +30,11 @@ export const RESERVE_USD: Record<string, number> = {
   screen: 0.01,
 };
 export const DEFAULT_RESERVE_USD = 0.15;
+/**
+ * A budget refusal with a wait up to this many seconds means "full for a moment" (running calls
+ * hold their estimates), not "spent for today". The database sends 20 for the first, 60 or more for the second.
+ */
+export const BUDGET_BUSY_MAX_SEC = 30;
 
 /**
  * Limits for the whole app per UTC day, across all users. The last line of defense when many

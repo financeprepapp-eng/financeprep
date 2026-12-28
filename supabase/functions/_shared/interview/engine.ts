@@ -3,7 +3,7 @@
 
 import { emptyFeedback, normalizeFeedback } from './feedback.ts';
 import { checkInterviewerSay, detectInjection, escapeForPrompt, MAX_INJECTION_FLAGS, mentionsDistress, mentionsUnderage, safeLine, sanitizeCandidateMessage } from './guard.ts';
-import { allowedLength, DEFAULT_RESERVE_USD, LIMITS, quotaWindow, RESERVE_USD } from './limits.ts';
+import { allowedLength, BUDGET_BUSY_MAX_SEC, DEFAULT_RESERVE_USD, LIMITS, quotaWindow, RESERVE_USD } from './limits.ts';
 import { LlmError, parseJson, type LlmClient, type LlmRequest, type LlmResponse } from './llm.ts';
 import {
   graderPrompt,
@@ -116,6 +116,10 @@ export function createEngine(deps: EngineDeps) {
     });
     if (!booking.ok) {
       if (booking.code === 'global_budget') {
+        // Full only because of calls that are still running: there is room again in a moment.
+        if (booking.retryAfterSec <= BUDGET_BUSY_MAX_SEC) {
+          throw new InterviewError('ai_busy', 503, 'The interviewer is busy right now. Try again in a moment.', { retryAfterSec: booking.retryAfterSec });
+        }
         throw new InterviewError('ai_budget', 503, 'AI interviews are at capacity for today. Try again tomorrow.', { retryAfterSec: booking.retryAfterSec });
       }
       const msg = booking.code === 'rate_minute' ? 'Too many requests. Wait a minute and try again.' : 'Daily limit for AI interviews reached. Try again tomorrow.';

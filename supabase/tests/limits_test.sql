@@ -94,7 +94,8 @@ begin
 
   -- App-wide daily budget: cost and number of calls, across users.
   select * into r from public.ai_reserve_call(u2, null, 'recruiter', 0.08, 100, 100, 10, 0.1, 1000, 1000000);
-  if r.status <> 'global_budget' or r.retry_after < 60 then raise exception 'app-wide cost budget not enforced: %', r; end if;
+  -- Here unsettled calls fill it, so the wait is short (see the last block of this file).
+  if r.status <> 'global_budget' or r.retry_after <> 20 then raise exception 'app-wide cost budget not enforced: %', r; end if;
   select * into r from public.ai_reserve_call(u2, null, 'recruiter', 0.08, 100, 100, 10, 100, 4, 1000000);
   if r.status <> 'global_budget' then raise exception 'app-wide call budget not enforced: %', r; end if;
   select count(*) into n from public.ai_usage where user_id = u2;
@@ -407,5 +408,34 @@ begin
     raise exception 'clients can discard sessions';
   end if;
 end $$;
+
+-- A budget that is only full of running calls answers "in a moment", a spent one "tomorrow".
+set role service_role;
+do $$
+declare
+  u constant uuid := 'aaaaaaaa-0000-0000-0000-0000000000f4';
+  r record;
+  id1 bigint;
+begin
+  delete from public.ai_budget_daily;
+  delete from public.ai_usage where user_id = u;
+  -- Estimates left open by the tests above are not part of the fresh budget row.
+  update public.ai_usage set status = 'failed' where status = 'reserved';
+  select * into r from public.ai_reserve_call(u, null, 'recruiter', 0.08, 100, 100, 10, 1, 1000, 0.1);
+  if r.status <> 'ok' then raise exception 'first call refused: %', r; end if;
+  id1 := r.call_id;
+  select * into r from public.ai_reserve_call(u, null, 'recruiter', 0.08, 100, 100, 10, 1, 1000, 0.1);
+  if r.status <> 'global_budget' or r.retry_after <> 20 then raise exception 'running call should mean a short wait: %', r; end if;
+  -- An estimate nobody settled for five minutes no longer counts as running.
+  update public.ai_usage set created_at = now() - interval '6 minutes' where id = id1;
+  select * into r from public.ai_reserve_call(u, null, 'recruiter', 0.08, 100, 100, 10, 1, 1000, 0.1);
+  if r.status <> 'global_budget' or r.retry_after < 60 then raise exception 'stale estimate treated as running: %', r; end if;
+  update public.ai_usage set created_at = now() where id = id1;
+  -- Really spent: wait until the next day.
+  perform public.ai_settle_call(id1, 'm', 1, 1, 0.09, true);
+  select * into r from public.ai_reserve_call(u, null, 'recruiter', 0.08, 100, 100, 10, 1, 1000, 0.1);
+  if r.status <> 'global_budget' or r.retry_after < 60 then raise exception 'spent budget should wait for tomorrow: %', r; end if;
+end $$;
+reset role;
 
 select 'Limit tests passed' as result;
