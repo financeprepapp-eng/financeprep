@@ -15,7 +15,7 @@ Stand 2026-12-28, aus dem Code gelesen. **Keine Rechtsberatung.** Ändert sich e
 | Kaufstatus | Supabase `profiles`, RevenueCat | mit dem Konto (RevenueCat nur, wenn `REVENUECAT_SECRET_KEY` gesetzt ist) |
 | KI-Nutzung und Kosten | Supabase `ai_usage` | bleibt ohne Bezug zur Person |
 | Hash der E-Mail, Anzahl Interviews, Sprint-Beginn, alte Konto-ID | Supabase `deleted_account_usage` | nach 12 Monaten, beim nächsten Löschen eines Kontos |
-| Genutzte Interviews pro Sprint mit Transaktionsnummer, ohne Konto | Supabase `sprint_usage` (kommt mit dem PR des Sicherheits-Threads) | 6 Monate nach dem letzten Interview |
+| Genutzte Interviews pro Sprint mit Transaktionsnummer, ohne Konto | Supabase `sprint_usage` | 6 Monate nach dem letzten Interview |
 | Warteliste: E-Mail, Sprache, Einwilligung | Supabase `waitlist` | von Hand nach der Start-Mail |
 | Interview-Nachrichten, Pfad, Sprache | Anthropic | normalerweise innert 30 Tagen, bei Regelverstoss bis 2 Jahre ([Quelle](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-data)) |
 
@@ -29,7 +29,7 @@ Tracking: **Nein**. Jeder Datentyp: **mit der Identität verknüpft**.
 |---|---|
 | Contact Info: Email Address | App Functionality |
 | Identifiers: User ID | App Functionality |
-| User Content: Other User Content (Antworten im KI-Interview) | App Functionality |
+| User Content: Other User Content (Antworten im KI-Interview, Notizen zu gemeldeten KI-Antworten) | App Functionality |
 | Usage Data: Product Interaction (Lernfortschritt) | App Functionality |
 | Purchases: Purchase History | App Functionality, Analytics ([verlangt RevenueCat](https://www.revenuecat.com/docs/platform-resources/apple-platform-resources/apple-app-privacy)) |
 
