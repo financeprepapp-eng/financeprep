@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FinancePrep</title>
+<meta name="description" content="FinancePrep: daily lessons and AI mock interviews for investment banking, private equity and quant interviews.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: calm, exact, premium fintech; one brand, no hype, no invented numbers.
+   IDEA: the app itself as the product shot: real screens in device frames on a night-navy trading floor.
+   PICTURE: three phones fanned in the hero, then one phone per feature row.
+   COLOUR and TYPE: deep navy #070D1A ground in both themes, brand blue #2456F5/#7D9BFF accent, green only for correct; Manrope + Inter.
+   LAYOUT: sticky glass nav, hero, fact strip, paths with coaches, alternating feature rows, grid, steps, pricing, proof note, about, FAQ, waitlist, footer. */
+:root{color-scheme:dark;
+  --bg:#070D1A;--bg2:#0B1324;--card:#0F1A30;--card2:#13203A;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --fg:#F2F5FB;--muted:#A3B0C8;--subtle:#7F8CA6;
+  --accent:#2456F5;--accent2:#7D9BFF;--ok:#3DDC84;--streak:#FF8A3D;
+  --ib:#7D9BFF;--pe:#A98BFF;--quant:#FF8A4C;
+  --fd:"Manrope","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  --fb:"Inter",system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px;background:#070D1A}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--fd);margin:0;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+p{margin:0}a{color:inherit}img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.band{padding-block:clamp(64px,9vw,120px)}
+.band.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.kick{display:inline-block;color:var(--accent2);font-weight:600;font-size:15px;margin-bottom:14px}
+.head{max-width:720px;margin-bottom:48px}
+.head h2{font-size:clamp(32px,4.4vw,50px);font-weight:800}
+.head p{color:var(--muted);font-size:18px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font:600 15.5px var(--fb);text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
+.btn svg{width:16px;height:16px}
+.btn-p{background:var(--accent);color:#fff;box-shadow:0 10px 30px -12px rgba(36,86,245,.8)}
+.btn-p:hover{background:#3A68FF}
+.btn-g{border-color:var(--line2);color:var(--fg);background:rgba(255,255,255,.03)}
+.btn-g:hover{border-color:rgba(255,255,255,.3)}
+.skip{position:absolute;left:12px;top:-80px;z-index:100;background:var(--accent);color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none}.skip:focus{top:12px}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(7,13,26,.72);backdrop-filter:saturate(160%) blur(16px);-webkit-backdrop-filter:saturate(160%) blur(16px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px var(--fd);letter-spacing:-.02em;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3A68FF,#1B3FC4);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.links{display:flex;gap:26px;font-size:14.5px;color:var(--muted)}
+.links a{text-decoration:none}.links a:hover{color:var(--fg)}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:12px}
+.lang{display:flex;align-items:center;gap:6px;color:var(--muted);border:1px solid var(--line2);border-radius:10px;padding:0 10px;height:40px}
+.lang svg{width:16px;height:16px;flex:none}
+.lang select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:var(--fg);font:500 14px var(--fb);cursor:pointer;padding-right:2px}
+.lang option{background:#0F1A30;color:#fff}
+.nav .btn{min-height:40px;padding:0 16px;font-size:14.5px}
+@media (max-width:960px){.links{display:none}}
+@media (max-width:520px){.nav .btn{display:none}.nav .wrap{gap:12px}}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;padding-block:clamp(48px,7vw,96px) 0}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 75% 20%,rgba(36,86,245,.35),transparent 70%),radial-gradient(ellipse 40% 40% at 10% 90%,rgba(124,77,255,.16),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 60% 30%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 60% 30%,#000 20%,transparent 75%);pointer-events:none;opacity:.6}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:999px;padding:6px 14px 6px 10px;font-size:13.5px;color:var(--muted)}
+.pill b{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(61,220,132,.18)}
+.hero h1{font-size:clamp(40px,5vw,66px);font-weight:800;line-height:1.02;letter-spacing:-.04em;margin-top:22px}
+.hero h1 span{background:linear-gradient(90deg,#9DB4FF,#5F84FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,1.6vw,19.5px);color:var(--muted);max-width:33em;margin-top:22px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;font-size:14px;color:var(--muted)}
+.meta span{display:inline-flex;align-items:center;gap:7px}
+.meta svg{width:15px;height:15px;color:var(--ok)}
+.stage{position:relative;height:clamp(460px,52vw,640px)}
+.ph{position:absolute;border-radius:clamp(30px,3.4vw,44px);padding:clamp(7px,.8vw,10px);background:linear-gradient(155deg,#33456B,#111B31 45%,#0A1122);box-shadow:0 50px 90px -30px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.1)}
+.ph img{border-radius:clamp(24px,2.7vw,35px);width:100%;height:auto;aspect-ratio:780/1688;object-fit:cover;background:#0B1222}
+.stage .p1{width:46%;left:27%;top:0;z-index:3}
+.stage .p2{width:38%;left:0;top:12%;transform:rotate(-7deg);z-index:2;opacity:.92}
+.stage .p3{width:38%;right:0;top:12%;transform:rotate(7deg);z-index:2;opacity:.92}
+.stage::after{content:"";position:absolute;left:10%;right:10%;bottom:0;height:90px;background:linear-gradient(transparent,var(--bg));z-index:4}
+@media (max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stage{height:min(118vw,600px);max-width:560px;margin:8px auto 0;width:100%}}
+.facts{position:relative;z-index:5;border-top:1px solid var(--line);background:rgba(7,13,26,.6)}
+.facts .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.fact{padding:26px 20px;border-left:1px solid var(--line)}
+.fact:first-child{border-left:0;padding-left:0}
+.fact b{display:block;font:800 clamp(26px,3vw,34px) var(--fd);letter-spacing:-.03em}
+.fact span{color:var(--muted);font-size:14.5px}
+@media (max-width:720px){.facts .wrap{grid-template-columns:1fr 1fr}.fact{padding:20px 16px}.fact:nth-child(3){border-left:0;padding-left:0}.fact:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* Paths */
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:900px){.paths{grid-template-columns:minmax(0,1fr)}}
+.path{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,border-color .25s}
+.path:hover{transform:translateY(-4px);border-color:var(--line2)}
+.coach{position:relative;aspect-ratio:16/10;background:linear-gradient(180deg,#E9EEF8,#D9E1EF);overflow:hidden}
+.coach img{position:absolute;left:50%;top:6%;height:112%;width:auto;transform:translateX(-50%)}
+.coach figcaption{position:absolute;left:14px;bottom:14px;background:rgba(7,13,26,.82);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+.path-b{padding:24px 24px 26px;display:flex;flex-direction:column;gap:12px;flex:1}
+.path h3{font-size:24px;font-weight:800;display:flex;align-items:center;gap:10px}
+.path h3 em{font:600 12px var(--fb);font-style:normal;border-radius:6px;padding:3px 7px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.path p{color:var(--muted);font-size:15.5px}
+.tags{display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0;margin:6px 0 0}
+.tags li{font-size:13px;border:1px solid var(--line2);border-radius:999px;padding:4px 11px;color:#CCD5E6}
+.br{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.br b{color:var(--fg);font-weight:600;margin-right:6px}
+
+/* Showcase rows */
+.rows{display:flex;flex-direction:column;gap:clamp(64px,8vw,112px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+.row.flip .vis{order:-1}
+.row h3{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.row p{color:var(--muted);font-size:17.5px;margin-top:16px;max-width:30em}
+.ticks{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:10px;font-size:15.5px}
+.ticks li{display:flex;gap:10px;align-items:flex-start}
+.ticks svg{width:18px;height:18px;color:var(--ok);flex:none;margin-top:3px}
+.vis{position:relative;display:grid;place-items:center;padding:28px 0}
+.vis::before{content:"";position:absolute;inset:6% 4%;border-radius:32px;background:radial-gradient(circle at 50% 40%,rgba(36,86,245,.28),transparent 70%)}
+.vis .ph{position:relative;width:min(300px,72%)}
+@media (max-width:860px){.row{grid-template-columns:minmax(0,1fr)}.row.flip .vis{order:0}}
+.chat{position:relative;width:min(440px,100%);background:var(--card);border:1px solid var(--line2);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:11px;font-size:14.5px;line-height:1.5;box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
+.chat-h{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.chat-h img{width:44px;height:44px;border-radius:12px;object-fit:cover;object-position:50% 30%;background:#E4EAF5}
+.chat-h b{display:block;color:var(--fg);font-size:14.5px}
+.tag{margin-left:auto;font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:3px 9px}
+.m{padding:10px 14px;border-radius:14px;max-width:88%}
+.m.r{background:var(--card2);border-bottom-left-radius:4px}
+.m.u{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.score{font-size:13px;color:var(--ok);border:1px solid rgba(61,220,132,.3);background:rgba(61,220,132,.07);border-radius:12px;padding:10px 13px}
+
+/* Feature grid */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:10px}
+.f i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(36,86,245,.16);color:var(--accent2)}
+.f i svg{width:21px;height:21px}
+.f h3{font-size:18px;font-weight:700;margin-top:6px}
+.f p{color:var(--muted);font-size:15px}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+@media (max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{border-top:2px solid var(--line2);padding-top:22px}
+.step:first-child{border-color:var(--accent)}
+.step em{font-style:normal;font-size:13px;color:var(--accent2);font-weight:600}
+.step h3{font-size:20px;font-weight:700;margin:8px 0 8px}
+.step p{color:var(--muted);font-size:15px}
+
+/* Pricing */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:920px}
+@media (max-width:760px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.plan.pro{background:linear-gradient(180deg,#14234A,#0F1A30 60%);border:1px solid rgba(125,155,255,.5);box-shadow:0 30px 70px -40px rgba(36,86,245,.9)}
+.plan-n{font:700 15px var(--fd);color:var(--muted)}
+.plan.pro .plan-n{color:var(--accent2)}
+.plan-p{font:800 34px var(--fd);letter-spacing:-.03em}
+.plan.pro .plan-p{font-size:19px;line-height:1.35;letter-spacing:-.01em}
+.plan ul{list-style:none;margin:0;padding:18px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px;font-size:15.5px;flex:1}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li svg{width:18px;height:18px;color:var(--ok);flex:none;margin-top:3px}
+.plan .btn{margin-top:8px}
+.note{font-size:14px;color:var(--subtle);margin-top:22px;max-width:920px}
+
+/* Proof + about */
+.proof{border:1px dashed var(--line2);border-radius:22px;padding:clamp(28px,4vw,44px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.proof img{width:120px;height:120px;border-radius:20px;object-fit:cover;background:#E4EAF5}
+.proof h2{font-size:clamp(24px,2.8vw,32px);font-weight:800}
+.proof p{color:var(--muted);margin-top:10px;max-width:40em}
+.about{display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:center;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,4vw,40px)}
+.avatar{width:110px;height:110px;border-radius:50%;border:1px dashed var(--line2);display:grid;place-items:center;color:var(--subtle)}
+.avatar svg{width:44px;height:44px}
+.about h2{font-size:clamp(24px,2.8vw,32px);font-weight:800;margin-top:4px}
+.phd{display:inline-block;margin-top:12px;color:var(--subtle);border:1px dashed var(--line2);border-radius:10px;padding:10px 14px;font-size:15px}
+@media (max-width:600px){.proof,.about{grid-template-columns:minmax(0,1fr)}}
+
+/* FAQ */
+.faq{max-width:820px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:22px 0;font:700 18px var(--fd);min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";width:12px;height:12px;flex:none;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-4px);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(225deg)}
+.faq details p{color:var(--muted);padding:0 0 22px;max-width:44em}
+.faq a{color:var(--accent2)}
+
+/* Waitlist */
+.wl{position:relative;overflow:hidden;background:linear-gradient(135deg,#1638B8,#2456F5 55%,#4A6BFF);border-radius:28px;padding:clamp(32px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:24px;align-items:center}
+.wl::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.wl>*{position:relative}
+.wl h2{font-size:clamp(32px,4.2vw,50px);font-weight:800}
+.wl>div>p{color:rgba(255,255,255,.85);margin-top:12px;font-size:18px}
+.wl [hidden]{display:none}
+.form{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;max-width:520px}
+.form .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.form input[type=email]{flex:1 1 240px;min-height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(7,13,26,.35);color:#fff;font:16px var(--fb);padding:0 16px}
+.hp{position:absolute;left:-9999px}
+.agree{flex:1 1 100%;display:flex;gap:12px;align-items:flex-start;padding:6px 0;color:rgba(255,255,255,.9);font-size:14.5px;line-height:1.5;cursor:pointer}
+.agree input{flex:none;width:22px;height:22px;margin:0;accent-color:#0B1630;color-scheme:light}
+.agree a{color:#fff}
+.form .btn[disabled]{opacity:.65;cursor:wait}
+.done{margin-top:28px;max-width:520px;padding:20px 22px;border:1px solid rgba(255,255,255,.35);border-radius:16px;background:rgba(7,13,26,.3)}
+.done:focus{outline:none}
+.done h3{margin:0;font:700 21px/1.25 var(--fd);color:#fff}
+.done p{margin:8px 0 0;color:rgba(255,255,255,.85);font-size:15.5px}
+.form input[type=email]::placeholder{color:rgba(255,255,255,.6)}
+.form .btn{background:#fff;color:#0B1630;min-height:52px}
+.form .btn:hover{background:#E8EEFF}
+.msg{min-height:22px;margin-top:12px;font-size:14.5px;color:#fff}
+.wl small{display:block;color:rgba(255,255,255,.7);font-size:13px;margin-top:4px}
+.stores{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.store{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:8px 14px;color:#fff}
+.store svg{width:22px;height:22px}
+.store small{display:block;font-size:11px;color:rgba(255,255,255,.75);line-height:1.2;margin:0}
+.store b{display:block;font:700 15px var(--fd);line-height:1.2}
+.bix{justify-self:center;width:min(300px,100%);aspect-ratio:1;border-radius:50%;background:#E4EAF5;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.5),0 0 0 10px rgba(255,255,255,.12)}
+.bix img{width:100%;height:100%;object-fit:cover}
+@media (max-width:760px){.wl{grid-template-columns:minmax(0,1fr)}.bix{width:180px;order:-1;justify-self:start}}
+
+/* Footer */
+footer{border-top:1px solid var(--line);margin-top:clamp(64px,9vw,120px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));gap:32px;padding-block:56px 40px}
+@media (max-width:700px){.fgrid{grid-template-columns:1fr 1fr}.fgrid>div:first-child{grid-column:1/-1}}
+.fgrid p{color:var(--muted);font-size:14.5px;margin-top:14px;max-width:28em}
+.fgrid h4{margin:0 0 14px;font:700 14px var(--fd);color:var(--fg)}
+.fgrid nav{display:flex;flex-direction:column;gap:10px;font-size:14.5px;color:var(--muted)}
+.fgrid nav a{text-decoration:none}.fgrid nav a:hover{color:var(--fg)}
+.fbot{border-top:1px solid var(--line);padding-block:22px 32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13px;color:var(--subtle)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ck" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ar" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="lg" viewBox="0 0 18 18"><path d="M2 14 L7 8 L10 11 L16 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<a class="skip" href="#main" data-i="skip">Skip to content</a>
+
+<header class="nav"><div class="wrap">
+  <a class="logo" href="#top"><i><svg width="16" height="16"><use href="#lg"/></svg></i>FinancePrep</a>
+  <nav class="links" aria-label="Main"><a href="#paths" data-i="nav.paths">Paths</a><a href="#features" data-i="nav.feat">Features</a><a href="#pricing" data-i="nav.pricing">Pricing</a><a href="#faq" data-i="nav.faq">FAQ</a></nav>
+  <div class="nav-r">
+    <label class="lang"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.3 2.2 12.7 0 15M10 2.5c-2.2 2.3-2.2 12.7 0 15"/></svg>
+      <select id="lang" aria-label="Language"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option><option value="pt">Português</option><option value="ru">Русский</option><option value="zh">中文</option></select></label>
+    <a class="btn btn-p" href="#waitlist" data-i="hero.wl">Join the waitlist</a>
+  </div>
+</div></header>
+
+<main id="main" tabindex="-1">
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="pill"><b></b><span data-i="hero.badge">Coming soon to iPhone and Android</span></span>
+      <h1 data-i="hero.title">Five minutes a day.<br><span>Ready for your Superday.</span></h1>
+      <p class="lead" data-i="hero.lead">FinancePrep turns investment banking, private equity and quant interview prep into short daily lessons with instant feedback, and finishes with an AI recruiter that tests you like the real thing.</p>
+      <div class="ctas">
+        <a class="btn btn-p" href="#waitlist"><span data-i="hero.wl">Join the waitlist</span><svg><use href="#ar"/></svg></a>
+        <a class="btn btn-g" href="#paths" data-i="hero.cta2">Explore the paths</a>
+      </div>
+      <div class="meta"><span><svg><use href="#ck"/></svg><span data-i="hero.m1">No ads</span></span><span><svg><use href="#ck"/></svg><span data-i="hero.m4">Available in 8 languages</span></span><span><svg><use href="#ck"/></svg><span data-i="hero.m2">Europe &amp; Switzerland recruiting</span></span></div>
+    </div>
+    <div class="stage" aria-label="App screens">
+      <div class="ph p2"><img src="img/feedback.webp" alt="Lesson with instant feedback" width="585" height="1266"></div>
+      <div class="ph p1"><img src="img/learn.webp" alt="Learning path for Investment Banking" width="585" height="1266"></div>
+      <div class="ph p3"><img src="img/report.webp" alt="Progress report comparing mock interviews" width="585" height="1266"></div>
+    </div>
+  </div>
+  <div class="facts"><div class="wrap">
+    <div class="fact"><b>3</b><span data-i="st.1">career paths</span></div>
+    <div class="fact"><b data-i="st.3n">5 min</b><span data-i="st.3">per day</span></div>
+    <div class="fact"><b>8</b><span data-i="st.5">languages in the app</span></div>
+    <div class="fact"><b data-i="st.4n">AI</b><span data-i="st.4">mock interviews</span></div>
+  </div></div>
+</section>
+
+<section class="band" id="paths"><div class="wrap">
+  <div class="head rv"><span class="kick" data-i="paths.eyebrow">Career paths</span><h2 data-i="paths.title">The technicals interviewers ask about.</h2><p data-i="paths.sub">Every path starts with shared finance fundamentals, then goes deep into the technicals of your target role.</p></div>
+  <div class="paths">
+    <article class="path rv" style="--c:var(--ib)">
+      <figure class="coach" style="margin:0"><img src="img/ava-happy.webp" alt=""><figcaption>Ava · <span data-i="role.ib">IB coach</span></figcaption></figure>
+      <div class="path-b"><h3>Investment Banking <em>IB</em></h3><p data-i="ib.desc">From the balance sheet to the merger model: the technicals that come up in every bank round.</p>
+      <ul class="tags"><li>Accounting</li><li>3 Statements</li><li>DCF</li><li>Multiples</li><li>M&amp;A</li><li>LBO</li></ul></div>
+    </article>
+    <article class="path rv" style="--c:var(--pe)">
+      <figure class="coach" style="margin:0"><img src="img/theo-happy.webp" alt=""><figcaption>Theo · <span data-i="role.pe">PE coach</span></figcaption></figure>
+      <div class="path-b"><h3>Private Equity <em>PE</em></h3><p data-i="pe.desc">Fund economics, paper LBOs and deal evaluation, the way buy-side interviews test them.</p>
+      <ul class="tags"><li>Fund Economics</li><li>Paper LBO</li><li>IRR</li><li>MOIC</li><li>Value Creation</li></ul></div>
+    </article>
+    <article class="path rv" style="--c:var(--quant)">
+      <figure class="coach" style="margin:0"><img src="img/kai-happy.webp" alt=""><figcaption>Kai · <span data-i="role.q">Quant coach</span></figcaption></figure>
+      <div class="path-b"><h3>Quant <em>QNT</em></h3><p data-i="q.desc">Probability, statistics and mental math under time pressure, then specialise.</p>
+      <ul class="tags"><li>Probability</li><li>Statistics</li><li>Mental Math</li><li>Brainteasers</li></ul>
+      <div class="br"><b data-i="q.branches">Specialisations</b>Trader · Researcher <span data-i="q.more">(more planned)</span></div></div>
+    </article>
+  </div>
+</div></section>
+
+<section class="band alt" id="features"><div class="wrap">
+  <div class="head rv"><span class="kick" data-i="sh.eyebrow">Inside the app</span><h2 data-i="sh.title">Everything between your application and the Superday.</h2></div>
+  <div class="rows">
+    <div class="row rv">
+      <div><h3 data-i="sh1.h">Learn in five-minute lessons.</h3><p data-i="sh1.p">Multiple choice, calculations, matching and ordering. Every answer comes with a clear explanation, not just right or wrong.</p>
+        <ul class="ticks"><li><svg><use href="#ck"/></svg><span data-i="sh1.a">Modelled on typical questions from bank, fund and trading-firm interviews</span></li><li><svg><use href="#ck"/></svg><span data-i="sh1.b">From the fundamentals to the technicals of your target role</span></li></ul></div>
+      <div class="vis"><div class="ph"><img src="img/feedback.webp" alt="Answer feedback in a lesson" width="585" height="1266"></div></div>
+    </div>
+    <div class="row flip rv">
+      <div><h3 data-i="sh2.h">Your mistakes come back until they stick.</h3><p data-i="sh2.p">A review queue brings every wrong answer back, and daily goals with streaks and XP keep you consistent through recruiting season.</p></div>
+      <div class="vis"><div class="ph"><img src="img/learn.webp" alt="Learning path with units and lessons" width="585" height="1266"></div></div>
+    </div>
+    <div class="row rv" id="interview">
+      <div><span class="kick" data-i="ai.eyebrow">The final exam</span><h3 data-i="ai.title">AI recruiter: practise the real conversation.</h3><p data-i="ai.desc">A bank VP, a PE principal or a trading-firm quant asks questions, follows up and scores your answers. Afterwards you know exactly what to work on.</p></div>
+      <div class="vis"><div class="chat">
+        <div class="chat-h"><img src="img/nova-happy.webp" alt=""><div><b>Nova · <span data-i="role.nova">AI recruiter</span></b>Investment Banking · VP</div><span class="tag" data-i="chat.ex">Example</span></div>
+        <div class="m r" data-i="c1">Walk me through a DCF. Which discount rate do you use, and why?</div>
+        <div class="m u" data-i="c2">I project unlevered free cash flows for five years, add a terminal value and discount everything at the WACC…</div>
+        <div class="m r" data-i="c3">Good. What changes if the company has no debt?</div>
+        <div class="score" data-i="c4">Score 7.8 / 10 · Tip: mention both terminal value methods</div>
+      </div></div>
+    </div>
+    <div class="row flip rv">
+      <div><h3 data-i="sh4.h">See how far you have come.</h3><p data-i="sh4.p">The progress report compares your first and latest mock interview on the same rubric: technical accuracy, structure, communication, commercial awareness and fit.</p></div>
+      <div class="vis"><div class="ph"><img src="img/report.webp" alt="Progress report" width="585" height="1266"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="head rv"><span class="kick" data-i="ft.eyebrow">Features</span><h2 data-i="ft.title">Built for recruiting season.</h2></div>
+  <div class="grid">
+    <div class="f rv"><i><svg viewBox="0 0 20 20"><use href="#ck"/></svg></i><h3 data-i="f1.h">Instant feedback</h3><p data-i="f1.p">A clear explanation for every answer, not just right or wrong.</p></div>
+    <div class="f rv"><i><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2.5c1 3 5 4.5 5 9a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5.5 1 1.2 1.3 2.3 1.3 3.2C9.5 7.5 10 5 10 2.5z"/></svg></i><h3 data-i="f2.h">Streaks and daily goals</h3><p data-i="f2.p">Small daily sessions that become a habit.</p></div>
+    <div class="f rv"><i><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.3 2.2 12.7 0 15M10 2.5c-2.2 2.3-2.2 12.7 0 15"/></svg></i><h3 data-i="f5.h">In your language</h3><p data-i="f5.p">Concepts explained in eight languages. Interview answers are practised in English, as in most real interviews.</p></div>
+    <div class="f rv"><i><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="15" height="15" rx="3"/><path d="M10 6v8M6 10h8" stroke-linecap="round"/></svg></i><h3 data-i="f3.h">Europe &amp; Switzerland</h3><p data-i="f3.p">Examples and recruiting tips for Switzerland and Europe, not only the US.</p></div>
+    <div class="f rv"><i><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a6 6 0 0 0-11-1.5M4 13a6 6 0 0 0 11 1.5"/><path d="M16 3v4h-4M4 17v-4h4"/></svg></i><h3 data-i="f4.h">Synced across devices</h3><p data-i="f4.p">A free account keeps your progress on every device.</p></div>
+    <div class="f rv"><i><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M5 15L15 5"/></svg></i><h3 data-i="f6.h">No ads</h3><p data-i="f6.p">Focused practice without banners, pop-ups or sponsored content.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="how"><div class="wrap">
+  <div class="head rv"><span class="kick" data-i="how.eyebrow">How it works</span><h2 data-i="how.title">A training plan, not a pile of PDFs.</h2></div>
+  <div class="steps">
+    <div class="step rv"><em data-i="s1.t">1 min</em><h3 data-i="s1.h">Pick your path</h3><p data-i="s1.p">Choose your target role. Your learning path is built around it.</p></div>
+    <div class="step rv"><em data-i="s2.t">5 min / day</em><h3 data-i="s2.h">Train daily</h3><p data-i="s2.p">Short lessons: multiple choice, calculations, matching and ordering.</p></div>
+    <div class="step rv"><em data-i="s3.t">automatic</em><h3 data-i="s3.h">Close the gaps</h3><p data-i="s3.p">Mistakes come back until they stick.</p></div>
+    <div class="step rv"><em data-i="s4.t">15 min</em><h3 data-i="s4.h">Practise the interview</h3><p data-i="s4.p">An AI recruiter tests you at the end and gives you a score with concrete feedback.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="pricing"><div class="wrap">
+  <div class="head rv"><span class="kick" data-i="pr.eyebrow">Pricing</span><h2 data-i="pr.title">Start free. One sprint when it counts.</h2></div>
+  <div class="plans">
+    <div class="plan rv"><span class="plan-n">Free</span><span class="plan-p" data-i="fr.price">Free</span>
+      <ul><li><svg><use href="#ck"/></svg><span data-i="fr.1">Diagnostic test with explanations</span></li><li><svg><use href="#ck"/></svg><span data-i="fr.2">One full lesson and your review queue</span></li><li><svg><use href="#ck"/></svg><span data-i="fr.3">One mock interview with the AI recruiter</span></li><li><svg><use href="#ck"/></svg><span data-i="fr.4">A sample progress report</span></li></ul>
+      <a class="btn btn-g" href="#waitlist" data-i="hero.wl">Join the waitlist</a></div>
+    <div class="plan pro rv"><span class="plan-n" data-i="pro.name">4-week IB sprint</span><span class="plan-p" data-i="pro.price">One-time payment. Price shown in the store before you buy.</span>
+      <ul><li><svg><use href="#ck"/></svg><span data-i="pro.1">The full Investment Banking path</span></li><li><svg><use href="#ck"/></svg><span data-i="pro.2">A practice plan built from your diagnostic</span></li><li><svg><use href="#ck"/></svg><span data-i="pro.3">5 mock interviews with follow-up questions</span></li><li><svg><use href="#ck"/></svg><span data-i="pro.4">Progress reports: first vs. latest mock</span></li></ul>
+      <a class="btn btn-p" href="#waitlist" data-i="hero.wl">Join the waitlist</a></div>
+  </div>
+  <p class="note" data-i="pr.note">No subscription and no automatic renewal: you pay once in the App Store or Google Play and get 28 days of access. No hidden fees.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <div class="proof rv"><img src="img/bix-happy.webp" alt=""><div><span class="kick" data-i="sp.eyebrow">Reviews</span><h2 data-i="sp.title">What early users say.</h2><p data-i="sp.ph">FinancePrep is in development. Reviews from real users will appear here after launch, not before.</p></div></div>
+  <div class="about rv" id="about"><div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke-linecap="round"/></svg></div>
+    <div><span class="kick" data-i="ab.eyebrow">About</span><h2 data-i="ab.title">Hi, I'm Livio.</h2><p class="phd" data-i="ab.ph">[Placeholder: who you are, why you are building FinancePrep, your background in finance.]</p></div></div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap">
+  <div class="head rv"><span class="kick" data-i="nav.faq">FAQ</span><h2 data-i="faq.title">Questions, answered.</h2></div>
+  <div class="faq">
+    <details><summary data-i="q1">Who is FinancePrep for?</summary><p data-i="a1">Students and career switchers preparing for investment banking, private equity or quant interviews, from the first application to the Superday.</p></details>
+    <details><summary data-i="q2">Do I need a finance background?</summary><p data-i="a2">No. Every path starts with shared fundamentals such as accounting and the time value of money, then builds up to the technicals of your target role.</p></details>
+    <details><summary data-i="q3">Is the 4-week sprint a subscription?</summary><p data-i="a3">No. You pay once in the App Store or Google Play and get 28 days of access. Nothing renews automatically.</p></details>
+    <details><summary data-i="q4">Which languages does the app support?</summary><p data-i="a4">English, German, French, Italian, Spanish, Portuguese, Russian and Chinese. Interview answers are practised in English, as in most real interviews.</p></details>
+    <details><summary data-i="q5">How does the AI recruiter work?</summary><p data-i="a5">It asks interview questions by chat, follows up on your answers and scores them on a fixed rubric. It is practice, not a prediction of any firm's hiring decision.</p></details>
+    <details><summary data-i="q6">When does the app launch?</summary><p data-i="a6">FinancePrep is in development for iPhone and Android. Join the waitlist to hear first when it is available.</p></details>
+    <details><summary data-i="q7">Who can use FinancePrep?</summary><p data-i="a7">Anyone aged 16 or over.</p></details>
+    <details><summary data-i="q8">What happens to my data?</summary><p data-i="a8">You can start as a guest. A free account syncs your progress across devices. Details are in our <a href="privacy.html">privacy policy</a>.</p></details>
+  </div>
+</div></section>
+
+<section class="wrap" id="waitlist">
+  <div class="wl rv">
+    <div>
+      <h2 data-i="cta.title">Your next interview starts today.</h2>
+      <p data-i="wl.sub">Join the waitlist and be the first to know when FinancePrep launches on iPhone and Android.</p>
+      <form class="form" id="wlf" novalidate>
+        <label class="vh" for="em" data-i="wl.label">Email address</label>
+        <input id="em" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" aria-describedby="wlm" required>
+        <button class="btn" type="submit" data-i="hero.wl">Join the waitlist</button>
+        <!-- When this text changes, set CONSENT below to the new date: it is stored as proof of what was ticked. -->
+        <label class="agree" for="ok"><input id="ok" type="checkbox" aria-describedby="wlm" required><span data-i="wl.consent">I am 16 or older and want an email when FinancePrep launches. I can unsubscribe at any time. Details: <a href="privacy.html">privacy policy</a>.</span></label>
+        <div class="hp" aria-hidden="true"><input id="hp" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      </form>
+      <div class="done" id="wld" tabindex="-1" hidden>
+        <h3 data-i="wl.done">Thanks, you're on the list.</h3>
+        <p data-i="wl.done2">We'll email you when FinancePrep launches.</p>
+      </div>
+      <p class="msg" id="wlm" role="status" aria-live="polite"></p>
+      <small id="wln" data-i="wl.note">Preview: this form is not connected yet, so no email is stored.</small>
+      <div class="stores">
+        <div class="store"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3-2.5.9-1.4 1.3-2.7 1.4-2.8-.1 0-2.6-1-2.6-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></svg><div><small data-i="cta.soon">Coming soon</small><b>App Store</b></div></div>
+        <div class="store"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2.6c-.3.3-.4.7-.4 1.2v16.4c0 .5.1.9.4 1.2l9.2-9.4L4 2.6zm10.6 7.9L6 5.5l10.4 6-1.8-1zM5.3 21.6l11.1-6.4-2.6-2.6-8.5 9zm15.2-10.9-3-1.7-2.9 3 2.9 2.9 3-1.7c.9-.5.9-2 0-2.5z"/></svg><div><small data-i="cta.soon">Coming soon</small><b>Google Play</b></div></div>
+      </div>
+    </div>
+    <div class="bix"><img src="img/bix-party.webp" alt="Bix, the FinancePrep mascot, celebrating"></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div><a class="logo" href="#top"><i><svg width="16" height="16"><use href="#lg"/></svg></i>FinancePrep</a><p data-i="hero.eyebrow">Interview prep for high finance</p></div>
+    <div><h4 data-i="ft.product">Product</h4><nav aria-label="Product"><a href="#paths" data-i="nav.paths">Paths</a><a href="#features" data-i="nav.feat">Features</a><a href="#pricing" data-i="nav.pricing">Pricing</a><a href="#faq" data-i="nav.faq">FAQ</a><a href="#about" data-i="nav.about">About</a></nav></div>
+    <div><h4 data-i="ft.legal">Legal</h4><nav aria-label="Legal"><a href="privacy.html" data-i="ft.privacy">Privacy</a><a href="terms.html" data-i="ft.terms">Terms</a><a href="refund.html" data-i="ft.refund">Refunds</a><a href="cookies.html" data-i="ft.cookies">Cookies</a><a href="imprint.html" data-i="ft.imprint">Imprint</a></nav></div>
+  </div>
+  <div class="fbot"><span>© 2026 FinancePrep · <span data-i="ft.rights">All rights reserved.</span></span><span data-i="ft.disc">Not affiliated with any bank, fund or trading firm. For educational purposes. Ages 16+.</span></div>
+</div></footer>
+
+<script>
+{
+const T=/*T*/;
+const nodes=[...document.querySelectorAll('[data-i]')];
+const EN={};nodes.forEach(n=>{EN[n.dataset.i]=n.innerHTML});
+Object.assign(EN,T.en_extra);T.en=EN;
+const sel=document.getElementById('lang');
+let cur='en';
+const tr=k=>(T[cur]&&T[cur][k]!==undefined)?T[cur][k]:EN[k];
+function apply(l){
+  if(!T[l]||l==='en_extra')l='en';cur=l;
+  nodes.forEach(n=>{n.innerHTML=tr(n.dataset.i)});
+  document.documentElement.lang=l;sel.value=l;
+  const m=document.getElementById('wlm');if(m.dataset.k)m.textContent=tr(m.dataset.k);
+  try{localStorage.setItem('fp-lang',l)}catch(e){}
+}
+let start='en';
+try{const s=localStorage.getItem('fp-lang');if(s&&T[s])start=s;else{for(const x of (navigator.languages||[navigator.language||'en'])){const k=String(x).slice(0,2).toLowerCase();if(T[k]){start=k;break}}}}catch(e){}
+sel.addEventListener('change',()=>apply(sel.value));
+apply(start);
+// Waitlist. API is filled in by scripts/build-website.ts; without it the form stays a preview.
+const API=/*API*/null,CONSENT='2026-12-27';
+const $=id=>document.getElementById(id);
+const say=k=>{$('wlm').dataset.k=k;$('wlm').textContent=k?tr(k):''};
+if(API)$('wln').hidden=true;
+$('wlf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=$('em').value.trim(),btn=e.target.querySelector('button');
+  if(btn.disabled)return;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say('wl.err');$('em').focus();return}
+  if(!$('ok').checked){say('wl.need');$('ok').focus();return}
+  if(!API){say('wl.ok');return}
+  btn.disabled=true;say('');
+  let r='';
+  try{
+    const res=await fetch(API.url+'/rest/v1/rpc/waitlist_join',{method:'POST',headers:{'Content-Type':'application/json',apikey:API.key},
+      body:JSON.stringify({p_email:email,p_language:cur,p_consent_version:CONSENT,p_website:$('hp').value}),signal:AbortSignal.timeout(15000)});
+    if(res.ok)r=await res.json();
+  }catch(err){}
+  btn.disabled=false;
+  if(r==='ok'){e.target.reset();e.target.hidden=true;$('wld').hidden=false;$('wld').focus()}
+  else say({invalid:'wl.err',consent:'wl.need',slow:'wl.slow'}[r]||'wl.fail');
+});
+const els=document.querySelectorAll('.rv');
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>{es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(el=>io.observe(el));
+}else els.forEach(el=>el.classList.add('in'));
+}
+</script>
+</body>
+</html>
