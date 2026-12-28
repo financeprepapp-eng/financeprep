@@ -7,6 +7,7 @@
 // (comma-separated) or REVENUECAT_ALLOW_SANDBOX=true (TestFlight phase only, remove before launch).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { applyUpdates, PROFILE_COLUMNS } from '../_shared/profileStore.ts';
 import { eventAllowed, eventUserIds, profileUpdates, sandboxPolicy, type ProfileRow, type RcEvent } from '../_shared/revenuecat.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -43,15 +44,13 @@ Deno.serve(async (req) => {
   // Any database error answers 500, so RevenueCat retries the event.
   const { data, error } = await admin
     .from('profiles')
-    .select('id, is_premium, premium_until, plan, sprint_started_at, rc_event_at')
+    .select(PROFILE_COLUMNS)
     .in('id', ids);
   if (error) return dbError(error);
 
   const updates = profileUpdates(event, data as ProfileRow[], Date.now());
-  for (const { id, update } of updates) {
-    const { error } = await admin.from('profiles').update(update).eq('id', id);
-    if (error) return dbError(error);
-  }
+  const failed = await applyUpdates(admin, data as ProfileRow[], updates);
+  if (failed) return dbError(failed);
   return new Response(updates.length ? 'ok' : 'ok (nothing to change)');
 });
 

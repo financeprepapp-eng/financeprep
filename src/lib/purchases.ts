@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 import { create } from 'zustand';
 
+import { supabase } from './supabase';
 import { accessUntil, isSprintProduct, purchaseProblem, usableApiKey, type PurchaseProblem } from './sprint';
 
 // Public SDK keys (safe in the app). Set them in .env and, for builds, as EAS environment variables.
@@ -17,6 +18,41 @@ export const purchasesAvailable = Platform.OS !== 'web' && !!API_KEY;
 
 /** Access according to the store, for instant unlock before the webhook lands. */
 export const useStoreAccess = create<{ until: number; loading: boolean }>(() => ({ until: 0, loading: purchasesAvailable }));
+
+/** Counts up when the server-side access should be read again (see usePremium). */
+export const useAccessCheck = create<{ n: number }>(() => ({ n: 0 }));
+export const refreshAccess = () => useAccessCheck.setState((s) => ({ n: s.n + 1 }));
+
+/**
+ * Asks the server to check the purchase at the store service now, instead of waiting for the
+ * webhook. The paid mock interviews depend on the server knowing the purchase. True when the
+ * server sees running access. Failing is fine: the webhook still arrives.
+ */
+export async function syncPurchase(): Promise<boolean> {
+  try {
+    const { data } = await supabase.functions.invoke<{ active?: boolean }>('sync-purchases', { body: {} });
+    return data?.active === true;
+  } catch {
+    return false;
+  } finally {
+    refreshAccess();
+  }
+}
+
+/**
+ * Runs `start` again after a sync when the server says "free limit used" although the store shows
+ * a paid sprint: right after buying, the server may not know the purchase yet.
+ */
+export async function withPurchaseSync<T>(start: () => Promise<T>): Promise<T> {
+  try {
+    return await start();
+  } catch (e) {
+    const { code, premium } = (e ?? {}) as { code?: string; premium?: boolean };
+    if (code !== 'limit' || premium !== false || useStoreAccess.getState().until <= Date.now()) throw e;
+    if (!(await syncPurchase())) throw e;
+    return start();
+  }
+}
 
 let configured = false;
 /** The account RevenueCat is logged in to, null while signed out or switching. */
@@ -109,7 +145,10 @@ export async function buy(pkg: PurchasesPackage, userId: string): Promise<BuyRes
     await requireUser(userId);
     const { customerInfo } = await Purchases.purchasePackage(pkg);
     setInfo(customerInfo);
-    return accessUntil(customerInfo) > Date.now() ? 'active' : 'locked';
+    const active = accessUntil(customerInfo) > Date.now();
+    // Not awaited when the store already unlocked: the screen should not wait for the server.
+    const synced = syncPurchase();
+    return active || (await synced) ? 'active' : 'locked';
   } catch (e) {
     const problem = purchaseProblem(e);
     if (problem === 'failed') console.warn('Purchase failed', e);
@@ -123,7 +162,9 @@ export async function restore(userId: string): Promise<'active' | 'none' | Purch
     await requireUser(userId);
     const info = await Purchases.restorePurchases();
     setInfo(info);
-    return accessUntil(info) > Date.now() ? 'active' : 'none';
+    const active = accessUntil(info) > Date.now();
+    const synced = syncPurchase();
+    return active || (await synced) ? 'active' : 'none';
   } catch (e) {
     return purchaseProblem(e);
   }
