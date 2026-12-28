@@ -49,6 +49,16 @@ end $$;
 -- Sprint fields are webhook-only, and the cross-user cost summary is not readable.
 do $$ begin
   begin
+    update public.profiles set purchase_checked_at = null where id = '11111111-1111-1111-1111-111111111111';
+    raise exception 'A reset the purchase check';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.claim_purchase_check('11111111-1111-1111-1111-111111111111', 0);
+    raise exception 'A claimed a purchase check';
+  exception when insufficient_privilege then null;
+  end;
+  begin
     update public.profiles set plan = 'sprint' where id = '11111111-1111-1111-1111-111111111111';
     raise exception 'A changed their own plan';
   exception when insufficient_privilege then null;

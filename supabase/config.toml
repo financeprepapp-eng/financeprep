@@ -6,6 +6,9 @@ verify_jwt = true
 [functions.revenuecat-webhook]
 verify_jwt = false
 
+[functions.sync-purchases]
+verify_jwt = true
+
 [functions.delete-account]
 verify_jwt = true
 

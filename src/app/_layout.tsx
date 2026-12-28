@@ -3,11 +3,12 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { Fragment, useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { PreviewSwitcher } from '@/components/PreviewSwitcher';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { useReducedMotion } from '@/lib/motion';
-import { configurePurchases } from '@/lib/purchases';
+import { configurePurchases, refreshAccess } from '@/lib/purchases';
 import { syncProgress } from '@/lib/sync';
 import { useResolvedScheme, useThemeStore } from '@/lib/theme';
 import { useHydrated } from '@/store/hydration';
@@ -38,6 +39,14 @@ function Root() {
   useEffect(() => {
     if (ready) configurePurchases(userId ?? null);
   }, [ready, userId]);
+
+  // Back in the app: the sprint may have ended, been refunded or been approved meanwhile.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') refreshAccess();
+    });
+    return () => sub.remove();
+  }, []);
 
   // Sync on sign-in and after every local change.
   useEffect(() => {

@@ -78,7 +78,7 @@ function SprintPaywall() {
   const [loading, setLoading] = useState(purchasesAvailable);
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<MessageKey | null>(null);
 
   useEffect(() => {
     if (!purchasesAvailable || !userId) {
@@ -102,6 +102,9 @@ function SprintPaywall() {
     };
   }, [userId, attempt]);
 
+  // A purchase can unlock later (approval, slow store): then "waiting" or "failed" is out of date.
+  const shown = message && (!premium.active || message === 'sprint.welcome' || message === 'sprint.restored') ? t(message) : null;
+
   const close = () => (onboarding || from === 'limit' || !router.canGoBack() ? router.replace('/learn') : router.back());
 
   const purchase = async () => {
@@ -109,7 +112,7 @@ function SprintPaywall() {
     setBusy(true);
     setMessage(null);
     const result = await buy(pkg, userId);
-    if (result !== 'cancelled') setMessage(t(RESULT_TEXT[result]));
+    if (result !== 'cancelled') setMessage(RESULT_TEXT[result]);
     setBusy(false);
   };
 
@@ -118,10 +121,10 @@ function SprintPaywall() {
     setBusy(true);
     setMessage(null);
     const result = await restore(userId);
-    if (result === 'active') setMessage(t('sprint.restored'));
-    else if (result === 'none') setMessage(t('sprint.noneFound'));
-    else if (result === 'otherAccount') setMessage(t('sprint.otherAccount'));
-    else if (result !== 'cancelled') setMessage(t('paywall.restoreFailed'));
+    if (result === 'active') setMessage('sprint.restored');
+    else if (result === 'none') setMessage('sprint.noneFound');
+    else if (result === 'otherAccount') setMessage('sprint.otherAccount');
+    else if (result !== 'cancelled') setMessage('paywall.restoreFailed');
     setBusy(false);
   };
 
@@ -137,10 +140,10 @@ function SprintPaywall() {
         </Text>
 
         {/* Above the buttons, so it is visible without scrolling on small phones. */}
-        {message && (
+        {shown && (
           <View style={styles.message}>
             <Text variant="bodyBold" color={LAMP_INK} style={styles.center} accessibilityLiveRegion="polite">
-              {message}
+              {shown}
             </Text>
           </View>
         )}
