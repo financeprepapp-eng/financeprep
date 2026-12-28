@@ -3,7 +3,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -26,11 +26,13 @@ import {
   ThinkingDots,
   canRetry,
 } from '@/components/tower/MeetingRoom';
+import { ReportFlag, useAiReports } from '@/components/ReportAi';
 import { Button, Text, tap } from '@/components/ui';
 import { FLAGS } from '@/config/flags';
 import { getUnit } from '@/content';
 import { INTERVIEW_TRACKS, type InterviewTrackId } from '@/content/interviewTracks';
 import { useLocale, useT, type MessageKey } from '@/i18n';
+import { answerNumber } from '@/lib/aiReport';
 import {
   finishInterviewV2,
   InterviewError,
@@ -77,6 +79,7 @@ function InterviewV2() {
   const [error, setError] = useState<(ChatError & { during: 'start' | 'send' | 'end' }) | null>(null);
   const [result, setResult] = useState<{ feedback: InterviewFeedback | null } | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
+  const reports = useAiReports();
 
   if (!FLAGS.interviewV2 || !track) return <Redirect href="/(tabs)/interview" />;
 
@@ -166,7 +169,7 @@ function InterviewV2() {
     return (
       <>
         {statusBar}
-        <FeedbackView feedback={result.feedback} />
+        <FeedbackView feedback={result.feedback} sessionId={sessionId} />
       </>
     );
   }
@@ -244,23 +247,30 @@ function InterviewV2() {
         <Text variant="caption" color={colors.textMuted} style={styles.center}>
           {t('chat.aiNotice')}
         </Text>
-        {messages.map((m, i) => (
-          <Message key={i} mine={m.role === 'user'}>
-            {m.content}
-          </Message>
-        ))}
+        {messages.map((m, i) => {
+          const target = m.role === 'assistant' ? { sessionId, answer: answerNumber(messages, i) } : null;
+          return (
+            <Fragment key={i}>
+              <Message mine={m.role === 'user'}>{m.content}</Message>
+              {target && <ReportFlag reported={reports.isReported(target)} onPress={() => reports.open(target)} />}
+            </Fragment>
+          );
+        })}
         {busy && <ThinkingDots />}
         {support && <Notice icon="heart" text={t('chat.support')} />}
         {closed && <Notice icon="lock-closed" text={t(closed === 'underage' ? 'chat.closedAge' : 'chat.closedAbuse')} />}
         {errorCard}
       </MeetingRoom>
+      {reports.sheet}
     </>
   );
 }
 
-function FeedbackView({ feedback }: { feedback: InterviewFeedback | null }) {
+function FeedbackView({ feedback, sessionId }: { feedback: InterviewFeedback | null; sessionId: string | null }) {
   const t = useT();
   const locale = useLocale();
+  const reports = useAiReports();
+  const target = sessionId ? { sessionId, answer: null } : null;
   const doneButton = <Button title={t('common.done')} onPress={() => router.back()} />;
   if (!feedback) {
     return (
@@ -272,70 +282,74 @@ function FeedbackView({ feedback }: { feedback: InterviewFeedback | null }) {
     );
   }
   return (
-    <Evaluation
-      score={feedback.score}
-      onClose={() => router.back()}
-      footer={
-        <>
-          <Text variant="caption" color="#FFFFFF" style={styles.center}>
-            {feedback.disclaimer || t('chat.aiNotice')}
-          </Text>
-          {doneButton}
-        </>
-      }>
-      <Sheet title={t(`band.${feedback.band}` as MessageKey)}>
-        <Text>{feedback.summary}</Text>
-        {feedback.confidence === 'low' && (
-          <Text variant="small" color={colors.textMuted}>
-            {t('chat.lowConfidence')}
-          </Text>
+    <>
+      <Evaluation
+        score={feedback.score}
+        onClose={() => router.back()}
+        footer={
+          <>
+            <Text variant="caption" color="#FFFFFF" style={styles.center}>
+              {feedback.disclaimer || t('chat.aiNotice')}
+            </Text>
+            {doneButton}
+            {target && <ReportFlag light reported={reports.isReported(target)} onPress={() => reports.open(target)} />}
+          </>
+        }>
+        <Sheet title={t(`band.${feedback.band}` as MessageKey)}>
+          <Text>{feedback.summary}</Text>
+          {feedback.confidence === 'low' && (
+            <Text variant="small" color={colors.textMuted}>
+              {t('chat.lowConfidence')}
+            </Text>
+          )}
+        </Sheet>
+
+        <Sheet title={t('chat.rubric')} index={1}>
+          {feedback.criteria.map((c) => (
+            <RubricRow key={c.key} label={c.label} score={c.score}>
+              {!!c.comment && <Text variant="small">{c.comment}</Text>}
+              {!!c.evidence && (
+                <Text variant="small" color={colors.textMuted}>
+                  {t('chat.evidence')}: “{c.evidence}”
+                </Text>
+              )}
+            </RubricRow>
+          ))}
+        </Sheet>
+
+        <SheetList index={2} title={t('chat.wentWell')} items={feedback.strengths} icon="checkmark-circle" color={colors.success} />
+        <SheetList index={3} title={t('chat.improve')} items={feedback.improvements} icon="arrow-up-circle" color={ink(colors.warning)} />
+
+        {feedback.model_answers.length > 0 && (
+          <Sheet title={t('chat.modelAnswers')} index={4}>
+            {feedback.model_answers.map((m, i) => (
+              <View key={i} style={styles.model}>
+                <Text variant="bodyBold">{m.question}</Text>
+                <Text variant="small">{m.better_answer}</Text>
+              </View>
+            ))}
+          </Sheet>
         )}
-      </Sheet>
 
-      <Sheet title={t('chat.rubric')} index={1}>
-        {feedback.criteria.map((c) => (
-          <RubricRow key={c.key} label={c.label} score={c.score}>
-            {!!c.comment && <Text variant="small">{c.comment}</Text>}
-            {!!c.evidence && (
-              <Text variant="small" color={colors.textMuted}>
-                {t('chat.evidence')}: “{c.evidence}”
-              </Text>
-            )}
-          </RubricRow>
-        ))}
-      </Sheet>
-
-      <SheetList index={2} title={t('chat.wentWell')} items={feedback.strengths} icon="checkmark-circle" color={colors.success} />
-      <SheetList index={3} title={t('chat.improve')} items={feedback.improvements} icon="arrow-up-circle" color={ink(colors.warning)} />
-
-      {feedback.model_answers.length > 0 && (
-        <Sheet title={t('chat.modelAnswers')} index={4}>
-          {feedback.model_answers.map((m, i) => (
-            <View key={i} style={styles.model}>
-              <Text variant="bodyBold">{m.question}</Text>
-              <Text variant="small">{m.better_answer}</Text>
-            </View>
-          ))}
-        </Sheet>
-      )}
-
-      {feedback.recommended_topics.length > 0 && (
-        <Sheet title={t('chat.review')} index={5}>
-          {feedback.recommended_topics.map((topic) => (
-            <SheetItem
-              key={topic.id}
-              icon="book"
-              color={colors.primary}
-              text={topic.label}
-              note={topic.unitIds
-                .map((id) => getUnit(id, locale)?.title)
-                .filter(Boolean)
-                .join(' · ')}
-            />
-          ))}
-        </Sheet>
-      )}
-    </Evaluation>
+        {feedback.recommended_topics.length > 0 && (
+          <Sheet title={t('chat.review')} index={5}>
+            {feedback.recommended_topics.map((topic) => (
+              <SheetItem
+                key={topic.id}
+                icon="book"
+                color={colors.primary}
+                text={topic.label}
+                note={topic.unitIds
+                  .map((id) => getUnit(id, locale)?.title)
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
+            ))}
+          </Sheet>
+        )}
+      </Evaluation>
+      {reports.sheet}
+    </>
   );
 }
 

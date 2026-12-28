@@ -14,6 +14,7 @@ import {
   tag,
   tint,
 } from '@expo/ui/swift-ui/modifiers';
+import { router } from 'expo-router';
 import { Fragment } from 'react';
 
 import { LEGAL_LABEL, openLegal } from '@/components/LegalLinks';
@@ -137,6 +138,14 @@ export function NativeLegalRows() {
             </Button>
           </Fragment>
         ))}
+        <Divider />
+        <Button onPress={() => router.push('/licenses')} modifiers={[buttonStyle('plain'), accessibilityAddTraits(['isLink'])]}>
+          <HStack modifiers={[frame({ minHeight: minTouch }), contentShape(shapes.rectangle())]}>
+            <Text modifiers={[foregroundStyle(colors.text)]}>{t('licenses.title')}</Text>
+            <Spacer />
+            <Image systemName="chevron.right" size={13} color={colors.textMuted} />
+          </HStack>
+        </Button>
       </VStack>
     </Host>
   );
