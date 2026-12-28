@@ -2,13 +2,13 @@
  "packages": [
   {
    "name": "@babel/code-frame",
-   "version": "7.29.7",
+   "version": "7.29.20",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/compat-data",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -20,25 +20,25 @@
   },
   {
    "name": "@babel/generator",
-   "version": "7.29.16",
+   "version": "7.29.21",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/helper-annotate-as-pure",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/helper-compilation-targets",
-   "version": "7.29.13",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/helper-create-class-features-plugin",
-   "version": "7.29.16",
+   "version": "7.29.20",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -56,19 +56,19 @@
   },
   {
    "name": "@babel/helper-globals",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/helper-member-expression-to-functions",
-   "version": "7.29.14",
+   "version": "7.29.18",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/helper-module-imports",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -80,13 +80,13 @@
   },
   {
    "name": "@babel/helper-optimise-call-expression",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/helper-plugin-utils",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -98,31 +98,31 @@
   },
   {
    "name": "@babel/helper-replace-supers",
-   "version": "7.29.16",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/helper-skip-transparent-expression-wrappers",
-   "version": "7.29.13",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/helper-string-parser",
-   "version": "7.29.15",
+   "version": "7.29.20",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/helper-validator-identifier",
-   "version": "7.29.7",
+   "version": "7.29.20",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/helper-validator-option",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -140,13 +140,13 @@
   },
   {
    "name": "@babel/parser",
-   "version": "7.29.15",
+   "version": "7.29.21",
    "license": "MIT",
    "copyright": "Copyright (C) 2012-2014 by various contributors (see AUTHORS)"
   },
   {
    "name": "@babel/plugin-proposal-decorators",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -158,7 +158,7 @@
   },
   {
    "name": "@babel/plugin-syntax-decorators",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -182,7 +182,7 @@
   },
   {
    "name": "@babel/plugin-syntax-jsx",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -236,7 +236,7 @@
   },
   {
    "name": "@babel/plugin-transform-class-static-block",
-   "version": "7.29.14",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -248,13 +248,13 @@
   },
   {
    "name": "@babel/plugin-transform-destructuring",
-   "version": "7.29.13",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/plugin-transform-export-namespace-from",
-   "version": "7.29.15",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -272,7 +272,7 @@
   },
   {
    "name": "@babel/plugin-transform-logical-assignment-operators",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -296,7 +296,7 @@
   },
   {
    "name": "@babel/plugin-transform-object-rest-spread",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -314,7 +314,7 @@
   },
   {
    "name": "@babel/plugin-transform-parameters",
-   "version": "7.29.7",
+   "version": "7.29.20",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -338,13 +338,13 @@
   },
   {
    "name": "@babel/plugin-transform-react-jsx",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/plugin-transform-react-jsx-development",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -362,7 +362,7 @@
   },
   {
    "name": "@babel/plugin-transform-react-pure-annotations",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -416,19 +416,19 @@
   },
   {
    "name": "@babel/template",
-   "version": "7.29.7",
+   "version": "7.29.17",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/traverse",
-   "version": "7.29.16",
+   "version": "7.29.20",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
   {
    "name": "@babel/types",
-   "version": "7.29.15",
+   "version": "7.29.20",
    "license": "MIT",
    "copyright": "Copyright (c) 2014-present Sebastian McKenzie and other contributors"
   },
@@ -440,7 +440,7 @@
   },
   {
    "name": "@expo/cli",
-   "version": "58.1.22",
+   "version": "58.1.27",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -452,13 +452,13 @@
   },
   {
    "name": "@expo/config",
-   "version": "58.0.13",
+   "version": "58.0.14",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
   {
    "name": "@expo/config-plugins",
-   "version": "58.0.14",
+   "version": "58.0.15",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -506,7 +506,7 @@
   },
   {
    "name": "@expo/inline-modules",
-   "version": "0.2.11",
+   "version": "0.2.12",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -518,13 +518,13 @@
   },
   {
    "name": "@expo/local-build-cache-provider",
-   "version": "58.0.13",
+   "version": "58.0.14",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
   {
    "name": "@expo/log-box",
-   "version": "58.0.15",
+   "version": "58.0.16",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -536,25 +536,25 @@
   },
   {
    "name": "@expo/metro",
-   "version": "58.0.0",
+   "version": "58.1.1",
    "license": "MIT",
    "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates. · Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
   {
    "name": "@expo/metro-config",
-   "version": "58.0.24",
+   "version": "58.0.29",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
   {
    "name": "@expo/metro-file-map",
-   "version": "58.0.7",
+   "version": "58.0.10",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
   {
    "name": "@expo/metro-runtime",
-   "version": "58.0.17",
+   "version": "58.0.19",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -599,13 +599,13 @@
   },
   {
    "name": "@expo/plist",
-   "version": "0.10.2",
+   "version": "0.10.3",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
   {
    "name": "@expo/prebuild-config",
-   "version": "58.0.21",
+   "version": "58.0.22",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -617,7 +617,7 @@
   },
   {
    "name": "@expo/router-server",
-   "version": "58.0.24",
+   "version": "58.0.28",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -658,7 +658,7 @@
   },
   {
    "name": "@expo/ws-tunnel",
-   "version": "2.1.1",
+   "version": "2.1.2",
    "license": "MIT",
    "copyright": "Copyright (c) 2025-present 650 Industries, Inc. (aka Expo)"
   },
@@ -724,44 +724,44 @@
   },
   {
    "name": "@noxcturnal/noxcturnal-darwin-arm64",
-   "version": "0.1.14",
+   "version": "0.2.5",
    "license": "MIT"
   },
   {
    "name": "@noxcturnal/noxcturnal-darwin-x64",
-   "version": "0.1.14",
+   "version": "0.2.5",
    "license": "MIT"
   },
   {
    "name": "@noxcturnal/noxcturnal-linux-arm64-gnu",
-   "version": "0.1.14",
+   "version": "0.2.5",
    "license": "MIT"
   },
   {
    "name": "@noxcturnal/noxcturnal-linux-arm64-musl",
-   "version": "0.1.14",
+   "version": "0.2.5",
    "license": "MIT"
   },
   {
    "name": "@noxcturnal/noxcturnal-linux-x64-gnu",
-   "version": "0.1.14",
+   "version": "0.2.5",
    "license": "MIT",
    "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates. · Copyright (c) 2026-present VoidZero Inc. & Contributors · Copyright (c) 2023 Boshen"
   },
   {
    "name": "@noxcturnal/noxcturnal-linux-x64-musl",
-   "version": "0.1.14",
+   "version": "0.2.5",
    "license": "MIT",
    "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates. · Copyright (c) 2026-present VoidZero Inc. & Contributors · Copyright (c) 2023 Boshen"
   },
   {
    "name": "@noxcturnal/noxcturnal-win32-arm64-msvc",
-   "version": "0.1.14",
+   "version": "0.2.5",
    "license": "MIT"
   },
   {
    "name": "@noxcturnal/noxcturnal-win32-x64-msvc",
-   "version": "0.1.14",
+   "version": "0.2.5",
    "license": "MIT"
   },
   {
@@ -884,8 +884,18 @@
    "license": "MIT"
   },
   {
+   "name": "@react-native/asset-utils",
+   "version": "0.88.2",
+   "license": "MIT"
+  },
+  {
    "name": "@react-native/babel-plugin-codegen",
    "version": "0.88.1",
+   "license": "MIT"
+  },
+  {
+   "name": "@react-native/babel-plugin-codegen",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -899,6 +909,11 @@
    "license": "MIT"
   },
   {
+   "name": "@react-native/codegen",
+   "version": "0.88.2",
+   "license": "MIT"
+  },
+  {
    "name": "@react-native/community-cli-plugin",
    "version": "0.88.1",
    "license": "MIT"
@@ -909,13 +924,28 @@
    "license": "BSD-3-Clause"
   },
   {
+   "name": "@react-native/debugger-frontend",
+   "version": "0.88.2",
+   "license": "BSD-3-Clause"
+  },
+  {
    "name": "@react-native/debugger-shell",
    "version": "0.88.1",
    "license": "MIT"
   },
   {
+   "name": "@react-native/debugger-shell",
+   "version": "0.88.2",
+   "license": "MIT"
+  },
+  {
    "name": "@react-native/dev-middleware",
    "version": "0.88.1",
+   "license": "MIT"
+  },
+  {
+   "name": "@react-native/dev-middleware",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -926,6 +956,11 @@
   {
    "name": "@react-native/js-polyfills",
    "version": "0.88.1",
+   "license": "MIT"
+  },
+  {
+   "name": "@react-native/js-polyfills",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -946,6 +981,11 @@
   {
    "name": "@react-native/normalize-colors",
    "version": "0.88.1",
+   "license": "MIT"
+  },
+  {
+   "name": "@react-native/normalize-colors",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -1018,6 +1058,36 @@
    "copyright": "Copyright (c) 2020 Supabase"
   },
   {
+   "name": "@types/babel__core",
+   "version": "7.20.5",
+   "license": "MIT",
+   "copyright": "Copyright (c) Microsoft Corporation."
+  },
+  {
+   "name": "@types/babel__generator",
+   "version": "7.27.1",
+   "license": "MIT",
+   "copyright": "Copyright (c) Microsoft Corporation."
+  },
+  {
+   "name": "@types/babel__template",
+   "version": "7.4.4",
+   "license": "MIT",
+   "copyright": "Copyright (c) Microsoft Corporation."
+  },
+  {
+   "name": "@types/babel__traverse",
+   "version": "7.28.0",
+   "license": "MIT",
+   "copyright": "Copyright (c) Microsoft Corporation."
+  },
+  {
+   "name": "@types/connect",
+   "version": "3.4.38",
+   "license": "MIT",
+   "copyright": "Copyright (c) Microsoft Corporation."
+  },
+  {
    "name": "@types/istanbul-lib-coverage",
    "version": "2.0.6",
    "license": "MIT",
@@ -1050,6 +1120,18 @@
   {
    "name": "@types/react-test-renderer",
    "version": "19.3.1",
+   "license": "MIT",
+   "copyright": "Copyright (c) Microsoft Corporation."
+  },
+  {
+   "name": "@types/source-map",
+   "version": "0.5.2",
+   "license": "MIT",
+   "copyright": "Copyright (c) Microsoft Corporation. All rights reserved."
+  },
+  {
+   "name": "@types/ws",
+   "version": "7.4.7",
    "license": "MIT",
    "copyright": "Copyright (c) Microsoft Corporation."
   },
@@ -1097,7 +1179,7 @@
   },
   {
    "name": "accepts",
-   "version": "1.3.8",
+   "version": "1.3.9",
    "license": "MIT",
    "copyright": "Copyright (c) 2014 Jonathan Ong <me@jongleberry.com> · Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>"
   },
@@ -1215,12 +1297,6 @@
    "copyright": "Copyright (c) Nicolas Gallagher."
   },
   {
-   "name": "babel-plugin-syntax-hermes-parser",
-   "version": "0.36.1",
-   "license": "MIT",
-   "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates."
-  },
-  {
    "name": "babel-plugin-transform-flow-enums",
    "version": "0.0.2",
    "license": "MIT",
@@ -1228,7 +1304,7 @@
   },
   {
    "name": "babel-preset-expo",
-   "version": "58.0.27",
+   "version": "58.0.32",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -1595,7 +1671,7 @@
   },
   {
    "name": "expo",
-   "version": "58.1.0",
+   "version": "58.1.5",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -1655,7 +1731,7 @@
   },
   {
    "name": "expo-file-system",
-   "version": "58.0.15",
+   "version": "58.0.18",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -1709,7 +1785,7 @@
   },
   {
    "name": "expo-modules-autolinking",
-   "version": "58.1.0",
+   "version": "58.1.1",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -1721,7 +1797,7 @@
   },
   {
    "name": "expo-modules-core",
-   "version": "58.2.0",
+   "version": "58.2.4",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -1762,7 +1838,7 @@
   },
   {
    "name": "expo-server",
-   "version": "58.1.0",
+   "version": "58.1.2",
    "license": "MIT",
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
@@ -1839,7 +1915,7 @@
   },
   {
    "name": "fetch-nodeshim",
-   "version": "0.4.11",
+   "version": "0.4.12",
    "license": "MIT",
    "copyright": "Copyright (c) Phil Pluckthun, · Copyright (c) 650 Industries, Inc. (aka Expo), · Copyright (c) 2016 - 2020 Node Fetch Team,"
   },
@@ -1877,6 +1953,11 @@
    "license": "MIT"
   },
   {
+   "name": "flow-estree",
+   "version": "0.340.0",
+   "license": "MIT"
+  },
+  {
    "name": "flow-parser",
    "version": "0.327.0",
    "license": "MIT"
@@ -1889,6 +1970,11 @@
   {
    "name": "flow-parser",
    "version": "0.336.0",
+   "license": "MIT"
+  },
+  {
+   "name": "flow-parser",
+   "version": "0.340.0",
    "license": "MIT"
   },
   {
@@ -1943,18 +2029,6 @@
    "name": "hermes-compiler",
    "version": "260318099.0.5",
    "license": "MIT"
-  },
-  {
-   "name": "hermes-estree",
-   "version": "0.36.1",
-   "license": "MIT",
-   "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates."
-  },
-  {
-   "name": "hermes-parser",
-   "version": "0.36.1",
-   "license": "MIT",
-   "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates."
   },
   {
    "name": "hosted-git-info",
@@ -2262,6 +2336,11 @@
    "license": "MIT"
   },
   {
+   "name": "metro",
+   "version": "0.88.2",
+   "license": "MIT"
+  },
+  {
    "name": "metro-babel-transformer",
    "version": "0.87.1",
    "license": "MIT"
@@ -2269,6 +2348,11 @@
   {
    "name": "metro-babel-transformer",
    "version": "0.87.3",
+   "license": "MIT"
+  },
+  {
+   "name": "metro-babel-transformer",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -2282,6 +2366,11 @@
    "license": "MIT"
   },
   {
+   "name": "metro-cache",
+   "version": "0.88.2",
+   "license": "MIT"
+  },
+  {
    "name": "metro-cache-key",
    "version": "0.87.1",
    "license": "MIT"
@@ -2289,6 +2378,11 @@
   {
    "name": "metro-cache-key",
    "version": "0.87.3",
+   "license": "MIT"
+  },
+  {
+   "name": "metro-cache-key",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -2302,6 +2396,11 @@
    "license": "MIT"
   },
   {
+   "name": "metro-config",
+   "version": "0.88.2",
+   "license": "MIT"
+  },
+  {
    "name": "metro-core",
    "version": "0.87.1",
    "license": "MIT"
@@ -2309,6 +2408,11 @@
   {
    "name": "metro-core",
    "version": "0.87.3",
+   "license": "MIT"
+  },
+  {
+   "name": "metro-core",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -2322,6 +2426,11 @@
    "license": "MIT"
   },
   {
+   "name": "metro-file-map",
+   "version": "0.88.2",
+   "license": "MIT"
+  },
+  {
    "name": "metro-minify-terser",
    "version": "0.87.1",
    "license": "MIT"
@@ -2329,6 +2438,11 @@
   {
    "name": "metro-minify-terser",
    "version": "0.87.3",
+   "license": "MIT"
+  },
+  {
+   "name": "metro-minify-terser",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -2342,6 +2456,11 @@
    "license": "MIT"
   },
   {
+   "name": "metro-resolver",
+   "version": "0.88.2",
+   "license": "MIT"
+  },
+  {
    "name": "metro-runtime",
    "version": "0.87.1",
    "license": "MIT"
@@ -2349,6 +2468,11 @@
   {
    "name": "metro-runtime",
    "version": "0.87.3",
+   "license": "MIT"
+  },
+  {
+   "name": "metro-runtime",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -2362,6 +2486,11 @@
    "license": "MIT"
   },
   {
+   "name": "metro-source-map",
+   "version": "0.88.2",
+   "license": "MIT"
+  },
+  {
    "name": "metro-symbolicate",
    "version": "0.87.1",
    "license": "MIT"
@@ -2369,6 +2498,11 @@
   {
    "name": "metro-symbolicate",
    "version": "0.87.3",
+   "license": "MIT"
+  },
+  {
+   "name": "metro-symbolicate",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -2382,6 +2516,11 @@
    "license": "MIT"
   },
   {
+   "name": "metro-transform-plugins",
+   "version": "0.88.2",
+   "license": "MIT"
+  },
+  {
    "name": "metro-transform-worker",
    "version": "0.87.1",
    "license": "MIT"
@@ -2389,6 +2528,11 @@
   {
    "name": "metro-transform-worker",
    "version": "0.87.3",
+   "license": "MIT"
+  },
+  {
+   "name": "metro-transform-worker",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -2453,7 +2597,7 @@
   },
   {
    "name": "multitars",
-   "version": "1.0.3",
+   "version": "1.0.6",
    "license": "MIT",
    "copyright": "Copyright (c) Phil Pluckthun, · Copyright (c) 650 Industries, Inc. (aka Expo),"
   },
@@ -2465,13 +2609,7 @@
   },
   {
    "name": "negotiator",
-   "version": "0.6.3",
-   "license": "MIT",
-   "copyright": "Copyright (c) 2012-2014 Federico Romero · Copyright (c) 2012-2014 Isaac Z. Schlueter · Copyright (c) 2014-2015 Douglas Christopher Wilson"
-  },
-  {
-   "name": "negotiator",
-   "version": "0.6.4",
+   "version": "0.6.5",
    "license": "MIT",
    "copyright": "Copyright (c) 2012-2014 Federico Romero · Copyright (c) 2012-2014 Isaac Z. Schlueter · Copyright (c) 2014-2015 Douglas Christopher Wilson"
   },
@@ -2489,7 +2627,7 @@
   },
   {
    "name": "node-forge",
-   "version": "1.4.4",
+   "version": "1.5.0",
    "license": "(BSD-3-Clause OR GPL-2.0)",
    "copyright": "Copyright (c) 2010, Digital Bazaar, Inc. · Copyright (C) 1989, 1991 Free Software Foundation, Inc."
   },
@@ -2507,7 +2645,7 @@
   },
   {
    "name": "noxcturnal",
-   "version": "0.1.14",
+   "version": "0.2.5",
    "license": "MIT",
    "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates. · Copyright (c) 2026-present VoidZero Inc. & Contributors · Copyright (c) 2023 Boshen"
   },
@@ -2531,6 +2669,11 @@
   {
    "name": "ob1",
    "version": "0.87.3",
+   "license": "MIT"
+  },
+  {
+   "name": "ob1",
+   "version": "0.88.2",
    "license": "MIT"
   },
   {
@@ -2630,7 +2773,7 @@
   },
   {
    "name": "postcss",
-   "version": "8.5.34",
+   "version": "8.5.35",
    "license": "MIT",
    "copyright": "Copyright 2013 Andrey Sitnik <andrey@sitnik.es> · COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER"
   },
@@ -2993,7 +3136,7 @@
   },
   {
    "name": "source-map-js",
-   "version": "1.2.4",
+   "version": "1.3.0",
    "license": "BSD-3-Clause",
    "copyright": "Copyright (c) 2009-2011, Mozilla Foundation and contributors"
   },
@@ -3306,7 +3449,13 @@
   },
   {
    "name": "ws",
-   "version": "8.23.1",
+   "version": "7.5.16",
+   "license": "MIT",
+   "copyright": "Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>"
+  },
+  {
+   "name": "ws",
+   "version": "8.23.4",
    "license": "MIT",
    "copyright": "Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com> · Copyright (c) 2013 Arnout Kazemier and contributors · Copyright (c) 2016 Luigi Pinca and contributors"
   },
@@ -3375,7 +3524,7 @@
   "BSD-3-Clause": "All rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice, this\n  list of conditions and the following disclaimer.\n\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n\n* Neither the names of the Mozilla Foundation nor the names of project\n  contributors may be used to endorse or promote products derived from this\n  software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND\nANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\nWARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
   "CC-BY-4.0": "Attribution 4.0 International\n\n=======================================================================\n\nCreative Commons Corporation (\"Creative Commons\") is not a law firm and\ndoes not provide legal services or legal advice. Distribution of\nCreative Commons public licenses does not create a lawyer-client or\nother relationship. Creative Commons makes its licenses and related\ninformation available on an \"as-is\" basis. Creative Commons gives no\nwarranties regarding its licenses, any material licensed under their\nterms and conditions, or any related information. Creative Commons\ndisclaims all liability for damages resulting from their use to the\nfullest extent possible.\n\nUsing Creative Commons Public Licenses\n\nCreative Commons public licenses provide a standard set of terms and\nconditions that creators and other rights holders may use to share\noriginal works of authorship and other material subject to copyright\nand certain other rights specified in the public license below. The\nfollowing considerations are for informational purposes only, are not\nexhaustive, and do not form part of our licenses.\n\n     Considerations for licensors: Our public licenses are\n     intended for use by those authorized to give the public\n     permission to use material in ways otherwise restricted by\n     irrevocable. Licensors should read and understand the terms\n     and conditions of the license they choose before applying it.\n     Licensors should also secure all rights necessary before\n     applying our licenses so that the public can reuse the\n     material as expected. Licensors should clearly mark any\n     material not subject to the license. This includes other CC-\n     licensed material, or material used under an exception or\n     limitation to copyright. More considerations for licensors:\n\twiki.creativecommons.org/Considerations_for_licensors\n\n     Considerations for the public: By using one of our public\n     licenses, a licensor grants the public permission to use the\n     licensed material under specified terms and conditions. If\n     the licensor's permission is not necessary for any reason--for\n     example, because of any applicable exception or limitation to\n     licenses grant only permissions under copyright and certain\n     other rights that a licensor has authority to grant. Use of\n     the licensed material may still be restricted for other\n     reasons, including because others have copyright or other\n     rights in the material. A licensor may make special requests,\n     such as asking that all changes be marked or described.\n     Although not required by our licenses, you are encouraged to\n     respect those requests where reasonable. More_considerations\n     for the public: \n\twiki.creativecommons.org/Considerations_for_licensees\n\n=======================================================================\n\nCreative Commons Attribution 4.0 International Public License\n\nBy exercising the Licensed Rights (defined below), You accept and agree\nto be bound by the terms and conditions of this Creative Commons\nAttribution 4.0 International Public License (\"Public License\"). To the\nextent this Public License may be interpreted as a contract, You are\ngranted the Licensed Rights in consideration of Your acceptance of\nthese terms and conditions, and the Licensor grants You such rights in\nconsideration of benefits the Licensor receives from making the\nLicensed Material available under these terms and conditions.\n\nSection 1 -- Definitions.\n\n  a. Adapted Material means material subject to Copyright and Similar\n     Rights that is derived from or based upon the Licensed Material\n     and in which the Licensed Material is translated, altered,\n     arranged, transformed, or otherwise modified in a manner requiring\n     permission under the Copyright and Similar Rights held by the\n     Licensor. For purposes of this Public License, where the Licensed\n     Material is a musical work, performance, or sound recording,\n     Adapted Material is always produced where the Licensed Material is\n     synched in timed relation with a moving image.\n\n  b. Adapter's License means the license You apply to Your Copyright\n     and Similar Rights in Your contributions to Adapted Material in\n     accordance with the terms and conditions of this Public License.\n\n  c. Copyright and Similar Rights means copyright and/or similar rights\n     closely related to copyright including, without limitation,\n     performance, broadcast, sound recording, and Sui Generis Database\n     Rights, without regard to how the rights are labeled or\n     categorized. For purposes of this Public License, the rights\n     specified in Section 2(b)(1)-(2) are not Copyright and Similar\n     Rights.\n\n  d. Effective Technological Measures means those measures that, in the\n     absence of proper authority, may not be circumvented under laws\n     fulfilling obligations under Article 11 of the WIPO Copyright\n     Treaty adopted on December 20, 1996, and/or similar international\n     agreements.\n\n  e. Exceptions and Limitations means fair use, fair dealing, and/or\n     any other exception or limitation to Copyright and Similar Rights\n     that applies to Your use of the Licensed Material.\n\n  f. Licensed Material means the artistic or literary work, database,\n     or other material to which the Licensor applied this Public\n     License.\n\n  g. Licensed Rights means the rights granted to You subject to the\n     terms and conditions of this Public License, which are limited to\n     all Copyright and Similar Rights that apply to Your use of the\n     Licensed Material and that the Licensor has authority to license.\n\n  h. Licensor means the individual(s) or entity(ies) granting rights\n     under this Public License.\n\n  i. Share means to provide material to the public by any means or\n     process that requires permission under the Licensed Rights, such\n     as reproduction, public display, public performance, distribution,\n     dissemination, communication, or importation, and to make material\n     available to the public including in ways that members of the\n     public may access the material from a place and at a time\n     individually chosen by them.\n\n  j. Sui Generis Database Rights means rights other than copyright\n     resulting from Directive 96/9/EC of the European Parliament and of\n     the Council of 11 March 1996 on the legal protection of databases,\n     as amended and/or succeeded, as well as other essentially\n     equivalent rights anywhere in the world.\n\n  k. You means the individual or entity exercising the Licensed Rights\n     under this Public License. Your has a corresponding meaning.\n\nSection 2 -- Scope.\n\n  a. License grant.\n\n       1. Subject to the terms and conditions of this Public License,\n          the Licensor hereby grants You a worldwide, royalty-free,\n          non-sublicensable, non-exclusive, irrevocable license to\n          exercise the Licensed Rights in the Licensed Material to:\n\n            a. reproduce and Share the Licensed Material, in whole or\n               in part; and\n\n            b. produce, reproduce, and Share Adapted Material.\n\n       2. Exceptions and Limitations. For the avoidance of doubt, where\n          Exceptions and Limitations apply to Your use, this Public\n          License does not apply, and You do not need to comply with\n          its terms and conditions.\n\n       3. Term. The term of this Public License is specified in Section\n          6(a).\n\n       4. Media and formats; technical modifications allowed. The\n          Licensor authorizes You to exercise the Licensed Rights in\n          all media and formats whether now known or hereafter created,\n          and to make technical modifications necessary to do so. The\n          Licensor waives and/or agrees not to assert any right or\n          authority to forbid You from making technical modifications\n          necessary to exercise the Licensed Rights, including\n          technical modifications necessary to circumvent Effective\n          Technological Measures. For purposes of this Public License,\n          simply making modifications authorized by this Section 2(a)\n          (4) never produces Adapted Material.\n\n       5. Downstream recipients.\n\n            a. Offer from the Licensor -- Licensed Material. Every\n               recipient of the Licensed Material automatically\n               receives an offer from the Licensor to exercise the\n               Licensed Rights under the terms and conditions of this\n               Public License.\n\n            b. No downstream restrictions. You may not offer or impose\n               any additional or different terms or conditions on, or\n               apply any Effective Technological Measures to, the\n               Licensed Material if doing so restricts exercise of the\n               Licensed Rights by any recipient of the Licensed\n               Material.\n\n       6. No endorsement. Nothing in this Public License constitutes or\n          may be construed as permission to assert or imply that You\n          are, or that Your use of the Licensed Material is, connected\n          with, or sponsored, endorsed, or granted official status by,\n          the Licensor or others designated to receive attribution as\n          provided in Section 3(a)(1)(A)(i).\n\n  b. Other rights.\n\n       1. Moral rights, such as the right of integrity, are not\n          licensed under this Public License, nor are publicity,\n          privacy, and/or other similar personality rights; however, to\n          the extent possible, the Licensor waives and/or agrees not to\n          assert any such rights held by the Licensor to the limited\n          extent necessary to allow You to exercise the Licensed\n          Rights, but not otherwise.\n\n       2. Patent and trademark rights are not licensed under this\n          Public License.\n\n       3. To the extent possible, the Licensor waives any right to\n          collect royalties from You for the exercise of the Licensed\n          Rights, whether directly or through a collecting society\n          under any voluntary or waivable statutory or compulsory\n          licensing scheme. In all other cases the Licensor expressly\n          reserves any right to collect such royalties.\n\nSection 3 -- License Conditions.\n\nYour exercise of the Licensed Rights is expressly made subject to the\nfollowing conditions.\n\n  a. Attribution.\n\n       1. If You Share the Licensed Material (including in modified\n          form), You must:\n\n            a. retain the following if it is supplied by the Licensor\n               with the Licensed Material:\n\n                 i. identification of the creator(s) of the Licensed\n                    Material and any others designated to receive\n                    attribution, in any reasonable manner requested by\n                    the Licensor (including by pseudonym if\n                    designated);\n\n                ii. a copyright notice;\n\n               iii. a notice that refers to this Public License;\n\n                iv. a notice that refers to the disclaimer of\n                    warranties;\n\n                 v. a URI or hyperlink to the Licensed Material to the\n                    extent reasonably practicable;\n\n            b. indicate if You modified the Licensed Material and\n               retain an indication of any previous modifications; and\n\n            c. indicate the Licensed Material is licensed under this\n               Public License, and include the text of, or the URI or\n               hyperlink to, this Public License.\n\n       2. You may satisfy the conditions in Section 3(a)(1) in any\n          reasonable manner based on the medium, means, and context in\n          which You Share the Licensed Material. For example, it may be\n          reasonable to satisfy the conditions by providing a URI or\n          hyperlink to a resource that includes the required\n          information.\n\n       3. If requested by the Licensor, You must remove any of the\n          information required by Section 3(a)(1)(A) to the extent\n          reasonably practicable.\n\n       4. If You Share Adapted Material You produce, the Adapter's\n          License You apply must not prevent recipients of the Adapted\n          Material from complying with this Public License.\n\nSection 4 -- Sui Generis Database Rights.\n\nWhere the Licensed Rights include Sui Generis Database Rights that\napply to Your use of the Licensed Material:\n\n  a. for the avoidance of doubt, Section 2(a)(1) grants You the right\n     to extract, reuse, reproduce, and Share all or a substantial\n     portion of the contents of the database;\n\n  b. if You include all or a substantial portion of the database\n     contents in a database in which You have Sui Generis Database\n     Rights, then the database in which You have Sui Generis Database\n     Rights (but not its individual contents) is Adapted Material; and\n\n  c. You must comply with the conditions in Section 3(a) if You Share\n     all or a substantial portion of the contents of the database.\n\nFor the avoidance of doubt, this Section 4 supplements and does not\nreplace Your obligations under this Public License where the Licensed\nRights include other Copyright and Similar Rights.\n\nSection 5 -- Disclaimer of Warranties and Limitation of Liability.\n\n  a. UNLESS OTHERWISE SEPARATELY UNDERTAKEN BY THE LICENSOR, TO THE\n     EXTENT POSSIBLE, THE LICENSOR OFFERS THE LICENSED MATERIAL AS-IS\n     AND AS-AVAILABLE, AND MAKES NO REPRESENTATIONS OR WARRANTIES OF\n     ANY KIND CONCERNING THE LICENSED MATERIAL, WHETHER EXPRESS,\n     IMPLIED, STATUTORY, OR OTHER. THIS INCLUDES, WITHOUT LIMITATION,\n     WARRANTIES OF TITLE, MERCHANTABILITY, FITNESS FOR A PARTICULAR\n     PURPOSE, NON-INFRINGEMENT, ABSENCE OF LATENT OR OTHER DEFECTS,\n     ACCURACY, OR THE PRESENCE OR ABSENCE OF ERRORS, WHETHER OR NOT\n     KNOWN OR DISCOVERABLE. WHERE DISCLAIMERS OF WARRANTIES ARE NOT\n     ALLOWED IN FULL OR IN PART, THIS DISCLAIMER MAY NOT APPLY TO YOU.\n\n  b. TO THE EXTENT POSSIBLE, IN NO EVENT WILL THE LICENSOR BE LIABLE\n     TO YOU ON ANY LEGAL THEORY (INCLUDING, WITHOUT LIMITATION,\n     NEGLIGENCE) OR OTHERWISE FOR ANY DIRECT, SPECIAL, INDIRECT,\n     INCIDENTAL, CONSEQUENTIAL, PUNITIVE, EXEMPLARY, OR OTHER LOSSES,\n     COSTS, EXPENSES, OR DAMAGES ARISING OUT OF THIS PUBLIC LICENSE OR\n     USE OF THE LICENSED MATERIAL, EVEN IF THE LICENSOR HAS BEEN\n     ADVISED OF THE POSSIBILITY OF SUCH LOSSES, COSTS, EXPENSES, OR\n     DAMAGES. WHERE A LIMITATION OF LIABILITY IS NOT ALLOWED IN FULL OR\n     IN PART, THIS LIMITATION MAY NOT APPLY TO YOU.\n\n  c. The disclaimer of warranties and limitation of liability provided\n     above shall be interpreted in a manner that, to the extent\n     possible, most closely approximates an absolute disclaimer and\n     waiver of all liability.\n\nSection 6 -- Term and Termination.\n\n  a. This Public License applies for the term of the Copyright and\n     Similar Rights licensed here. However, if You fail to comply with\n     this Public License, then Your rights under this Public License\n     terminate automatically.\n\n  b. Where Your right to use the Licensed Material has terminated under\n     Section 6(a), it reinstates:\n\n       1. automatically as of the date the violation is cured, provided\n          it is cured within 30 days of Your discovery of the\n          violation; or\n\n       2. upon express reinstatement by the Licensor.\n\n     For the avoidance of doubt, this Section 6(b) does not affect any\n     right the Licensor may have to seek remedies for Your violations\n     of this Public License.\n\n  c. For the avoidance of doubt, the Licensor may also offer the\n     Licensed Material under separate terms or conditions or stop\n     distributing the Licensed Material at any time; however, doing so\n     will not terminate this Public License.\n\n  d. Sections 1, 5, 6, 7, and 8 survive termination of this Public\n     License.\n\nSection 7 -- Other Terms and Conditions.\n\n  a. The Licensor shall not be bound by any additional or different\n     terms or conditions communicated by You unless expressly agreed.\n\n  b. Any arrangements, understandings, or agreements regarding the\n     Licensed Material not stated herein are separate from and\n     independent of the terms and conditions of this Public License.\n\nSection 8 -- Interpretation.\n\n  a. For the avoidance of doubt, this Public License does not, and\n     shall not be interpreted to, reduce, limit, restrict, or impose\n     conditions on any use of the Licensed Material that could lawfully\n     be made without permission under this Public License.\n\n  b. To the extent possible, if any provision of this Public License is\n     deemed unenforceable, it shall be automatically reformed to the\n     minimum extent necessary to make it enforceable. If the provision\n     cannot be reformed, it shall be severed from this Public License\n     without affecting the enforceability of the remaining terms and\n     conditions.\n\n  c. No term or condition of this Public License will be waived and no\n     failure to comply consented to unless expressly agreed to by the\n     Licensor.\n\n  d. Nothing in this Public License constitutes or may be interpreted\n     as a limitation upon, or waiver of, any privileges and immunities\n     that apply to the Licensor or You, including from the legal\n     processes of any jurisdiction or authority.\n\n=======================================================================\n\nCreative Commons is not a party to its public\nlicenses. Notwithstanding, Creative Commons may elect to apply one of\nits public licenses to material it publishes and in those instances\nwill be considered the “Licensor.” The text of the Creative Commons\npublic licenses is dedicated to the public domain under the CC0 Public\nDomain Dedication. Except for the limited purpose of indicating that\nmaterial is shared under a Creative Commons public license or as\notherwise permitted by the Creative Commons policies published at\ncreativecommons.org/policies, Creative Commons does not authorize the\nuse of the trademark \"Creative Commons\" or any other trademark or logo\nof Creative Commons without its prior written consent including,\nwithout limitation, in connection with any unauthorized modifications\nto any of its public licenses or any other arrangements,\nunderstandings, or agreements concerning use of licensed material. For\nthe avoidance of doubt, this paragraph does not form part of the\npublic licenses.\n\nCreative Commons may be contacted at creativecommons.org.",
   "ISC": "The ISC License\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES\nWITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF\nMERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR\nANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES\nWHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN\nACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR\nIN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.",
-  "MIT": "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+  "MIT": "The MIT License (MIT)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "MIT AND Apache-2.0": "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "MPL-2.0": "Mozilla Public License Version 2.0\n==================================\n\n1. Definitions\n--------------\n\n1.1. \"Contributor\"\nmeans each individual or legal entity that creates, contributes to\nthe creation of, or owns Covered Software.\n\n1.2. \"Contributor Version\"\nmeans the combination of the Contributions of others (if any) used\nby a Contributor and that particular Contributor's Contribution.\n\n1.3. \"Contribution\"\nmeans Covered Software of a particular Contributor.\n\n1.4. \"Covered Software\"\nmeans Source Code Form to which the initial Contributor has attached\nthe notice in Exhibit A, the Executable Form of such Source Code\nForm, and Modifications of such Source Code Form, in each case\nincluding portions thereof.\n\n1.5. \"Incompatible With Secondary Licenses\"\nmeans\n\n(a) that the initial Contributor has attached the notice described\nin Exhibit B to the Covered Software; or\n\n(b) that the Covered Software was made available under the terms of\nversion 1.1 or earlier of the License, but not also under the\nterms of a Secondary License.\n\n1.6. \"Executable Form\"\nmeans any form of the work other than Source Code Form.\n\n1.7. \"Larger Work\"\nmeans a work that combines Covered Software with other material, in\na separate file or files, that is not Covered Software.\n\n1.8. \"License\"\nmeans this document.\n\n1.9. \"Licensable\"\nmeans having the right to grant, to the maximum extent possible,\nwhether at the time of the initial grant or subsequently, any and\nall of the rights conveyed by this License.\n\n1.10. \"Modifications\"\nmeans any of the following:\n\n(a) any file in Source Code Form that results from an addition to,\ndeletion from, or modification of the contents of Covered\nSoftware; or\n\n(b) any new file in Source Code Form that contains any Covered\nSoftware.\n\n1.11. \"Patent Claims\" of a Contributor\nmeans any patent claim(s), including without limitation, method,\nprocess, and apparatus claims, in any patent Licensable by such\nContributor that would be infringed, but for the grant of the\nLicense, by the making, using, selling, offering for sale, having\nmade, import, or transfer of either its Contributions or its\nContributor Version.\n\n1.12. \"Secondary License\"\nmeans either the GNU General Public License, Version 2.0, the GNU\nLesser General Public License, Version 2.1, the GNU Affero General\nPublic License, Version 3.0, or any later versions of those\nlicenses.\n\n1.13. \"Source Code Form\"\nmeans the form of the work preferred for making modifications.\n\n1.14. \"You\" (or \"Your\")\nmeans an individual or a legal entity exercising rights under this\nLicense. For legal entities, \"You\" includes any entity that\ncontrols, is controlled by, or is under common control with You. For\npurposes of this definition, \"control\" means (a) the power, direct\nor indirect, to cause the direction or management of such entity,\nwhether by contract or otherwise, or (b) ownership of more than\nfifty percent (50%) of the outstanding shares or beneficial\nownership of such entity.\n\n2. License Grants and Conditions\n--------------------------------\n\n2.1. Grants\n\nEach Contributor hereby grants You a world-wide, royalty-free,\nnon-exclusive license:\n\n(a) under intellectual property rights (other than patent or trademark)\nLicensable by such Contributor to use, reproduce, make available,\nmodify, display, perform, distribute, and otherwise exploit its\nContributions, either on an unmodified basis, with Modifications, or\nas part of a Larger Work; and\n\n(b) under Patent Claims of such Contributor to make, use, sell, offer\nfor sale, have made, import, and otherwise transfer either its\nContributions or its Contributor Version.\n\n2.2. Effective Date\n\nThe licenses granted in Section 2.1 with respect to any Contribution\nbecome effective for each Contribution on the date the Contributor first\ndistributes such Contribution.\n\n2.3. Limitations on Grant Scope\n\nThe licenses granted in this Section 2 are the only rights granted under\nthis License. No additional rights or licenses will be implied from the\ndistribution or licensing of Covered Software under this License.\nNotwithstanding Section 2.1(b) above, no patent license is granted by a\nContributor:\n\n(a) for any code that a Contributor has removed from Covered Software;\nor\n\n(b) for infringements caused by: (i) Your and any other third party's\nmodifications of Covered Software, or (ii) the combination of its\nContributions with other software (except as part of its Contributor\nVersion); or\n\nits Contributions.\n\nThis License does not grant any rights in the trademarks, service marks,\nor logos of any Contributor (except as may be necessary to comply with\nthe notice requirements in Section 3.4).\n\n2.4. Subsequent Licenses\n\nNo Contributor makes additional grants as a result of Your choice to\ndistribute the Covered Software under a subsequent version of this\nLicense (see Section 10.2) or under the terms of a Secondary License (if\npermitted under the terms of Section 3.3).\n\n2.5. Representation\n\nEach Contributor represents that the Contributor believes its\nContributions are its original creation(s) or it has sufficient rights\nto grant the rights to its Contributions conveyed by this License.\n\n2.6. Fair Use\n\nThis License is not intended to limit any rights You have under\napplicable copyright doctrines of fair use, fair dealing, or other\nequivalents.\n\n2.7. Conditions\n\nSections 3.1, 3.2, 3.3, and 3.4 are conditions of the licenses granted\nin Section 2.1.\n\n3. Responsibilities\n-------------------\n\n3.1. Distribution of Source Form\n\nAll distribution of Covered Software in Source Code Form, including any\nModifications that You create or to which You contribute, must be under\nthe terms of this License. You must inform recipients that the Source\nCode Form of the Covered Software is governed by the terms of this\nLicense, and how they can obtain a copy of this License. You may not\nattempt to alter or restrict the recipients' rights in the Source Code\nForm.\n\n3.2. Distribution of Executable Form\n\nIf You distribute Covered Software in Executable Form then:\n\n(a) such Covered Software must also be made available in Source Code\nForm, as described in Section 3.1, and You must inform recipients of\nthe Executable Form how they can obtain a copy of such Source Code\nForm by reasonable means in a timely manner, at a charge no more\nthan the cost of distribution to the recipient; and\n\n(b) You may distribute such Executable Form under the terms of this\nLicense, or sublicense it under different terms, provided that the\nlicense for the Executable Form does not attempt to limit or alter\nthe recipients' rights in the Source Code Form under this License.\n\n3.3. Distribution of a Larger Work\n\nYou may create and distribute a Larger Work under terms of Your choice,\nprovided that You also comply with the requirements of this License for\nthe Covered Software. If the Larger Work is a combination of Covered\nSoftware with a work governed by one or more Secondary Licenses, and the\nCovered Software is not Incompatible With Secondary Licenses, this\nLicense permits You to additionally distribute such Covered Software\nunder the terms of such Secondary License(s), so that the recipient of\nthe Larger Work may, at their option, further distribute the Covered\nSoftware under the terms of either this License or such Secondary\nLicense(s).\n\n3.4. Notices\n\nYou may not remove or alter the substance of any license notices\n(including copyright notices, patent notices, disclaimers of warranty,\nor limitations of liability) contained within the Source Code Form of\nthe Covered Software, except that You may alter any license notices to\nthe extent required to remedy known factual inaccuracies.\n\n3.5. Application of Additional Terms\n\nYou may choose to offer, and to charge a fee for, warranty, support,\nindemnity or liability obligations to one or more recipients of Covered\nSoftware. However, You may do so only on Your own behalf, and not on\nbehalf of any Contributor. You must make it absolutely clear that any\nsuch warranty, support, indemnity, or liability obligation is offered by\nYou alone, and You hereby agree to indemnify every Contributor for any\nliability incurred by such Contributor as a result of warranty, support,\nindemnity or liability terms You offer. You may include additional\ndisclaimers of warranty and limitations of liability specific to any\njurisdiction.\n\n4. Inability to Comply Due to Statute or Regulation\n---------------------------------------------------\n\nIf it is impossible for You to comply with any of the terms of this\nLicense with respect to some or all of the Covered Software due to\nstatute, judicial order, or regulation then You must: (a) comply with\nthe terms of this License to the maximum extent possible; and (b)\ndescribe the limitations and the code they affect. Such description must\nbe placed in a text file included with all distributions of the Covered\nSoftware under this License. Except to the extent prohibited by statute\nor regulation, such description must be sufficiently detailed for a\nrecipient of ordinary skill to be able to understand it.\n\n5. Termination\n--------------\n\n5.1. The rights granted under this License will terminate automatically\nif You fail to comply with any of its terms. However, if You become\ncompliant, then the rights granted under this License from a particular\nContributor are reinstated (a) provisionally, unless and until such\nContributor explicitly and finally terminates Your grants, and (b) on an\nongoing basis, if such Contributor fails to notify You of the\nnon-compliance by some reasonable means prior to 60 days after You have\ncome back into compliance. Moreover, Your grants from a particular\nContributor are reinstated on an ongoing basis if such Contributor\nnotifies You of the non-compliance by some reasonable means, this is the\nfirst time You have received notice of non-compliance with this License\nfrom such Contributor, and You become compliant prior to 30 days after\nYour receipt of the notice.\n\n5.2. If You initiate litigation against any entity by asserting a patent\ninfringement claim (excluding declaratory judgment actions,\ncounter-claims, and cross-claims) alleging that a Contributor Version\ndirectly or indirectly infringes any patent, then the rights granted to\nYou by any and all Contributors for the Covered Software under Section\n2.1 of this License shall terminate.\n\n5.3. In the event of termination under Sections 5.1 or 5.2 above, all\nend user license agreements (excluding distributors and resellers) which\nhave been validly granted by You or Your distributors under this License\nprior to termination shall survive termination.\n\n************************************************************************\n* *\n* 6. Disclaimer of Warranty *\n* ------------------------- *\n* *\n* Covered Software is provided under this License on an \"as is\" *\n* basis, without warranty of any kind, either expressed, implied, or *\n* statutory, including, without limitation, warranties that the *\n* Covered Software is free of defects, merchantable, fit for a *\n* particular purpose or non-infringing. The entire risk as to the *\n* quality and performance of the Covered Software is with You. *\n* Should any Covered Software prove defective in any respect, You *\n* (not any Contributor) assume the cost of any necessary servicing, *\n* repair, or correction. This disclaimer of warranty constitutes an *\n* essential part of this License. No use of any Covered Software is *\n* authorized under this License except under this disclaimer. *\n* *\n************************************************************************\n\n************************************************************************\n* *\n* 7. Limitation of Liability *\n* -------------------------- *\n* *\n* Under no circumstances and under no legal theory, whether tort *\n* (including negligence), contract, or otherwise, shall any *\n* Contributor, or anyone who distributes Covered Software as *\n* permitted above, be liable to You for any direct, indirect, *\n* special, incidental, or consequential damages of any character *\n* including, without limitation, damages for lost profits, loss of *\n* goodwill, work stoppage, computer failure or malfunction, or any *\n* and all other commercial damages or losses, even if such party *\n* shall have been informed of the possibility of such damages. This *\n* limitation of liability shall not apply to liability for death or *\n* personal injury resulting from such party's negligence to the *\n* extent applicable law prohibits such limitation. Some *\n* jurisdictions do not allow the exclusion or limitation of *\n* incidental or consequential damages, so this exclusion and *\n* limitation may not apply to You. *\n* *\n************************************************************************\n\n8. Litigation\n-------------\n\nAny litigation relating to this License may be brought only in the\ncourts of a jurisdiction where the defendant maintains its principal\nplace of business and such litigation shall be governed by laws of that\njurisdiction, without reference to its conflict-of-law provisions.\nNothing in this Section shall prevent a party's ability to bring\ncross-claims or counter-claims.\n\n9. Miscellaneous\n----------------\n\nThis License represents the complete agreement concerning the subject\nmatter hereof. If any provision of this License is held to be\nunenforceable, such provision shall be reformed only to the extent\nnecessary to make it enforceable. Any law or regulation which provides\nthat the language of a contract shall be construed against the drafter\nshall not be used to construe this License against a Contributor.\n\n10. Versions of the License\n---------------------------\n\n10.1. New Versions\n\nMozilla Foundation is the license steward. Except as provided in Section\n10.3, no one other than the license steward has the right to modify or\npublish new versions of this License. Each version will be given a\ndistinguishing version number.\n\n10.2. Effect of New Versions\n\nYou may distribute the Covered Software under the terms of the version\nof the License under which You originally received the Covered Software,\nor under the terms of any subsequent version published by the license\nsteward.\n\n10.3. Modified Versions\n\nIf you create software not governed by this License, and you want to\ncreate a new license for such software, you may create and use a\nmodified version of this License if you rename the license and remove\nany references to the name of the license steward (except to note that\nsuch modified license differs from this License).\n\n10.4. Distributing Source Code Form that is Incompatible With Secondary\nLicenses\n\nIf You choose to distribute Source Code Form that is Incompatible With\nSecondary Licenses under the terms of this version of the License, the\nnotice described in Exhibit B of this License must be attached.\n\nExhibit A - Source Code Form License Notice\n-------------------------------------------\n\nThis Source Code Form is subject to the terms of the Mozilla Public\nLicense, v. 2.0. If a copy of the MPL was not distributed with this\nfile, You can obtain one at https://mozilla.org/MPL/2.0/.\n\nIf it is not possible or desirable to put the notice in a particular\nfile, then You may include the notice in a location (such as a LICENSE\nfile in a relevant directory) where a recipient would be likely to look\nfor such a notice.\n\nYou may add additional accurate notices of copyright ownership.\n\nExhibit B - \"Incompatible With Secondary Licenses\" Notice\n---------------------------------------------------------\n\nThis Source Code Form is \"Incompatible With Secondary Licenses\", as\ndefined by the Mozilla Public License, v. 2.0.",
   "Python-2.0": "A. HISTORY OF THE SOFTWARE\n==========================\n\nPython was created in the early 1990s by Guido van Rossum at Stichting\nMathematisch Centrum (CWI, see http://www.cwi.nl) in the Netherlands\nas a successor of a language called ABC.  Guido remains Python's\nprincipal author, although it includes many contributions from others.\n\nIn 1995, Guido continued his work on Python at the Corporation for\nNational Research Initiatives (CNRI, see http://www.cnri.reston.va.us)\nin Reston, Virginia where he released several versions of the\nsoftware.\n\nIn May 2000, Guido and the Python core development team moved to\nBeOpen.com to form the BeOpen PythonLabs team.  In October of the same\nyear, the PythonLabs team moved to Digital Creations, which became\nZope Corporation.  In 2001, the Python Software Foundation (PSF, see\nhttps://www.python.org/psf/) was formed, a non-profit organization\ncreated specifically to own Python-related Intellectual Property.\nZope Corporation was a sponsoring member of the PSF.\n\nAll Python releases are Open Source (see http://www.opensource.org for\nthe Open Source Definition).  Historically, most, but not all, Python\nreleases have also been GPL-compatible; the table below summarizes\nthe various releases.\n\n    Release         Derived     Year        Owner       GPL-\n                    from                                compatible? (1)\n\n    0.9.0 thru 1.2              1991-1995   CWI         yes\n    1.3 thru 1.5.2  1.2         1995-1999   CNRI        yes\n    1.6             1.5.2       2000        CNRI        no\n    2.0             1.6         2000        BeOpen.com  no\n    1.6.1           1.6         2001        CNRI        yes (2)\n    2.1             2.0+1.6.1   2001        PSF         no\n    2.0.1           2.0+1.6.1   2001        PSF         yes\n    2.1.1           2.1+2.0.1   2001        PSF         yes\n    2.1.2           2.1.1       2002        PSF         yes\n    2.1.3           2.1.2       2002        PSF         yes\n    2.2 and above   2.1.1       2001-now    PSF         yes\n\nFootnotes:\n\n(1) GPL-compatible doesn't mean that we're distributing Python under\n    the GPL.  All Python licenses, unlike the GPL, let you distribute\n    a modified version without making your changes open source.  The\n    GPL-compatible licenses make it possible to combine Python with\n    other software that is released under the GPL; the others don't.\n\n(2) According to Richard Stallman, 1.6.1 is not GPL-compatible,\n    because its license has a choice of law clause.  According to\n    CNRI, however, Stallman's lawyer has told CNRI's lawyer that 1.6.1\n    is \"not incompatible\" with the GPL.\n\nThanks to the many outside volunteers who have worked under Guido's\ndirection to make these releases possible.\n\nB. TERMS AND CONDITIONS FOR ACCESSING OR OTHERWISE USING PYTHON\n===============================================================\n\nPYTHON SOFTWARE FOUNDATION LICENSE VERSION 2\n--------------------------------------------\n\n1. This LICENSE AGREEMENT is between the Python Software Foundation\n(\"PSF\"), and the Individual or Organization (\"Licensee\") accessing and\notherwise using this software (\"Python\") in source or binary form and\nits associated documentation.\n\n2. Subject to the terms and conditions of this License Agreement, PSF hereby\ngrants Licensee a nonexclusive, royalty-free, world-wide license to reproduce,\nanalyze, test, perform and/or display publicly, prepare derivative works,\ndistribute, and otherwise use Python alone or in any derivative version,\nprovided, however, that PSF's License Agreement and PSF's notice of copyright,\ni.e., \"Copyright (c) 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010,\n2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020 Python Software Foundation;\nAll Rights Reserved\" are retained in Python alone or in any derivative version\nprepared by Licensee.\n\n3. In the event Licensee prepares a derivative work that is based on\nor incorporates Python or any part thereof, and wants to make\nthe derivative work available to others as provided herein, then\nLicensee hereby agrees to include in any such work a brief summary of\nthe changes made to Python.\n\n4. PSF is making Python available to Licensee on an \"AS IS\"\nbasis.  PSF MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR\nIMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PSF MAKES NO AND\nDISCLAIMS ANY REPRESENTATION OR WARRANTY OF MERCHANTABILITY OR FITNESS\nFOR ANY PARTICULAR PURPOSE OR THAT THE USE OF PYTHON WILL NOT\nINFRINGE ANY THIRD PARTY RIGHTS.\n\n5. PSF SHALL NOT BE LIABLE TO LICENSEE OR ANY OTHER USERS OF PYTHON\nFOR ANY INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES OR LOSS AS\nA RESULT OF MODIFYING, DISTRIBUTING, OR OTHERWISE USING PYTHON,\nOR ANY DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.\n\n6. This License Agreement will automatically terminate upon a material\nbreach of its terms and conditions.\n\n7. Nothing in this License Agreement shall be deemed to create any\nrelationship of agency, partnership, or joint venture between PSF and\nLicensee.  This License Agreement does not grant permission to use PSF\ntrademarks or trade name in a trademark sense to endorse or promote\nproducts or services of Licensee, or any third party.\n\n8. By copying, installing or otherwise using Python, Licensee\nagrees to be bound by the terms and conditions of this License\nAgreement.\n\nBEOPEN.COM LICENSE AGREEMENT FOR PYTHON 2.0\n-------------------------------------------\n\nBEOPEN PYTHON OPEN SOURCE LICENSE AGREEMENT VERSION 1\n\n1. This LICENSE AGREEMENT is between BeOpen.com (\"BeOpen\"), having an\noffice at 160 Saratoga Avenue, Santa Clara, CA 95051, and the\nIndividual or Organization (\"Licensee\") accessing and otherwise using\nthis software in source or binary form and its associated\ndocumentation (\"the Software\").\n\n2. Subject to the terms and conditions of this BeOpen Python License\nAgreement, BeOpen hereby grants Licensee a non-exclusive,\nroyalty-free, world-wide license to reproduce, analyze, test, perform\nand/or display publicly, prepare derivative works, distribute, and\notherwise use the Software alone or in any derivative version,\nprovided, however, that the BeOpen Python License is retained in the\nSoftware, alone or in any derivative version prepared by Licensee.\n\n3. BeOpen is making the Software available to Licensee on an \"AS IS\"\nbasis.  BEOPEN MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR\nIMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, BEOPEN MAKES NO AND\nDISCLAIMS ANY REPRESENTATION OR WARRANTY OF MERCHANTABILITY OR FITNESS\nFOR ANY PARTICULAR PURPOSE OR THAT THE USE OF THE SOFTWARE WILL NOT\nINFRINGE ANY THIRD PARTY RIGHTS.\n\n4. BEOPEN SHALL NOT BE LIABLE TO LICENSEE OR ANY OTHER USERS OF THE\nSOFTWARE FOR ANY INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES OR LOSS\nAS A RESULT OF USING, MODIFYING OR DISTRIBUTING THE SOFTWARE, OR ANY\nDERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.\n\n5. This License Agreement will automatically terminate upon a material\nbreach of its terms and conditions.\n\n6. This License Agreement shall be governed by and interpreted in all\nrespects by the law of the State of California, excluding conflict of\nlaw provisions.  Nothing in this License Agreement shall be deemed to\ncreate any relationship of agency, partnership, or joint venture\nbetween BeOpen and Licensee.  This License Agreement does not grant\npermission to use BeOpen trademarks or trade names in a trademark\nsense to endorse or promote products or services of Licensee, or any\nthird party.  As an exception, the \"BeOpen Python\" logos available at\nhttp://www.pythonlabs.com/logos.html may be used according to the\npermissions granted on that web page.\n\n7. By copying, installing or otherwise using the software, Licensee\nagrees to be bound by the terms and conditions of this License\nAgreement.\n\nCNRI LICENSE AGREEMENT FOR PYTHON 1.6.1\n---------------------------------------\n\n1. This LICENSE AGREEMENT is between the Corporation for National\nResearch Initiatives, having an office at 1895 Preston White Drive,\nReston, VA 20191 (\"CNRI\"), and the Individual or Organization\n(\"Licensee\") accessing and otherwise using Python 1.6.1 software in\nsource or binary form and its associated documentation.\n\n2. Subject to the terms and conditions of this License Agreement, CNRI\nhereby grants Licensee a nonexclusive, royalty-free, world-wide\nlicense to reproduce, analyze, test, perform and/or display publicly,\nprepare derivative works, distribute, and otherwise use Python 1.6.1\nalone or in any derivative version, provided, however, that CNRI's\nLicense Agreement and CNRI's notice of copyright, i.e., \"Copyright (c)\n1995-2001 Corporation for National Research Initiatives; All Rights\nReserved\" are retained in Python 1.6.1 alone or in any derivative\nversion prepared by Licensee.  Alternately, in lieu of CNRI's License\nAgreement, Licensee may substitute the following text (omitting the\nquotes): \"Python 1.6.1 is made available subject to the terms and\nconditions in CNRI's License Agreement.  This Agreement together with\nPython 1.6.1 may be located on the Internet using the following\nunique, persistent identifier (known as a handle): 1895.22/1013.  This\nAgreement may also be obtained from a proxy server on the Internet\nusing the following URL: http://hdl.handle.net/1895.22/1013\".\n\n3. In the event Licensee prepares a derivative work that is based on\nor incorporates Python 1.6.1 or any part thereof, and wants to make\nthe derivative work available to others as provided herein, then\nLicensee hereby agrees to include in any such work a brief summary of\nthe changes made to Python 1.6.1.\n\n4. CNRI is making Python 1.6.1 available to Licensee on an \"AS IS\"\nbasis.  CNRI MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR\nIMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, CNRI MAKES NO AND\nDISCLAIMS ANY REPRESENTATION OR WARRANTY OF MERCHANTABILITY OR FITNESS\nFOR ANY PARTICULAR PURPOSE OR THAT THE USE OF PYTHON 1.6.1 WILL NOT\nINFRINGE ANY THIRD PARTY RIGHTS.\n\n5. CNRI SHALL NOT BE LIABLE TO LICENSEE OR ANY OTHER USERS OF PYTHON\n1.6.1 FOR ANY INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES OR LOSS AS\nA RESULT OF MODIFYING, DISTRIBUTING, OR OTHERWISE USING PYTHON 1.6.1,\nOR ANY DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.\n\n6. This License Agreement will automatically terminate upon a material\nbreach of its terms and conditions.\n\n7. This License Agreement shall be governed by the federal\nintellectual property law of the United States, including without\nlimitation the federal copyright law, and, to the extent such\nU.S. federal law does not apply, by the law of the Commonwealth of\nVirginia, excluding Virginia's conflict of law provisions.\nNotwithstanding the foregoing, with regard to derivative works based\non Python 1.6.1 that incorporate non-separable material that was\npreviously distributed under the GNU General Public License (GPL), the\nlaw of the Commonwealth of Virginia shall govern this License\nAgreement only as to issues arising under or with respect to\nParagraphs 4, 5, and 7 of this License Agreement.  Nothing in this\nLicense Agreement shall be deemed to create any relationship of\nagency, partnership, or joint venture between CNRI and Licensee.  This\nLicense Agreement does not grant permission to use CNRI trademarks or\ntrade name in a trademark sense to endorse or promote products or\nservices of Licensee, or any third party.\n\n8. By clicking on the \"ACCEPT\" button where indicated, or by copying,\ninstalling or otherwise using Python 1.6.1, Licensee agrees to be\nbound by the terms and conditions of this License Agreement.\n\n        ACCEPT\n\nCWI LICENSE AGREEMENT FOR PYTHON 0.9.0 THROUGH 1.2\n--------------------------------------------------\n\nThe Netherlands.  All rights reserved.\n\nPermission to use, copy, modify, and distribute this software and its\ndocumentation for any purpose and without fee is hereby granted,\nprovided that the above copyright notice appear in all copies and that\nboth that copyright notice and this permission notice appear in\nsupporting documentation, and that the name of Stichting Mathematisch\nCentrum or CWI not be used in advertising or publicity pertaining to\ndistribution of the software without specific, written prior\npermission.\n\nSTICHTING MATHEMATISCH CENTRUM DISCLAIMS ALL WARRANTIES WITH REGARD TO\nTHIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND\nFITNESS, IN NO EVENT SHALL STICHTING MATHEMATISCH CENTRUM BE LIABLE\nFOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES\nWHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN\nACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT\nOF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.",

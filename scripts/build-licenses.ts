@@ -1,8 +1,8 @@
 // Builds the list of open-source licenses shown in the app (Profile > Licenses).
 //   npm run build:licenses
 // Reads package-lock.json (every package that is not development-only) and the license files in
-// node_modules, and writes src/content/licenses.generated.json. Run it after changing dependencies;
-// tests/licenses.test.ts fails when the list no longer matches package-lock.json.
+// node_modules, and writes src/content/licenses.generated.json. Run it before a release;
+// tests/legal-gaps.test.ts fails when a direct dependency or a license id is missing.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
