@@ -85,7 +85,7 @@ Jeden Monat braucht es ein neues Banner, das nie wiederkommt. Drei Looks sind da
 | davon für Gratis-Konten | höchstens 10 USD pro Tag (die Hälfte) | Secret `AI_GLOBAL_FREE_COST_PER_DAY_USD` |
 | Lektionszeilen pro Nutzer | 2000 | Migration `20261226020000` |
 
-Ist das Tageslimit der App erreicht, sehen Nutzer "Tageslimit erreicht, morgen wieder". Wenn das im Normalbetrieb passiert, das Limit anheben.
+Sind nur gerade viele Aufrufe gleichzeitig unterwegs, sehen Nutzer "gerade viel los, gleich nochmal" (Migration `20261229130000`). Ist das Tageslimit der App erreicht, sehen Nutzer "Tageslimit erreicht, morgen wieder". Wenn das im Normalbetrieb passiert, das Limit anheben.
 
 ## Zweite Sicherheitsprüfung (28.12.2026)
 

@@ -9,7 +9,7 @@ import { emailHash, isVerifiedAccount } from '../_shared/account.ts';
 import { allowedOrigins, withCors } from '../_shared/cors.ts';
 import { BodyError, readJson } from '../_shared/http.ts';
 import { detectInjection, sanitizeCandidateMessage } from '../_shared/interview/guard.ts';
-import { DEFAULT_RESERVE_USD, globalLimits, LIMITS, premiumActive, RESERVE_USD } from '../_shared/interview/limits.ts';
+import { BUDGET_BUSY_MAX_SEC, DEFAULT_RESERVE_USD, globalLimits, LIMITS, premiumActive, RESERVE_USD } from '../_shared/interview/limits.ts';
 import { asAnswer, FEEDBACK_GUARD, GUARD_NOTE, safeReply } from './guard.ts';
 import { FEEDBACK_INSTRUCTIONS, FEEDBACK_SCHEMA, mockNote, PERSONAS, RUBRIC, type PathId } from './personas.ts';
 
@@ -117,6 +117,7 @@ async function reserve(userId: string, feature: string, sessionId: string): Prom
   // Same codes as the v2 engine, so the app shows the same translated messages.
   if (r?.status === 'rate_minute') throw new UserError('Too many requests. Wait a minute.', 429, 'rate_minute', retry);
   if (r?.status === 'rate_day' || r?.status === 'cost_day') throw new UserError('Daily limit for AI interviews reached. Try again tomorrow.', 429, r.status, retry);
+  if (r?.status === 'global_budget' && retry <= BUDGET_BUSY_MAX_SEC) throw new UserError('The interviewer is busy right now. Try again in a moment.', 503, 'ai_busy', retry);
   if (r?.status === 'global_budget') throw new UserError('AI interviews are at capacity for today. Try again tomorrow.', 503, 'ai_budget', retry);
   throw new Error(`ai_reserve_call: ${r?.status}`);
 }

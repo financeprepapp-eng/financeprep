@@ -544,6 +544,19 @@ describe('limits under parallel requests', () => {
     assert.equal(await code(start(engine)), 'ai_budget');
   });
 
+  it('says "busy", not "tomorrow", when only running calls fill the budget', async () => {
+    const { engine, store, llm } = fixedSetup();
+    store.reserveCall = async () => ({ ok: false, code: 'global_budget', retryAfterSec: 20 });
+    try {
+      await start(engine);
+      assert.fail('should throw');
+    } catch (e) {
+      assert.ok(e instanceof InterviewError && e.code === 'ai_busy' && e.status === 503 && e.extra.retryAfterSec === 20);
+    }
+    assert.equal(llm.requests.length, 0);
+    assert.equal(store.sessions.size, 0, 'no mock is used up');
+  });
+
   // Second security review 2026-12-28.
   it('keeps a part of the daily budget for paying users', async () => {
     const { engine, store, llm } = fixedSetup();
