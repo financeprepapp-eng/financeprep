@@ -52,4 +52,8 @@ race "select public.arena_next('$U', '$A', '$Q') ->> 'idx'" 0 >/dev/null
 expect "arena questions after parallel requests" "$(q "select count(*) from public.arena_questions where attempt_id = '$A'")" 1
 seq "$N" | xargs -P "$N" -I{} psql "$URL" -qAt -v ON_ERROR_STOP=1 -c "set role service_role; select public.arena_answer('$U', '$A', 0, {} % 4)" >/dev/null
 expect "parallel answers give one result" "$(q "select (points = -50 and choice > 0) or (points > 100 and choice = 0) from public.arena_questions where attempt_id = '$A'")" t
+# Waitlist: one address stays at 20 attempts per hour and one email is stored once.
+got=$(seq "$N" | xargs -P "$N" -I{} psql "$URL" -qAt -v ON_ERROR_STOP=1 -c "set role anon; select public.waitlist_join('same@test.dev', 'de', '2026-12-27')" | grep -cx ok || true)
+expect "parallel waitlist sign-ups from one address" "$got" 20
+expect "waitlist rows" "$(q "select count(*) from public.waitlist")" 1
 echo "Race tests passed"

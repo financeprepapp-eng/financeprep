@@ -19,6 +19,17 @@ if (key.startsWith('sb_secret_') || jwtRole(key) === 'service_role') {
   problems.push('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY holds a secret key. Use the publishable key and rotate the secret one.');
 }
 
+// A store build without a working store key locks the lessons and sells nothing. Only `production`
+// builds go to the stores; test builds may run without RevenueCat.
+if (process.env.EAS_BUILD_PROFILE === 'production') {
+  const [name, prefix] = process.env.EAS_BUILD_PLATFORM === 'android' ? ['EXPO_PUBLIC_REVENUECAT_ANDROID_KEY', 'goog_'] : ['EXPO_PUBLIC_REVENUECAT_IOS_KEY', 'appl_'];
+  if (!(process.env[name] ?? '').startsWith(prefix)) problems.push(`${name} is missing or not a "${prefix}..." key. Nobody could buy the sprint. See docs/Payments.md.`);
+  if (process.env.EXPO_PUBLIC_TEST_BUILD === '1') problems.push('EXPO_PUBLIC_TEST_BUILD=1 must not be set for a production build.');
+}
+for (const name of ['EXPO_PUBLIC_REVENUECAT_IOS_KEY', 'EXPO_PUBLIC_REVENUECAT_ANDROID_KEY']) {
+  if ((process.env[name] ?? '').startsWith('sk_')) problems.push(`${name} holds a secret key. Use the public SDK key and revoke the secret one.`);
+}
+
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

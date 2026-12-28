@@ -7,6 +7,7 @@ import { FLAGS } from '@/config/flags';
 import type { InterviewTrackId } from '@/content/interviewTracks';
 import { LOCALE_ENGLISH_NAMES, t, type Locale } from '@/i18n';
 
+import { withPurchaseSync } from './purchases';
 import { supabase } from './supabase';
 
 export type InterviewLength = 'short' | 'full';
@@ -84,7 +85,9 @@ export class InterviewError extends Error {
   constructor(
     message: string,
     public code?: InterviewErrorCode | string,
-    public retryAfterSec?: number
+    public retryAfterSec?: number,
+    /** With code 'limit': whether the server sees a paid plan. */
+    public premium?: boolean
   ) {
     super(message);
   }
@@ -97,7 +100,7 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
   if (error) {
     if (error instanceof FunctionsHttpError) {
       const payload = await error.context.json().catch(() => ({}));
-      throw new InterviewError(payload.error ?? t('common.somethingWrong'), payload.code, payload.retryAfterSec);
+      throw new InterviewError(payload.error ?? t('common.somethingWrong'), payload.code, payload.retryAfterSec, payload.premium);
     }
     throw new InterviewError(t('chat.unreachable'), 'network');
   }
@@ -118,13 +121,15 @@ export async function confirmAge(): Promise<void> {
 
 /** Starts a mock. The server needs a stored age confirmation on the account (see confirmAge). */
 export const startInterviewV2 = (opts: { track: InterviewTrackId; locale: Locale; length?: InterviewLength }) =>
-  call<InterviewTurn>({
-    action: 'start',
-    track: opts.track,
-    language: LOCALE_ENGLISH_NAMES[opts.locale],
-    length: opts.length ?? 'short',
-    mode: 'text',
-  });
+  withPurchaseSync(() =>
+    call<InterviewTurn>({
+      action: 'start',
+      track: opts.track,
+      language: LOCALE_ENGLISH_NAMES[opts.locale],
+      length: opts.length ?? 'short',
+      mode: 'text',
+    })
+  );
 
 export const sendAnswerV2 = (sessionId: string, message: string) => call<InterviewTurn>({ action: 'reply', sessionId, message });
 

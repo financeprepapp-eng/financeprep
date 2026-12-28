@@ -86,6 +86,11 @@ export function eventAllowed(e: RcEvent, policy: SandboxPolicy): boolean {
 }
 
 const ms = (iso: string | null | undefined) => (iso ? Date.parse(iso) : null);
+/**
+ * A purchase time cut to whole seconds. The webhook sends milliseconds, the REST API seconds;
+ * both must store the same start, because it identifies the sprint (refunds, mocks already used).
+ */
+const second = (t: number) => Math.floor(t / 1000) * 1000;
 /** A timestamp from the event, or null when it is missing or not a plausible number. */
 const stamp = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 8.64e15 ? v : null);
 // sprint_started_at stays after a refund or transfer, so a late retry of the purchase can't unlock it again.
@@ -118,7 +123,7 @@ export function profileUpdates(e: RcEvent, rows: ProfileRow[], now: number): { i
   if ((e.product_id ?? '').toLowerCase() === SPRINT_PRODUCT) {
     // A malformed purchase time is not guessed: the event changes nothing.
     if (e.purchased_at_ms != null && stamp(e.purchased_at_ms) === null) return [];
-    const start = stamp(e.purchased_at_ms) ?? now;
+    const start = second(stamp(e.purchased_at_ms) ?? now);
     const known = ms(row.sprint_started_at);
     if (e.type === 'NON_RENEWING_PURCHASE' || e.type === 'REFUND_REVERSED') {
       // Late or repeated event: a newer sprint, or this one, is already recorded.
@@ -135,7 +140,14 @@ export function profileUpdates(e: RcEvent, rows: ProfileRow[], now: number): { i
     }
     // For a one-time purchase, CANCELLATION means refunded. Only the current sprint is revoked.
     if (e.type === 'CANCELLATION' || e.type === 'EXPIRATION') {
-      return row.plan === 'sprint' && known === start ? [{ id, update: REVOKED }] : [];
+      if (row.plan === 'sprint' && known === start) return [{ id, update: REVOKED }];
+      // The refund arrived before its purchase: remember it, so the late purchase stays locked.
+      // An account with running access is left alone.
+      const running = row.is_premium && (ms(row.premium_until) ?? Infinity) > now;
+      if (e.type === 'CANCELLATION' && !running && (known === null || known < start)) {
+        return [{ id, update: { ...REVOKED, sprint_started_at: new Date(start).toISOString() } }];
+      }
+      return [];
     }
     return [];
   }
@@ -156,6 +168,39 @@ export function profileUpdates(e: RcEvent, rows: ProfileRow[], now: number): { i
   }
   if (e.type === 'EXPIRATION') return [{ id, update: { ...REVOKED, ...seen } }];
   return [];
+}
+
+/**
+ * The sprint a customer owns right now, read from RevenueCat's REST API (GET /v1/subscribers/{id})
+ * and written as a purchase event, so it goes through the same rules as the webhook.
+ * Null unless the entitlement is granted by the sprint and its transaction is listed: a refunded
+ * purchase loses the entitlement, and without the transaction we can't tell a test purchase.
+ */
+export function subscriberEvent(userId: string, subscriber: unknown): RcEvent | null {
+  const s = (subscriber ?? {}) as {
+    entitlements?: Record<string, { product_identifier?: string; purchase_date?: string } | undefined>;
+    non_subscriptions?: Record<string, { purchase_date?: string; is_sandbox?: boolean; store?: string; store_transaction_id?: string }[] | undefined>;
+  };
+  const entitlement = s.entitlements?.[ENTITLEMENT];
+  if ((entitlement?.product_identifier ?? '').toLowerCase() !== SPRINT_PRODUCT) return null;
+  const bought = Date.parse(entitlement?.purchase_date ?? '');
+  if (!Number.isFinite(bought)) return null;
+  const tx = Object.entries(s.non_subscriptions ?? {})
+    .filter(([product]) => product.toLowerCase() === SPRINT_PRODUCT)
+    .flatMap(([, list]) => list ?? [])
+    .find((x) => second(Date.parse(x.purchase_date ?? '')) === second(bought));
+  if (!tx) return null;
+  return {
+    type: 'NON_RENEWING_PURCHASE',
+    environment: tx.is_sandbox === false ? 'PRODUCTION' : 'SANDBOX',
+    app_user_id: userId,
+    product_id: SPRINT_PRODUCT,
+    entitlement_ids: [ENTITLEMENT],
+    purchased_at_ms: bought,
+    // Names the purchase like the webhook does (sprintKey), so its mocks are counted in one place.
+    store: tx.store,
+    transaction_id: tx.store_transaction_id,
+  };
 }
 
 /** "Restore" on another account moved the purchase there: move the access too, receiver first. */

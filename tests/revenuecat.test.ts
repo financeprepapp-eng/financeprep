@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 
 import { OFFER } from '../src/config/offer';
@@ -107,6 +108,17 @@ describe('RevenueCat webhook', () => {
     const again = apply(event('NON_RENEWING_PURCHASE', { ...tx, original_transaction_id: '2000000456', purchased_at_ms: START + 3 * DAY }), [bought])[0];
     assert.equal(again.sprint_key, 'app_store:2000000456');
   });
+  it('gives a purchase the same name whether the webhook or the sync reports it', () => {
+    const date = new Date(START).toISOString();
+    const subscriber = {
+      entitlements: { FinancePrep: { product_identifier: hook.SPRINT_PRODUCT, purchase_date: date } },
+      non_subscriptions: { [hook.SPRINT_PRODUCT]: [{ purchase_date: date, is_sandbox: false, store: 'app_store', store_transaction_id: '2000000123' }] },
+    };
+    const synced = apply(hook.subscriberEvent(A, subscriber)!, [free()])[0];
+    const hooked = apply(event('NON_RENEWING_PURCHASE', { store: 'APP_STORE', transaction_id: '2000000123', original_transaction_id: '2000000123' }), [free()])[0];
+    assert.equal(synced.sprint_key, 'app_store:2000000123');
+    assert.deepEqual(synced, hooked);
+  });
   it('ignores anonymous ids, unknown profiles and other entitlements', () => {
     assert.deepEqual(hook.eventUserIds({ type: 'INITIAL_PURCHASE', app_user_id: '$RCAnonymousID:x' }), []);
     assert.deepEqual(hook.profileUpdates(event('NON_RENEWING_PURCHASE'), [], NOW), []);
@@ -200,5 +212,71 @@ describe('subscription events out of order', () => {
     assert.deepEqual(hook.profileUpdates({ ...sub, type: 'RENEWAL', expiration_at_ms: Number.NaN }, [free], NOW), []);
     // A malformed purchase time on the sprint is ignored instead of crashing the webhook.
     assert.deepEqual(hook.profileUpdates({ type: 'NON_RENEWING_PURCHASE', app_user_id: A, product_id: hook.SPRINT_PRODUCT, purchased_at_ms: 'abc' as never }, [free], NOW), []);
+  });
+});
+
+// Payment finish 2026-12-28: lost webhooks (sync-purchases) and refunds that overtake the purchase.
+describe('purchase sync and event order', () => {
+  const free: hook.ProfileRow = { id: A, is_premium: false, premium_until: null, plan: null, sprint_started_at: null };
+  const apply = (row: hook.ProfileRow, e: hook.RcEvent, now = NOW) => ({ ...row, ...hook.profileUpdates(e, [row], now)[0]?.update });
+  const event = (type: string, at: number): hook.RcEvent => ({ type, app_user_id: A, product_id: hook.SPRINT_PRODUCT, purchased_at_ms: at });
+  const restDate = '2026-12-01T10:00:00Z';
+  const subscriber = (o: { product?: string; sandbox?: boolean; tx?: string | null; date?: string } = {}) => ({
+    entitlements: { FinancePrep: { expires_date: null, product_identifier: o.product ?? hook.SPRINT_PRODUCT, purchase_date: o.date ?? restDate } },
+    non_subscriptions: o.tx === null ? {} : { [hook.SPRINT_PRODUCT]: [{ purchase_date: '2026-01-01T00:00:00Z', is_sandbox: true }, { purchase_date: o.tx ?? restDate, is_sandbox: o.sandbox ?? false }] },
+  });
+
+  it('gives the same access as the webhook, which sends milliseconds', () => {
+    const synced = apply(free, hook.subscriberEvent(A, subscriber())!);
+    assert.deepEqual(synced, apply(free, event('NON_RENEWING_PURCHASE', START + 789)));
+    assert.deepEqual(hook.profileUpdates(event('NON_RENEWING_PURCHASE', START + 789), [synced], NOW), [], 'the webhook after it changes nothing');
+    assert.equal(apply(synced, event('CANCELLATION', START + 789)).is_premium, false, 'a refund still finds it');
+  });
+  it('does not reopen a refunded sprint', () => {
+    const refunded = apply(apply(free, event('NON_RENEWING_PURCHASE', START)), event('CANCELLATION', START));
+    assert.deepEqual(apply(refunded, hook.subscriberEvent(A, subscriber())!), refunded);
+  });
+  it('ignores customers without the sprint entitlement or its transaction', () => {
+    for (const s of [null, {}, { entitlements: {}, non_subscriptions: subscriber().non_subscriptions }, subscriber({ product: 'other' }), subscriber({ tx: null }), subscriber({ date: 'x' }), subscriber({ tx: '2026-11-01T00:00:00Z' })]) {
+      assert.equal(hook.subscriberEvent(A, s), null);
+    }
+  });
+  it('marks test purchases, also when the flag is missing', () => {
+    const env = (s: object) => hook.subscriberEvent(A, s)?.environment;
+    assert.equal(env(subscriber()), 'PRODUCTION');
+    assert.equal(env(subscriber({ sandbox: true })), 'SANDBOX');
+    assert.equal(env({ ...subscriber(), non_subscriptions: { [hook.SPRINT_PRODUCT]: [{ purchase_date: restDate }] } }), 'SANDBOX');
+  });
+  it('keeps a purchase locked when its refund arrived first, but not a new purchase', () => {
+    const refunded = apply(free, event('CANCELLATION', START));
+    assert.equal(apply(refunded, event('NON_RENEWING_PURCHASE', START)).is_premium, false);
+    assert.equal(apply(refunded, event('NON_RENEWING_PURCHASE', START + DAY)).is_premium, true);
+  });
+  it('leaves running access alone when an unknown newer purchase is refunded', () => {
+    const paid = apply(free, event('NON_RENEWING_PURCHASE', START));
+    assert.deepEqual(apply(paid, event('CANCELLATION', START + DAY)), paid);
+  });
+  it('allows a second sprint after the first one ended', () => {
+    const paid = apply(free, event('NON_RENEWING_PURCHASE', START));
+    const again = apply(paid, event('NON_RENEWING_PURCHASE', START + 40 * DAY), START + 41 * DAY);
+    assert.equal(again.premium_until, iso(START + 68 * DAY));
+  });
+});
+
+describe('build check', () => {
+  const run = (env: Record<string, string>) =>
+    spawnSync(process.execPath, ['scripts/check-build-env.mjs'], {
+      env: { NODE_ENV: 'test', EXPO_PUBLIC_SUPABASE_URL: 'https://x.supabase.co', EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_x', EAS_BUILD_PLATFORM: 'ios', ...env },
+    }).status;
+  it('stops a store build that could not sell the sprint', () => {
+    assert.equal(run({ EAS_BUILD_PROFILE: 'production' }), 1);
+    assert.equal(run({ EAS_BUILD_PROFILE: 'production', EXPO_PUBLIC_REVENUECAT_IOS_KEY: 'test_x' }), 1);
+    assert.equal(run({ EAS_BUILD_PROFILE: 'production', EXPO_PUBLIC_REVENUECAT_IOS_KEY: 'appl_x' }), 0);
+    assert.equal(run({ EAS_BUILD_PROFILE: 'production', EXPO_PUBLIC_REVENUECAT_IOS_KEY: 'appl_x', EXPO_PUBLIC_TEST_BUILD: '1' }), 1);
+    assert.equal(run({ EAS_BUILD_PROFILE: 'production', EAS_BUILD_PLATFORM: 'android', EXPO_PUBLIC_REVENUECAT_IOS_KEY: 'appl_x' }), 1);
+  });
+  it('lets test builds run without a store key, but never with a secret one', () => {
+    assert.equal(run({ EAS_BUILD_PROFILE: 'testflight', EXPO_PUBLIC_TEST_BUILD: '1' }), 0);
+    assert.equal(run({ EAS_BUILD_PROFILE: 'testflight', EXPO_PUBLIC_REVENUECAT_IOS_KEY: 'sk_x' }), 1);
   });
 });

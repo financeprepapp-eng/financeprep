@@ -57,6 +57,7 @@
     "typecheck": "tsc --noEmit",
     "validate-content": "tsx scripts/validate-content.ts",
     "verify-answers": "tsx scripts/verify-answers.ts",
+    "build:website": "node --env-file-if-exists=.env --import tsx scripts/build-website.ts",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:db": "bash supabase/tests/run.sh",
     "interview:chat": "tsx scripts/interview-chat.ts",
