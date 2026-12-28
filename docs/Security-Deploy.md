@@ -19,7 +19,7 @@ Ein langes Zufallswort erzeugst du mit `openssl rand -hex 32`.
 
 - [ ] Pflicht: `npx supabase secrets set ANTHROPIC_API_KEY=… REVENUECAT_WEBHOOK_AUTH=<Zufallswort> ACCOUNT_HASH_SECRET=<Zufallswort>`
   - `ACCOUNT_HASH_SECRET` nie mehr ändern. Sonst erkennt die App gelöschte Konten nicht wieder und vergibt das Gratis-Interview erneut.
-- [ ] Empfohlen: `npx supabase secrets set REVENUECAT_SECRET_KEY=<Secret API Key aus RevenueCat>` (löscht beim Konto-Löschen auch den Kunden bei RevenueCat)
+- [ ] Pflicht, sobald verkauft wird: `npx supabase secrets set REVENUECAT_SECRET_KEY=<Secret API Key V1 aus RevenueCat>` (holt Käufe nach, wenn der Webhook ausfällt, und löscht beim Konto-Löschen auch den Kunden bei RevenueCat). Alles zur Zahlung: [Payments.md](Payments.md)
 - [ ] Tageslimit für die ganze App, falls 20 USD und 5000 KI-Aufrufe pro Tag nicht passen: `AI_GLOBAL_COST_PER_DAY_USD=…` und `AI_GLOBAL_CALLS_PER_DAY=…`
 - [ ] Nur wenn die App auch im Browser laufen soll: `ALLOWED_ORIGINS=https://deine-domain` (mehrere mit Komma). Ohne diesen Eintrag darf keine Website die Funktionen aufrufen; die iPhone-App braucht ihn nicht.
 
@@ -38,6 +38,7 @@ Käufe in TestFlight und bei der Apple-Prüfung sind Testkäufe (Sandbox). Sie s
 - [ ] `npx supabase functions deploy interview`
 - [ ] `npx supabase functions deploy delete-account`
 - [ ] `npx supabase functions deploy revenuecat-webhook --no-verify-jwt`
+- [ ] `npx supabase functions deploy sync-purchases`
 
 ### Arena (erst, wenn sie starten soll)
 

@@ -3,6 +3,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import type { PathId } from '@/content/types';
 import { LOCALE_ENGLISH_NAMES, t, type Locale } from '@/i18n';
 
+import { withPurchaseSync } from './purchases';
 import { supabase } from './supabase';
 
 /** Fixed rubric, scored 1 to 5 in every mock (see supabase/functions/recruiter/personas.ts). */
@@ -31,7 +32,9 @@ export type RecruiterResponse = {
 export class RecruiterError extends Error {
   constructor(
     message: string,
-    public code?: string
+    public code?: string,
+    /** With code 'limit': whether the server sees a paid plan. */
+    public premium?: boolean
   ) {
     super(message);
   }
@@ -42,7 +45,7 @@ async function call(body: Record<string, unknown>): Promise<RecruiterResponse> {
   if (error) {
     if (error instanceof FunctionsHttpError) {
       const payload = await error.context.json().catch(() => ({}));
-      throw new RecruiterError(payload.error ?? t('common.somethingWrong'), payload.code);
+      throw new RecruiterError(payload.error ?? t('common.somethingWrong'), payload.code, payload.premium);
     }
     throw new RecruiterError(t('chat.unreachable'));
   }
@@ -52,7 +55,8 @@ async function call(body: Record<string, unknown>): Promise<RecruiterResponse> {
 // The recruiter speaks the app language. Sent on every call, so switching language mid-interview works too.
 const lang = (locale: Locale) => LOCALE_ENGLISH_NAMES[locale];
 
-export const startInterview = (path: PathId, locale: Locale) => call({ action: 'start', path, language: lang(locale) });
+export const startInterview = (path: PathId, locale: Locale) =>
+  withPurchaseSync(() => call({ action: 'start', path, language: lang(locale) }));
 export const sendAnswer = (sessionId: string, message: string, locale: Locale) =>
   call({ action: 'reply', sessionId, message, language: lang(locale) });
 export const finishInterview = (sessionId: string, locale: Locale) => call({ action: 'finish', sessionId, language: lang(locale) });
