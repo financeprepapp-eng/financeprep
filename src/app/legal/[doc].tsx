@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Screen, Text } from '@/components/ui';
+import { Button, Screen, Text } from '@/components/ui';
 import { LEGAL_DRAFT, LEGAL_UPDATED } from '@/config/legal';
 import { isLegalDocId, LEGAL_DOCS, LEGAL_UI, legalLang } from '@/content/legal';
 import { useLocale, useT } from '@/i18n';
@@ -22,6 +22,7 @@ export default function LegalScreen() {
     return (
       <Screen style={styles.content}>
         <Text>{t('common.somethingWrong')}</Text>
+        <Button title={t('common.close')} onPress={close} />
       </Screen>
     );
   }

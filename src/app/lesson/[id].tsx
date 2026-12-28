@@ -29,6 +29,7 @@ import { adaptLesson, needsFullLesson } from '@/content/backgrounds';
 import { useLocale, useT, type Locale, type MessageKey } from '@/i18n';
 import { dayKey } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
+import { goBack, replaceAll } from '@/lib/nav';
 import { useReducedMotion } from '@/lib/motion';
 import { usePremium } from '@/lib/premium';
 import { purchasesAvailable } from '@/lib/purchases';
@@ -44,7 +45,7 @@ const HINT_ICON: Record<Exercise['type'], IconName> = {
   order: 'reorder-four',
 };
 
-type Result = { xp: number; score: number; streak: Streak; firstToday: boolean; unitDone: boolean };
+type Result = { xp: number; score: number; streak: Streak; firstToday: boolean; freezeEarned: boolean; unitDone: boolean };
 
 /** Id of the daily review session: the missed exercises that are due today. */
 const REVIEW = 'review';
@@ -221,7 +222,7 @@ export default function LessonScreen() {
         mood={!checked ? 'happy' : answer.correct ? 'party' : 'think'}
         shake={shake}
         closeLabel={t('lesson.close')}
-        onClose={() => (onboarding === '1' ? router.replace('/learn') : router.back())}>
+        onClose={() => (onboarding === '1' ? replaceAll('/learn') : goBack())}>
         {combo >= 2 && (
           <PopIn key={combo}>
             <View style={styles.combo}>
@@ -291,7 +292,7 @@ function EmptyRoom({ crew, text }: { crew: 'bix' | 'ava'; text: string }) {
       <Text variant="h2" style={styles.centerText}>
         {text}
       </Text>
-      <Button title={t('common.back')} onPress={() => router.back()} style={styles.stretch} />
+      <Button title={t('common.back')} onPress={() => goBack()} style={styles.stretch} />
     </Screen>
   );
 }
@@ -352,10 +353,13 @@ function Complete({ result, lessonId, title, onboarding }: { result: Result; les
     // The first lesson of the day continues with the streak celebration.
     if (result.firstToday) {
       const scene = STREAK_MILESTONES.includes(result.streak.current) ? 'milestone' : 'plus';
-      router.replace({ pathname: '/streak', params: { scene, ...(onboarding && { next: 'reminder', xp: String(result.xp) }) } });
+      router.replace({
+        pathname: '/streak',
+        params: { scene, ...(result.freezeEarned && { freeze: '1' }), ...(onboarding && { next: 'reminder', xp: String(result.xp) }) },
+      });
       return;
     }
-    if (!onboarding) return router.back();
+    if (!onboarding) return goBack();
     router.replace({ pathname: '/reminder', params: { xp: String(result.xp) } });
   };
   const perfect = result.score >= 1;

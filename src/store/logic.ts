@@ -123,7 +123,8 @@ export function applyFreezes(s: Streak, today: string): Streak {
 
 /** Streak after activity on `today`. Pure, so it can be tested and reused for sync. */
 export function nextStreak(prev: Streak, today: string): Streak {
-  if (prev.lastDay === today) return prev;
+  // Also when the local date went back (flight west, clock changed): the day is already counted.
+  if (prev.lastDay && today <= prev.lastDay) return prev;
   const s = applyFreezes(prev, today);
   const gap = s.lastDay ? daysBetween(s.lastDay, today) : Infinity;
   const current = gap === 1 ? s.current + 1 : 1;
@@ -188,8 +189,14 @@ export type RemoteProgress = {
   completed?: Record<string, LessonResult>;
 };
 
-/** Merges server progress into local progress, keeping the best of both. */
-export function mergeProgress(s: LocalProgress, r: RemoteProgress): LocalProgress {
+/**
+ * Merges server progress into local progress, keeping the best of both.
+ * `adopt`: the local progress was made as a guest and is now joined to an existing account
+ * (new phone, "I already have an account" after onboarding). The account then keeps its paths,
+ * its streak carries on, and the XP of the guest lessons is added on top.
+ */
+export function mergeProgress(s: LocalProgress, r: RemoteProgress, adopt = false): LocalProgress {
+  if (adopt && r.streak?.lastDay) return adoptGuest(s, r);
   const completed = { ...s.completed };
   for (const [id, res] of Object.entries(r.completed ?? {})) {
     const mine = completed[id];
@@ -212,4 +219,22 @@ export function mergeProgress(s: LocalProgress, r: RemoteProgress): LocalProgres
     activePath: s.activePath ?? paths[0] ?? null,
     onboarded: s.onboarded || paths.length > 0,
   };
+}
+
+function adoptGuest(s: LocalProgress, r: RemoteProgress): LocalProgress {
+  const base = mergeProgress(s, r);
+  const remote = r.completed ?? {};
+  const extraXp = Object.entries(s.completed).reduce((sum, [id, res]) => (remote[id] ? sum : sum + Math.max(0, res.xp)), 0);
+  const rs = r.streak!;
+  const ls = s.streak;
+  let streak = base.streak;
+  if (ls.lastDay && rs.lastDay && ls.lastDay > rs.lastDay) {
+    // The guest lessons were done after the account's last day: they continue its streak when
+    // the gap is one day (or covered by freezes on the old device, which we cannot see: one day only).
+    const gap = daysBetween(rs.lastDay, ls.lastDay);
+    const current = gap <= ls.current ? rs.current + gap : ls.current;
+    streak = { ...ls, current, longest: Math.max(rs.longest, ls.longest, current) };
+  }
+  const paths = [...new Set([...(r.paths ?? []), ...s.paths])];
+  return { ...base, streak, paths, xp: (r.xp ?? 0) + extraXp, activePath: s.activePath ?? paths[0] ?? null };
 }

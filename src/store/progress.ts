@@ -6,7 +6,7 @@ import type { BackgroundId } from '@/content/backgrounds';
 import type { PathId } from '@/content/types';
 import { dayKey } from '@/lib/date';
 
-import { applyFreezes, lessonXpAfter, mergeProgress, nextStreak, xpFor, type LessonResult, type Plan, type RemoteProgress, type Streak } from './logic';
+import { applyFreezes, freezesOf, lessonXpAfter, mergeProgress, nextStreak, xpFor, type LessonResult, type Plan, type RemoteProgress, type Streak } from './logic';
 import { lessonOf, recordHit, recordMiss, type Mistakes } from './practice';
 
 export * from './logic';
@@ -38,6 +38,8 @@ type State = {
   updatedAt: string | null;
   /** Account this device's progress was last synced for. null: guest progress, not tied to anyone yet. */
   ownerId: string | null;
+  /** The owner signed out while the progress could not be saved (offline): it waits here for their next sign-in. */
+  signedOut: boolean;
 
   /** Ties the progress on this device to an account (see ownedByOther in logic.ts). */
   setOwner: (userId: string) => void;
@@ -47,16 +49,17 @@ type State = {
   setBackground: (b: BackgroundId | null) => void;
   /** Saves the onboarding plan and picks its path, which marks onboarding done. */
   savePlan: (path: PathId, plan: Plan) => void;
-  completeLesson: (lessonId: string, score: number) => { xp: number; streak: Streak; firstToday: boolean };
+  completeLesson: (lessonId: string, score: number) => { xp: number; streak: Streak; firstToday: boolean; freezeEarned: boolean };
   /** Feeds the mistake queue: a miss adds the exercise, a hit moves it along. */
   recordAnswer: (exerciseId: string, lessonId: string, correct: boolean) => void;
   /** A finished review session: XP and the lesson goal, but no lesson marked done. */
-  completeReview: (score: number) => { xp: number; streak: Streak; firstToday: boolean };
+  completeReview: (score: number) => { xp: number; streak: Streak; firstToday: boolean; freezeEarned: boolean };
   saveDiagnostic: (d: Diagnostic, missedExerciseIds: string[]) => void;
   /** Lets freezes cover missed days. Returns true when one was used, so the app can show it. */
   spendFreezes: () => boolean;
   markRiskShown: () => void;
-  mergeRemote: (r: RemoteProgress) => void;
+  /** `adopt`: guest progress joins an existing account (see mergeProgress). */
+  mergeRemote: (r: RemoteProgress, adopt?: boolean) => void;
   reset: () => void;
 };
 
@@ -85,6 +88,7 @@ const initial = {
   planStartedOn: null as string | null,
   updatedAt: null as string | null,
   ownerId: null as string | null,
+  signedOut: false,
 };
 
 export const useProgress = create<State>()(
@@ -92,7 +96,7 @@ export const useProgress = create<State>()(
     (set, get) => ({
       ...initial,
 
-      setOwner: (ownerId) => set({ ownerId }),
+      setOwner: (ownerId) => set({ ownerId, signedOut: false }),
 
       choosePaths: (paths) =>
         set({ paths, activePath: paths[0] ?? null, onboarded: paths.length > 0, updatedAt: new Date().toISOString() }),
@@ -132,7 +136,7 @@ export const useProgress = create<State>()(
           streak,
           updatedAt: new Date().toISOString(),
         });
-        return { xp, streak, firstToday };
+        return { xp, streak, firstToday, freezeEarned: freezesOf(streak) > freezesOf(s.streak) };
       },
 
       completeLesson: (lessonId, score) => {
@@ -158,7 +162,7 @@ export const useProgress = create<State>()(
           streak,
           updatedAt: new Date().toISOString(),
         });
-        return { xp, streak, firstToday };
+        return { xp, streak, firstToday, freezeEarned: freezesOf(streak) > freezesOf(s.streak) };
       },
 
       spendFreezes: () => {
@@ -171,7 +175,7 @@ export const useProgress = create<State>()(
 
       markRiskShown: () => set({ riskShownOn: dayKey() }),
 
-      mergeRemote: (r) => set(mergeProgress(get(), r)),
+      mergeRemote: (r, adopt) => set(mergeProgress(get(), r, adopt)),
 
       reset: () => set({ ...initial }),
     }),

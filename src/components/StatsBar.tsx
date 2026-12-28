@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, tap, type IconName } from '@/components/ui';
 import { dayKey } from '@/lib/date';
+import { useToday } from '@/lib/today';
 import { lessonsToday, useProgress, visibleStreak } from '@/store/progress';
 import { useT } from '@/i18n';
 import { LAMP, minTouch, radius, skin, spacing, themed } from '@/theme';
@@ -11,10 +12,11 @@ import { LAMP, minTouch, radius, skin, spacing, themed } from '@/theme';
 /** Three metal plates for the steel header: streak, XP, goal of the day. */
 export function StatsBar() {
   const t = useT();
-  const streak = useProgress((s) => visibleStreak(s.streak));
+  const day = useToday();
+  const streak = useProgress((s) => visibleStreak(s.streak, day));
   const xp = useProgress((s) => s.xp);
   // The daily goal counts finished lessons (review sessions included), matching the plan.
-  const today = useProgress((s) => lessonsToday(s.lessonsDone ?? {}, s.completed, dayKey(), (iso) => dayKey(new Date(iso))));
+  const today = useProgress((s) => lessonsToday(s.lessonsDone ?? {}, s.completed, day, (iso) => dayKey(new Date(iso))));
   const goal = useProgress((s) => s.plan.dailyLessons || 1);
   const goalDone = today >= goal;
 

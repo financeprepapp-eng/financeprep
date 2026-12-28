@@ -61,7 +61,7 @@ function toLearn() {
 
 export default function StreakScreen() {
   const t = useT();
-  const params = useLocalSearchParams<{ scene?: string; next?: string; xp?: string }>();
+  const params = useLocalSearchParams<{ scene?: string; next?: string; xp?: string; freeze?: string }>();
   const scene: Scene = SCENES.find((x) => x === params.scene) ?? 'status';
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -104,6 +104,7 @@ export default function StreakScreen() {
     const next = path
       ? nextLesson(path, (id) => !!s.completed[id], {
           skipFoundations: s.plan.skipFoundations,
+          branch: s.plan.branch,
           known: knownLessons(s.plan.background, s.diagnostic?.weak),
         })
       : null;
@@ -151,7 +152,8 @@ export default function StreakScreen() {
   let footer: ReactNode = <Button title={t('common.continue')} onPress={leave} />;
 
   if (scene === 'plus') {
-    const earned = days > 0 && days % FREEZE_EVERY === 0;
+    // Only when a freeze was really added: at the cap of two, day 14 earns none.
+    const earned = params.freeze === '1';
     const say = days === 1 ? 'streak.sayFirst' : days === 7 ? 'streak.sayWeek' : SAY[days % SAY.length];
     top = (
       <>

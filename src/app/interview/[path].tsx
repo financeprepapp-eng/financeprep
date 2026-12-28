@@ -1,4 +1,4 @@
-import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
@@ -18,12 +18,18 @@ import {
   canRetry,
 } from '@/components/tower/MeetingRoom';
 import { Button, Text } from '@/components/ui';
+import { sprintMode } from '@/config/offer';
 import { getPath, type PathId } from '@/content';
 import { useLocale, useT, type MessageKey } from '@/i18n';
+import { useAuth } from '@/lib/auth';
 import { confirmAge } from '@/lib/interview';
+import { goBack } from '@/lib/nav';
+import { usePremium } from '@/lib/premium';
 import { errorKey } from '@/lib/interviewUi';
 import { finishInterview, RecruiterError, RUBRIC, sendAnswer, startInterview, type Feedback } from '@/lib/recruiter';
 import { colors, ink } from '@/theme';
+
+const PATHS: readonly string[] = ['ib', 'pe', 'quant'];
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
@@ -40,6 +46,10 @@ function InterviewChat() {
   const t = useT();
   const locale = useLocale();
   const focused = useIsFocused();
+  const { session } = useAuth();
+  const premium = usePremium();
+  // Opened by a link: only for a known path and a signed-in user.
+  const valid = PATHS.includes(path) && !!session;
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -72,11 +82,18 @@ function InterviewChat() {
   };
 
   useEffect(() => {
-    if (started.current) return;
+    if (started.current || !valid) return;
     started.current = true;
     begin(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, locale]);
+  }, [path, locale, valid]);
+
+  // Back from the paywall with the sprint bought: start, there is no other way on from the limit notice.
+  const limited = error?.code === 'limit';
+  useEffect(() => {
+    if (focused && limited && premium.active && !busy) begin(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focused, limited, premium.active]);
 
   const send = async () => {
     const text = input.trim();
@@ -115,6 +132,8 @@ function InterviewChat() {
     }
   };
 
+  if (!PATHS.includes(path)) return <Redirect href="/(tabs)/interview" />;
+  if (!session) return <Redirect href="/sign-up" />;
   if (feedback) return <FeedbackView feedback={feedback} />;
 
   const retry = error && canRetry(error.code) ? { start: () => begin(false), send, end }[error.during] : null;
@@ -126,7 +145,7 @@ function InterviewChat() {
         title={t('chat.title', { path: getPath(path, locale).title })}
         display={turnsLeft !== null ? t('chat.answersLeft', { n: turnsLeft }) : undefined}
         thinking={busy}
-        onClose={() => router.back()}
+        onClose={() => goBack('/(tabs)/interview')}
         right={sessionId && messages.length > 1 && <BarKey title={t('chat.end')} onPress={end} disabled={busy} />}
         scrollRef={scroll}
         footer={
@@ -157,7 +176,7 @@ function InterviewChat() {
             title={retry ? t('chat.stuck') : undefined}
             text={error.during === 'send' ? `${error.text} ${t('chat.answerKept')}` : error.text}>
             {retry && !busy && <Button title={t('sprint.retry')} kind="secondary" icon="refresh" onPress={retry} />}
-            {error.code === 'limit' && <Button title={t('common.seePremium')} onPress={() => router.push('/paywall')} />}
+            {error.code === 'limit' && <Button title={t(sprintMode ? 'interview.seeSprint' : 'common.seePremium')} onPress={() => router.push('/paywall')} />}
             {/* Accounts from before the age confirmation was stored: ask once, then start. */}
             {error.code === 'age' && !sessionId && <Button title={t('setup.age')} onPress={() => begin(true)} disabled={busy} />}
           </Notice>

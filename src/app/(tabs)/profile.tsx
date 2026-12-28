@@ -229,7 +229,8 @@ export default function Profile() {
             )}
           </Card>
 
-          <Button
+          {/* With an account the progress comes back from the server; "Delete account" is the real reset. */}
+          {!session && <Button
             title={t('profile.reset')}
             kind="ghost"
             color={colors.danger}
@@ -240,7 +241,7 @@ export default function Profile() {
                 router.replace('/');
               })
             }
-          />
+          />}
         </View>
       </ScrollView>
       {/* Keeps the wall behind the clock while scrolling. */}

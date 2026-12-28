@@ -11,11 +11,21 @@ import { supabase } from './supabase';
  * Makes sure the progress on this device belongs to `userId` before anything is merged or
  * uploaded. Progress left behind by another account is cleared; guest progress is adopted.
  */
-export function claimProgress(userId: string) {
+export function claimProgress(userId: string): boolean {
   const s = useProgress.getState();
   if (ownedByOther(s.ownerId, userId)) s.reset();
-  if (useProgress.getState().ownerId !== userId) useProgress.getState().setOwner(userId);
+  const adopted = useProgress.getState().ownerId !== userId;
+  if (adopted) useProgress.getState().setOwner(userId);
+  // Guest lessons joining an account: merged once, in the pull that follows.
+  if (adopted && Object.keys(useProgress.getState().completed).length > 0) adopting = userId;
+  return adopted;
 }
+
+/** Account whose first pull must treat the local progress as guest progress. */
+let adopting: string | null = null;
+
+/** False once someone signed out or switched account while a request was on its way. */
+const stillOwner = (userId: string) => useProgress.getState().ownerId === userId;
 
 export async function pullProgress(userId: string) {
   claimProgress(userId);
@@ -24,6 +34,10 @@ export async function pullProgress(userId: string) {
     supabase.from('lesson_progress').select('lesson_id, score, xp, completed_at').eq('user_id', userId),
   ]);
   if (e1 || e2) throw e1 ?? e2;
+  // A late answer must not put this account's progress back on a device that was signed out meanwhile.
+  if (!stillOwner(userId)) return;
+  const adopt = adopting === userId;
+  adopting = null;
   const completed: Record<string, LessonResult> = {};
   for (const r of rows ?? []) completed[r.lesson_id] = { score: r.score, xp: r.xp, completedAt: r.completed_at };
   useProgress.getState().mergeRemote({
@@ -33,11 +47,12 @@ export async function pullProgress(userId: string) {
       ? { current: profile.streak_current, longest: profile.streak_longest, lastDay: profile.streak_last_day }
       : undefined,
     completed,
-  });
+  }, adopt);
 }
 
 export async function pushProgress(userId: string) {
   claimProgress(userId);
+  if (!stillOwner(userId)) return;
   const s = useProgress.getState();
   const { error: e1 } = await supabase
     .from('profiles')

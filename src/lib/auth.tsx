@@ -21,8 +21,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setState({ session: data.session, loading: false }));
+    // Offline with an expired token, the session check retries for about 30 seconds. The app
+    // starts after 3 (index keeps a known account in the app); the session follows when it is there.
+    const timer = setTimeout(() => setState((s) => (s.loading ? { ...s, loading: false } : s)), 3000);
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setState({ session, loading: false }));
-    return () => data.subscription.unsubscribe();
+    return () => {
+      clearTimeout(timer);
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
@@ -81,9 +87,12 @@ export async function signOut() {
       // Kept locally, see above.
     }
   }
-  await supabase.auth.signOut();
+  // Offline, the server cannot be told; the session is then removed from this device only.
+  const { error } = await supabase.auth.signOut();
+  if (error) await supabase.auth.signOut({ scope: 'local' });
   useArenaLook.getState().setFlame(null);
   if (saved) useProgress.getState().reset();
+  else if (userId) useProgress.setState({ signedOut: true });
 }
 
 export async function resetPassword(email: string) {

@@ -5,6 +5,7 @@ import { ReceptionScreen } from '@/components/tower/Reception';
 import { Button, Text } from '@/components/ui';
 import { useT } from '@/i18n';
 import { signUp } from '@/lib/auth';
+import { replaceAll } from '@/lib/nav';
 import { useProgress } from '@/store/progress';
 import { colors } from '@/theme';
 
@@ -15,7 +16,7 @@ export default function SignUp() {
   const onboarding = from === 'onboarding';
   // In onboarding the paywall comes after this screen.
   const done = () =>
-    onboarding ? router.replace({ pathname: '/paywall', params: { from: 'onboarding' } }) : router.replace('/learn');
+    onboarding ? replaceAll({ pathname: '/paywall', params: { from: 'onboarding' } }) : replaceAll('/learn');
 
   return (
     <ReceptionScreen
