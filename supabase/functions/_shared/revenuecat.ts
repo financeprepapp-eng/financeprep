@@ -26,6 +26,11 @@ export type RcEvent = {
   /** When the event happened at RevenueCat. Used to ignore events that arrive out of order. */
   event_timestamp_ms?: number | null;
   product_id?: string | null;
+  /** Store transaction of the purchase. The original id stays the same when a purchase is restored. */
+  transaction_id?: string | null;
+  original_transaction_id?: string | null;
+  /** APP_STORE, PLAY_STORE, ... */
+  store?: string | null;
   transferred_from?: string[];
   transferred_to?: string[];
 };
@@ -36,6 +41,8 @@ export type ProfileRow = {
   premium_until: string | null;
   plan: string | null;
   sprint_started_at: string | null;
+  /** The purchase behind the sprint (see sprintKey). Mock interviews are counted per purchase. */
+  sprint_key?: string | null;
   /** Time of the last subscription event applied to this profile. */
   rc_event_at?: string | null;
 };
@@ -84,6 +91,20 @@ const stamp = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v 
 // sprint_started_at stays after a refund or transfer, so a late retry of the purchase can't unlock it again.
 const REVOKED: ProfileUpdate = { is_premium: false, premium_until: null, plan: null };
 
+/**
+ * Names the purchase behind a sprint: store and original transaction id, which stay the same when
+ * the purchase is restored on another account. The database counts the sprint's mock interviews
+ * under this key (table sprint_usage), so moving a purchase between accounts never refills them.
+ * Without a transaction id the purchase time stands in, in whole seconds, because other sources
+ * of the same purchase (RevenueCat's REST API) do not carry milliseconds.
+ */
+export function sprintKey(e: RcEvent, start: number): string {
+  const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  const id = text(e.original_transaction_id) ?? text(e.transaction_id);
+  const key = id ? `${(text(e.store) ?? 'store').toLowerCase()}:${id}` : `at:${Math.floor(start / 1000)}`;
+  return key.slice(0, 200);
+}
+
 /** Updates to apply in order. Safe to run again when RevenueCat retries an event. */
 export function profileUpdates(e: RcEvent, rows: ProfileRow[], now: number): { id: string; update: ProfileUpdate }[] {
   if (e.type === 'TRANSFER') return transferUpdates(e, rows, now);
@@ -107,6 +128,8 @@ export function profileUpdates(e: RcEvent, rows: ProfileRow[], now: number): { i
         premium_until: new Date(start + SPRINT_DAYS * 86_400_000).toISOString(),
         plan: 'sprint',
         sprint_started_at: new Date(start).toISOString(),
+        // The same sprint again (refund reversed): keep the key its mocks were counted under.
+        sprint_key: known === start && row.sprint_key ? row.sprint_key : sprintKey(e, start),
       };
       return [{ id, update }];
     }
@@ -142,11 +165,12 @@ function transferUpdates(e: RcEvent, rows: ProfileRow[], now: number) {
   const from = rows.filter((r) => uuids(e.transferred_from).includes(r.id) && !to.includes(r.id) && until(r) > now);
   if (!from.length) return [];
   const best = from.reduce((a, b) => (until(b) > until(a) ? b : a));
-  const { is_premium, premium_until, plan, sprint_started_at } = best;
+  // The key travels with the purchase, so the receiver continues the sender's mock count.
+  const { is_premium, premium_until, plan, sprint_started_at, sprint_key } = best;
   return [
     ...rows
       .filter((r) => to.includes(r.id) && until(r) < until(best))
-      .map((r) => ({ id: r.id, update: { is_premium, premium_until, plan, sprint_started_at } as ProfileUpdate })),
+      .map((r) => ({ id: r.id, update: { is_premium, premium_until, plan, sprint_started_at, sprint_key: sprint_key ?? null } as ProfileUpdate })),
     ...from.map((r) => ({ id: r.id, update: REVOKED })),
   ];
 }

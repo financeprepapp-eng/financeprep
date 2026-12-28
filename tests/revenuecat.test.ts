@@ -65,7 +65,7 @@ describe('RevenueCat webhook', () => {
     assert.deepEqual([hook.ENTITLEMENT, hook.SPRINT_PRODUCT, hook.SPRINT_DAYS], [ENTITLEMENT, OFFER.sprintProductId, OFFER.sprintDays]);
   });
   it('unlocks a purchase for 28 days, even when the product has no entitlement', () => {
-    assert.deepEqual(paid, { id: A, is_premium: true, premium_until: iso(START + 28 * DAY), plan: 'sprint', sprint_started_at: iso(START) });
+    assert.deepEqual(paid, { id: A, is_premium: true, premium_until: iso(START + 28 * DAY), plan: 'sprint', sprint_started_at: iso(START), sprint_key: `at:${Math.floor(START / 1000)}` });
     assert.equal(apply(event('NON_RENEWING_PURCHASE', { entitlement_ids: null }), [free()])[0].is_premium, true);
   });
   it('revokes a refund, and a late retry of the purchase does not unlock it again', () => {
@@ -86,6 +86,26 @@ describe('RevenueCat webhook', () => {
     assert.deepEqual(moved.map((r) => [r.is_premium, r.premium_until]), [[false, null], [true, paid.premium_until]]);
     assert.deepEqual(apply(e, moved), moved);
     assert.equal(apply({ ...e, transferred_from: [B], transferred_to: [A] }, moved)[0].is_premium, true);
+  });
+  // Second security review 2026-12-28: mocks are counted per purchase, so the key must follow it.
+  it('names the purchase by its store transaction and keeps that name on every account', () => {
+    const tx = { store: 'APP_STORE', transaction_id: '2000000999', original_transaction_id: '2000000123' };
+    const bought = apply(event('NON_RENEWING_PURCHASE', tx), [free()])[0];
+    assert.equal(bought.sprint_key, 'app_store:2000000123');
+    assert.equal(hook.sprintKey({ type: 'x', transaction_id: ' 77 ' }, START), 'store:77');
+    assert.equal(hook.sprintKey({ type: 'x', original_transaction_id: 5 as never }, START), `at:${Math.floor(START / 1000)}`);
+    assert.ok(hook.sprintKey({ type: 'x', transaction_id: 'x'.repeat(500) }, START).length <= 200);
+    // A restore on another account moves the key with the access, and back again.
+    const e = event('TRANSFER', { app_user_id: undefined, product_id: undefined, transferred_from: [A], transferred_to: [B] });
+    const moved = apply(e, [bought, free(B)]);
+    assert.equal(moved[1].sprint_key, 'app_store:2000000123');
+    assert.equal(apply({ ...e, transferred_from: [B], transferred_to: [A] }, moved)[0].sprint_key, 'app_store:2000000123');
+    // A reversed refund of the same sprint keeps the key, even if that event names it differently.
+    const refunded = apply(event('CANCELLATION', tx), [bought]);
+    assert.equal(apply(event('REFUND_REVERSED', { store: 'APP_STORE' }), refunded)[0].sprint_key, 'app_store:2000000123');
+    // A second purchase is a new allowance.
+    const again = apply(event('NON_RENEWING_PURCHASE', { ...tx, original_transaction_id: '2000000456', purchased_at_ms: START + 3 * DAY }), [bought])[0];
+    assert.equal(again.sprint_key, 'app_store:2000000456');
   });
   it('ignores anonymous ids, unknown profiles and other entitlements', () => {
     assert.deepEqual(hook.eventUserIds({ type: 'INITIAL_PURCHASE', app_user_id: '$RCAnonymousID:x' }), []);

@@ -76,7 +76,7 @@ export const privacy: LegalDoc = {
       heading: 'How long we keep data',
       body: [
         'Account, progress and interview data are kept as long as your account exists. When you delete your account in the app, this data is deleted immediately from our database; backups at our provider are overwritten within [PLACEHOLDER: backup retention, e.g. 7 days].',
-        'When you delete your account, AI usage logs are kept without any link to you (date, model, number of tokens and cost only), so we can control our costs. If you used a mock interview, we also keep a one-way hash of your email address together with the number of mock interviews used, for 12 months. It cannot be turned back into your address and is used only to stop the free mock interview from being claimed again with the same address.',
+        'When you delete your account, AI usage logs are kept without any link to you (date, model, number of tokens and cost only), so we can control our costs. If you used a mock interview, we also keep a one-way hash of your email address together with the number of mock interviews used, for 12 months. It cannot be turned back into your address and is used only to stop the free mock interview from being claimed again with the same address. If you bought a sprint, we keep the number of mock interviews used together with the store transaction number of that purchase for up to 6 months after the last one, without your account, so that a purchase moved to another account does not get its mock interviews again.',
         'Purchase records are kept by Apple, Google and RevenueCat as long as the law requires.',
       ],
     },

@@ -24,15 +24,22 @@ S=$(q "select id from public.interview_sessions where user_id = '$U'")
 got=$(race "select public.interview_lock_session('$S', '$U', 60)" t)
 expect "parallel replies holding one session" "$got" 1
 
-got=$(race "select status from public.ai_reserve_call('$U', '$S', 'recruiter', 0.08, 6, 150, 1.5, 1000, 100000)" ok)
+got=$(race "select status from public.ai_reserve_call('$U', '$S', 'recruiter', 0.08, 6, 150, 1.5, 1000, 100000, 1000)" ok)
 expect "parallel model calls of one user in a minute" "$got" 6
 expect "ledger rows" "$(q "select count(*) from public.ai_usage where user_id = '$U'")" 6
 
 # 60 different users at once against an app-wide budget that has room for 5 more calls.
 q "delete from public.ai_budget_daily"
-got=$(seq "$N" | xargs -P "$N" -I{} bash -c 'psql "$0" -qAt -v ON_ERROR_STOP=1 -c "set role service_role; select status from public.ai_reserve_call(format('"'"'cccccccc-0000-0000-0000-%s'"'"', lpad('"'"'{}'"'"', 12, '"'"'0'"'"'))::uuid, null, '"'"'recruiter'"'"', 0.08, 6, 150, 1.5, 0.4, 100000)"' "$URL" | grep -cx ok || true)
+got=$(seq "$N" | xargs -P "$N" -I{} bash -c 'psql "$0" -qAt -v ON_ERROR_STOP=1 -c "set role service_role; select status from public.ai_reserve_call(format('"'"'cccccccc-0000-0000-0000-%s'"'"', lpad('"'"'{}'"'"', 12, '"'"'0'"'"'))::uuid, null, '"'"'recruiter'"'"', 0.08, 6, 150, 1.5, 0.4, 100000, 1000)"' "$URL" | grep -cx ok || true)
 expect "parallel calls of many users against the app-wide budget" "$got" 5
 expect "app-wide budget booked" "$(q "select cost_usd from public.ai_budget_daily")" 0.400000
+
+# 60 accounts that all hold the same purchase start at once: the sprint still gives 5 mocks in total.
+T0=$(q "select now() - interval '1 hour'")
+q "update public.profiles set is_premium = true, plan = 'sprint', sprint_started_at = '$T0', sprint_key = 'race:1' where id::text like 'cccccccc-%'"
+got=$(seq "$N" | xargs -P "$N" -I{} bash -c 'psql "$0" -qAt -v ON_ERROR_STOP=1 -c "set role service_role; select status from public.interview_start_session(format('"'"'cccccccc-0000-0000-0000-%s'"'"', lpad('"'"'{}'"'"', 12, '"'"'0'"'"'))::uuid, '"'"'v1'"'"', '"'"'ib'"'"', null, null, '"'"'text'"'"', '"'"'English'"'"', 5, '"'"'$1'"'"', null, null, null)"' "$URL" "$T0" | grep -cx ok || true)
+expect "parallel starts of many accounts on one purchase" "$got" 5
+expect "purchase ledger" "$(q "select mocks_used from public.sprint_usage where sprint_key = 'race:1'")" 5
 
 # Arena: one attempt per week, one stored question and one counted answer, however many phones ask.
 q "update public.profiles set age_confirmed_at = now() where id = '$U'"

@@ -95,6 +95,7 @@ export function createSupabaseStore(admin: SupabaseClient, global: GlobalLimits,
             p_user_cost_day: limits.costPerDayUsd,
             p_global_cost_day: global.costPerDayUsd,
             p_global_calls_day: global.callsPerDay,
+            p_global_free_cost_day: global.freeCostPerDayUsd,
           })
         ) as { status: string; call_id: number | string | null; retry_after: number | null }[]
       );
@@ -135,7 +136,8 @@ export function createSupabaseStore(admin: SupabaseClient, global: GlobalLimits,
     },
 
     async deleteSession(id) {
-      must(await admin.from('interview_sessions').delete().eq('id', id).select('id'));
+      // Also gives the mock back to the purchase it was booked on.
+      must(await admin.rpc('interview_discard_session', { p_session: id }));
     },
 
     async addFlag(sessionId) {

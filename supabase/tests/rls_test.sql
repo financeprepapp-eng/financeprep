@@ -120,7 +120,7 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform * from public.ai_reserve_call('11111111-1111-1111-1111-111111111111', null, 'x', 0, 1000, 1000, 1000, 1000, 1000);
+    perform * from public.ai_reserve_call('11111111-1111-1111-1111-111111111111', null, 'x', 0, 1000, 1000, 1000, 1000, 1000, 1000);
     raise exception 'A booked an AI call';
   exception when insufficient_privilege then null;
   end;
@@ -191,7 +191,12 @@ reset role;
 -- Anonymous users see nothing.
 set role anon;
 do $$ begin
-  if (select count(*) from public.profiles) <> 0 then raise exception 'anon sees profiles'; end if;
+  -- Without sign-in there is no right on the table at all (not only zero rows).
+  begin
+    perform 1 from public.profiles;
+    raise exception 'anon can query profiles';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 reset role;
 -- Account deletion cascades to every user table.
