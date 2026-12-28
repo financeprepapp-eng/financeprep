@@ -36,8 +36,13 @@ export const DEFAULT_RESERVE_USD = 0.15;
  * accounts are used to run up the bill. Set with the secrets AI_GLOBAL_COST_PER_DAY_USD and
  * AI_GLOBAL_CALLS_PER_DAY; a missing or invalid value falls back to the default, never to "no limit".
  */
-export const GLOBAL_DEFAULTS = { costPerDayUsd: 20, callsPerDay: 5000 } as const;
-export type GlobalLimits = { costPerDayUsd: number; callsPerDay: number };
+export const GLOBAL_DEFAULTS = { costPerDayUsd: 20, callsPerDay: 5000, freeCostPerDayUsd: 10 } as const;
+/**
+ * freeCostPerDayUsd: what all accounts without paid access may spend together per day. The rest
+ * of the budget is kept for paying users, so free accounts cannot use up the day for them.
+ * Secret AI_GLOBAL_FREE_COST_PER_DAY_USD; default half of the daily budget, never more than it.
+ */
+export type GlobalLimits = { costPerDayUsd: number; callsPerDay: number; freeCostPerDayUsd: number };
 
 export function globalLimits(env: (name: string) => string | undefined): GlobalLimits {
   const num = (name: string, fallback: number) => {
@@ -45,9 +50,11 @@ export function globalLimits(env: (name: string) => string | undefined): GlobalL
     const v = raw ? Number(raw) : NaN;
     return Number.isFinite(v) && v >= 0 ? v : fallback;
   };
+  const costPerDayUsd = num('AI_GLOBAL_COST_PER_DAY_USD', GLOBAL_DEFAULTS.costPerDayUsd);
   return {
-    costPerDayUsd: num('AI_GLOBAL_COST_PER_DAY_USD', GLOBAL_DEFAULTS.costPerDayUsd),
+    costPerDayUsd,
     callsPerDay: Math.floor(num('AI_GLOBAL_CALLS_PER_DAY', GLOBAL_DEFAULTS.callsPerDay)),
+    freeCostPerDayUsd: Math.min(num('AI_GLOBAL_FREE_COST_PER_DAY_USD', costPerDayUsd / 2), costPerDayUsd),
   };
 }
 

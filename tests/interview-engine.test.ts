@@ -529,7 +529,7 @@ describe('limits under parallel requests', () => {
 
   it('stops every user once the app-wide daily budget is spent', async () => {
     const { engine, store, llm } = fixedSetup();
-    store.global = { costPerDayUsd: 0.2, callsPerDay: 1000 };
+    store.global = { costPerDayUsd: 0.2, callsPerDay: 1000, freeCostPerDayUsd: 0.2 };
     store.usage.push({ userId: 'someone-else', sessionId: null, feature: 'x', model: 'm', inputTokens: 0, outputTokens: 0, costUsd: 0.19, status: 'done', at: store.now() });
     try {
       await start(engine);
@@ -540,8 +540,23 @@ describe('limits under parallel requests', () => {
     assert.equal(llm.requests.length, 0);
     assert.equal(store.sessions.size, 0, 'no mock is used up');
 
-    store.global = { costPerDayUsd: 1000, callsPerDay: 1 };
+    store.global = { costPerDayUsd: 1000, callsPerDay: 1, freeCostPerDayUsd: 1000 };
     assert.equal(await code(start(engine)), 'ai_budget');
+  });
+
+  // Second security review 2026-12-28.
+  it('keeps a part of the daily budget for paying users', async () => {
+    const { engine, store, llm } = fixedSetup();
+    store.global = { costPerDayUsd: 10, callsPerDay: 1000, freeCostPerDayUsd: 0.2 };
+    // Free accounts have used up their part.
+    store.usage.push({ userId: 'free-rider', sessionId: null, feature: 'x', model: 'm', inputTokens: 0, outputTokens: 0, costUsd: 0.19, status: 'done', at: store.now(), freeTier: true });
+    store.profile = { premium: false, plan: null, sprintStartedAt: null, ageConfirmed: true };
+    assert.equal(await code(start(engine)), 'ai_budget');
+    assert.equal(llm.requests.length, 0);
+    // A paying user is still served.
+    store.profile = { premium: true, plan: 'sprint', sprintStartedAt: new Date(store.now().getTime() - 1000).toISOString(), ageConfirmed: true };
+    await start(engine);
+    assert.ok(llm.requests.length > 0);
   });
 
   it('does not hand out the free mock again after delete and re-register (H2)', async () => {
@@ -573,7 +588,10 @@ describe('limits under parallel requests', () => {
   it('reads the app-wide budget from the environment and never turns it off by mistake', () => {
     const env = (vars: Record<string, string>) => (name: string) => vars[name];
     assert.deepEqual(globalLimits(env({})), GLOBAL_DEFAULTS);
-    assert.deepEqual(globalLimits(env({ AI_GLOBAL_COST_PER_DAY_USD: '50', AI_GLOBAL_CALLS_PER_DAY: '9000.7' })), { costPerDayUsd: 50, callsPerDay: 9000 });
+    assert.deepEqual(globalLimits(env({ AI_GLOBAL_COST_PER_DAY_USD: '50', AI_GLOBAL_CALLS_PER_DAY: '9000.7' })), { costPerDayUsd: 50, callsPerDay: 9000, freeCostPerDayUsd: 25 });
+    // The part for free accounts can be set, but never above the whole budget.
+    assert.equal(globalLimits(env({ AI_GLOBAL_FREE_COST_PER_DAY_USD: '4' })).freeCostPerDayUsd, 4);
+    assert.equal(globalLimits(env({ AI_GLOBAL_FREE_COST_PER_DAY_USD: '999' })).freeCostPerDayUsd, 20);
     for (const bad of ['', 'abc', '-1', 'Infinity', 'NaN']) {
       assert.deepEqual(globalLimits(env({ AI_GLOBAL_COST_PER_DAY_USD: bad, AI_GLOBAL_CALLS_PER_DAY: bad })), GLOBAL_DEFAULTS, bad);
     }

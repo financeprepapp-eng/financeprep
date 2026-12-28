@@ -58,14 +58,14 @@ begin
 
   -- Calls: per-minute limit, booking, settlement.
   for i in 1..3 loop
-    select * into r from public.ai_reserve_call(u1, s1, 'recruiter', 0.08, 3, 100, 10, 100, 1000);
+    select * into r from public.ai_reserve_call(u1, s1, 'recruiter', 0.08, 3, 100, 10, 100, 1000, 1000000);
     if r.status <> 'ok' or r.call_id is null then raise exception 'call % refused: %', i, r; end if;
     if i = 1 then call1 := r.call_id; end if;
   end loop;
-  select * into r from public.ai_reserve_call(u1, s1, 'recruiter', 0.08, 3, 100, 10, 100, 1000);
+  select * into r from public.ai_reserve_call(u1, s1, 'recruiter', 0.08, 3, 100, 10, 100, 1000, 1000000);
   if r.status <> 'rate_minute' or r.call_id is not null or r.retry_after <> 60 then raise exception 'per-minute limit not enforced: %', r; end if;
   -- Another user is not affected.
-  select * into r from public.ai_reserve_call(u2, null, 'recruiter', 0.08, 3, 100, 10, 100, 1000);
+  select * into r from public.ai_reserve_call(u2, null, 'recruiter', 0.08, 3, 100, 10, 100, 1000, 1000000);
   if r.status <> 'ok' then raise exception 'limit of one user hit another: %', r; end if;
 
   if (select count(*) from public.ai_usage where user_id = u1 and status = 'reserved' and cost_usd = 0.08 and model = 'pending') <> 3 then raise exception 'bookings not in the ledger'; end if;
@@ -87,22 +87,22 @@ begin
   if (select cost_usd from public.ai_usage where id = call1 + 2) <> 0 then raise exception 'negative cost accepted'; end if;
 
   -- Per-day call limit and per-day cost cap of one user.
-  select * into r from public.ai_reserve_call(u1, null, 'recruiter', 0.08, 100, 3, 10, 100, 1000);
+  select * into r from public.ai_reserve_call(u1, null, 'recruiter', 0.08, 100, 3, 10, 100, 1000, 1000000);
   if r.status <> 'rate_day' then raise exception 'per-day limit not enforced: %', r; end if;
-  select * into r from public.ai_reserve_call(u1, null, 'recruiter', 0.08, 100, 100, 0.009, 100, 1000);
+  select * into r from public.ai_reserve_call(u1, null, 'recruiter', 0.08, 100, 100, 0.009, 100, 1000, 1000000);
   if r.status <> 'cost_day' then raise exception 'per-day cost cap not enforced: %', r; end if;
 
   -- App-wide daily budget: cost and number of calls, across users.
-  select * into r from public.ai_reserve_call(u2, null, 'recruiter', 0.08, 100, 100, 10, 0.1, 1000);
+  select * into r from public.ai_reserve_call(u2, null, 'recruiter', 0.08, 100, 100, 10, 0.1, 1000, 1000000);
   if r.status <> 'global_budget' or r.retry_after < 60 then raise exception 'app-wide cost budget not enforced: %', r; end if;
-  select * into r from public.ai_reserve_call(u2, null, 'recruiter', 0.08, 100, 100, 10, 100, 4);
+  select * into r from public.ai_reserve_call(u2, null, 'recruiter', 0.08, 100, 100, 10, 100, 4, 1000000);
   if r.status <> 'global_budget' then raise exception 'app-wide call budget not enforced: %', r; end if;
   select count(*) into n from public.ai_usage where user_id = u2;
   if n <> 1 then raise exception 'refused calls left ledger rows'; end if;
 
   -- A missing limit is an error, never "no limit".
   begin
-    perform * from public.ai_reserve_call(u2, null, 'recruiter', 0.08, 100, 100, 10, null, 1000);
+    perform * from public.ai_reserve_call(u2, null, 'recruiter', 0.08, 100, 100, 10, null, 1000, 1000000);
     raise exception 'call without an app-wide budget accepted';
   exception when raise_exception then
     if sqlerrm not like '%missing argument%' then raise; end if;
@@ -275,5 +275,137 @@ end $$;
 select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000007', false);
 insert into public.lesson_progress (user_id, lesson_id, score, xp) values ('aaaaaaaa-0000-0000-0000-000000000007', 'f1-l1', 1, 15);
 reset role;
+
+-- Second security review 2026-12-28 -----------------------------------------------------------
+insert into auth.users (id, email) values
+  ('aaaaaaaa-0000-0000-0000-0000000000f1', 'buyer@test.dev'),
+  ('aaaaaaaa-0000-0000-0000-0000000000f2', 'second@test.dev'),
+  ('aaaaaaaa-0000-0000-0000-0000000000f3', 'third@test.dev'),
+  ('aaaaaaaa-0000-0000-0000-0000000000f4', 'free@test.dev');
+delete from public.ai_budget_daily;
+set role service_role;
+
+-- A sprint's mocks belong to the purchase. Moving it to another account ("Restore purchases"),
+-- or deleting the account and restoring it under a new email, does not refill them.
+do $$
+declare
+  a constant uuid := 'aaaaaaaa-0000-0000-0000-0000000000f1';
+  b constant uuid := 'aaaaaaaa-0000-0000-0000-0000000000f2';
+  c constant uuid := 'aaaaaaaa-0000-0000-0000-0000000000f3';
+  t0 constant timestamptz := now() - interval '1 day';
+  r record;
+  s uuid;
+begin
+  update public.profiles set is_premium = true, premium_until = t0 + interval '28 days', plan = 'sprint',
+    sprint_started_at = t0, sprint_key = 'app_store:1001' where id = a;
+  for i in 1..4 loop
+    select * into r from public.interview_start_session(a, 'v1', 'ib', null, null, 'text', 'English', 5, t0, null, null, null);
+    if r.status <> 'ok' or r.used <> i - 1 then raise exception 'sprint mock % refused: %', i, r; end if;
+  end loop;
+  if (select mocks_used from public.sprint_usage where sprint_key = 'app_store:1001') <> 4 then raise exception 'purchase ledger wrong'; end if;
+
+  -- The purchase moves to account B (what the webhook writes on a TRANSFER).
+  update public.profiles set is_premium = false, premium_until = null, plan = null where id = a;
+  update public.profiles set is_premium = true, premium_until = t0 + interval '28 days', plan = 'sprint',
+    sprint_started_at = t0, sprint_key = 'app_store:1001' where id = b;
+  select * into r from public.interview_start_session(b, 'v1', 'ib', null, null, 'text', 'English', 5, t0, null, null, null);
+  if r.status <> 'ok' or r.used <> 4 then raise exception 'receiver does not continue the count: %', r; end if;
+  s := r.session_id;
+  select * into r from public.interview_start_session(b, 'v1', 'ib', null, null, 'text', 'English', 5, t0, null, null, null);
+  if r.status <> 'limit' or r.used <> 5 then raise exception 'moved sprint gave a sixth mock: %', r; end if;
+
+  -- A session that never produced a first question gives the mock back, once.
+  if not public.interview_discard_session(s) then raise exception 'empty session not discarded'; end if;
+  if public.interview_discard_session(s) then raise exception 'session discarded twice'; end if;
+  if (select mocks_used from public.sprint_usage where sprint_key = 'app_store:1001') <> 4 then raise exception 'discard did not give the mock back'; end if;
+  select * into r from public.interview_start_session(b, 'v1', 'ib', null, null, 'text', 'English', 5, t0, null, null, null);
+  if r.status <> 'ok' then raise exception 'mock not usable after discard: %', r; end if;
+  -- An interview that was answered stays counted.
+  insert into public.interview_messages (session_id, user_id, role, content) values (r.session_id, b, 'user', 'x');
+  if public.interview_discard_session(r.session_id) then raise exception 'answered session discarded'; end if;
+
+  -- Both accounts are deleted; a third one with another email restores the purchase.
+  reset role;
+  delete from auth.users where id in (a, b);
+  set role service_role;
+  update public.profiles set is_premium = true, premium_until = t0 + interval '28 days', plan = 'sprint',
+    sprint_started_at = t0, sprint_key = 'app_store:1001' where id = c;
+  select * into r from public.interview_start_session(c, 'v2', 'ib', 'ib', 'short', 'text', 'English', 5, t0, 2, 90, null);
+  if r.status <> 'limit' then raise exception 'restore after deletion gave new mocks: %', r; end if;
+
+  -- A second purchase is a new allowance.
+  update public.profiles set sprint_started_at = now() - interval '1 minute', sprint_key = 'app_store:1002' where id = c;
+  select * into r from public.interview_start_session(c, 'v2', 'ib', 'ib', 'short', 'text', 'English', 5, now() - interval '1 minute', 2, 90, null);
+  if r.status <> 'ok' or r.used <> 0 then raise exception 'new purchase refused: %', r; end if;
+end $$;
+
+-- Free accounts only get a part of the app-wide budget; paying users can use all of it.
+do $$
+declare
+  paid constant uuid := 'aaaaaaaa-0000-0000-0000-0000000000f3';
+  free constant uuid := 'aaaaaaaa-0000-0000-0000-0000000000f4';
+  r record;
+  id1 bigint;
+  b record;
+begin
+  delete from public.ai_budget_daily;
+  -- Budget 1.00 a day, 0.20 of it for free accounts, 0.08 per call.
+  select * into r from public.ai_reserve_call(free, null, 'recruiter', 0.08, 100, 100, 10, 1, 1000, 0.2);
+  if r.status <> 'ok' then raise exception 'first free call refused: %', r; end if;
+  id1 := r.call_id;
+  select * into r from public.ai_reserve_call(free, null, 'recruiter', 0.08, 100, 100, 10, 1, 1000, 0.2);
+  if r.status <> 'ok' then raise exception 'second free call refused: %', r; end if;
+  select * into r from public.ai_reserve_call(free, null, 'recruiter', 0.08, 100, 100, 10, 1, 1000, 0.2);
+  if r.status <> 'global_budget' then raise exception 'free accounts passed their part of the budget: %', r; end if;
+  -- The paying user is still served.
+  select * into r from public.ai_reserve_call(paid, null, 'recruiter', 0.08, 100, 100, 10, 1, 1000, 0.2);
+  if r.status <> 'ok' then raise exception 'paying user locked out by free accounts: %', r; end if;
+  select * into b from public.ai_budget_daily;
+  if b.cost_usd <> 0.24 or b.free_cost_usd <> 0.16 then raise exception 'budget booking wrong: %', b; end if;
+  -- Settling a free call frees its part again.
+  perform public.ai_settle_call(id1, 'm', 10, 10, 0.01, true);
+  select * into b from public.ai_budget_daily;
+  if b.cost_usd <> 0.17 or b.free_cost_usd <> 0.09 then raise exception 'settlement wrong: %', b; end if;
+  select * into r from public.ai_reserve_call(free, null, 'recruiter', 0.08, 100, 100, 10, 1, 1000, 0.2);
+  if r.status <> 'ok' then raise exception 'free call refused after settlement: %', r; end if;
+  -- Expired access counts as free.
+  update public.profiles set premium_until = now() - interval '1 second' where id = paid;
+  select * into r from public.ai_reserve_call(paid, null, 'recruiter', 0.08, 100, 100, 10, 1, 1000, 0.2);
+  if r.status <> 'global_budget' then raise exception 'expired access used the paid part: %', r; end if;
+  begin
+    perform * from public.ai_reserve_call(free, null, 'recruiter', 0.08, 100, 100, 10, 1, 1000, null);
+    raise exception 'call without the free part accepted';
+  exception when raise_exception then
+    if sqlerrm not like '%missing argument%' then raise; end if;
+  end;
+end $$;
+reset role;
+
+-- Rights nothing uses are gone: no access without sign-in, no client writes to server tables.
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['profiles', 'lesson_progress', 'interview_sessions', 'interview_messages', 'ai_usage', 'sprint_usage', 'ai_budget_daily', 'deleted_account_usage'] loop
+    if has_table_privilege('anon', 'public.' || t, 'select') or has_table_privilege('anon', 'public.' || t, 'insert')
+      or has_table_privilege('anon', 'public.' || t, 'update') or has_table_privilege('anon', 'public.' || t, 'delete')
+      or has_table_privilege('anon', 'public.' || t, 'truncate') then
+      raise exception 'anon has rights on %', t;
+    end if;
+    if has_table_privilege('authenticated', 'public.' || t, 'truncate') or has_table_privilege('authenticated', 'public.' || t, 'delete') then
+      raise exception 'authenticated can delete or truncate %', t;
+    end if;
+  end loop;
+  foreach t in array array['interview_sessions', 'interview_messages', 'ai_usage', 'sprint_usage'] loop
+    if has_table_privilege('authenticated', 'public.' || t, 'insert') or has_table_privilege('authenticated', 'public.' || t, 'update') then
+      raise exception 'authenticated can write %', t;
+    end if;
+  end loop;
+  if has_column_privilege('authenticated', 'public.profiles', 'sprint_key', 'update') then raise exception 'users can set their sprint key'; end if;
+  if has_function_privilege('authenticated', 'public.interview_discard_session(uuid)', 'execute')
+    or has_function_privilege('anon', 'public.interview_discard_session(uuid)', 'execute') then
+    raise exception 'clients can discard sessions';
+  end if;
+end $$;
 
 select 'Limit tests passed' as result;

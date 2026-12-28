@@ -108,6 +108,7 @@ async function reserve(userId: string, feature: string, sessionId: string): Prom
         p_user_cost_day: LIMITS.costPerDayUsd,
         p_global_cost_day: GLOBAL.costPerDayUsd,
         p_global_calls_day: GLOBAL.callsPerDay,
+        p_global_free_cost_day: GLOBAL.freeCostPerDayUsd,
       })
     ) as { status: string; call_id: number | null; retry_after: number | null }[]
   );
@@ -292,7 +293,9 @@ async function start(userId: string, hash: string | null, path: PathId, language
     return json({ sessionId: session.id, reply, turnsLeft: MAX_USER_TURNS, mocksLeft: q.limit - r.used - 1 });
   } catch (e) {
     // Do not charge the user a mock for an interview that never started.
-    await admin.from('interview_sessions').delete().eq('id', session.id);
+    // Also gives the mock back to the purchase it was booked on.
+    const { error } = await admin.rpc('interview_discard_session', { p_session: session.id });
+    if (error) console.error('interview_discard_session failed', error.message);
     throw e;
   }
 }

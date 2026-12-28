@@ -13,6 +13,8 @@ Befehle im Projektordner ausführen. `<ref>` ist die Projekt-ID aus dem Supabase
 
 Neu sind sechs Dateien in `supabase/migrations/` (`20261226…` und `20261227…`): atomare KI-Limits, gelöschte Konten, Alter und Zeilenlimit, Abo-Reihenfolge, Arena, Warteliste ([Waitlist.md](Waitlist.md)). Falls noch keine Migration live ist, spielt der Befehl alle zehn der Reihe nach ein.
 
+Dazu kommen vom 28.12.: `20261229000000_purchase_sync.sql` (Kauf-Abgleich) und `20261229010000_purchase_ledger_and_paid_budget.sql` (zweite Sicherheitsprüfung: Interviews pro Kauf, Budget-Anteil für zahlende Nutzer, überflüssige Rechte entfernt).
+
 ## 2. Geheimnisse (Secrets)
 
 Ein langes Zufallswort erzeugst du mit `openssl rand -hex 32`.
@@ -21,6 +23,7 @@ Ein langes Zufallswort erzeugst du mit `openssl rand -hex 32`.
   - `ACCOUNT_HASH_SECRET` nie mehr ändern. Sonst erkennt die App gelöschte Konten nicht wieder und vergibt das Gratis-Interview erneut.
 - [ ] Pflicht, sobald verkauft wird: `npx supabase secrets set REVENUECAT_SECRET_KEY=<Secret API Key V1 aus RevenueCat>` (holt Käufe nach, wenn der Webhook ausfällt, und löscht beim Konto-Löschen auch den Kunden bei RevenueCat). Alles zur Zahlung: [Payments.md](Payments.md)
 - [ ] Tageslimit für die ganze App, falls 20 USD und 5000 KI-Aufrufe pro Tag nicht passen: `AI_GLOBAL_COST_PER_DAY_USD=…` und `AI_GLOBAL_CALLS_PER_DAY=…`
+- [ ] Anteil für Gratis-Konten, falls die Hälfte des Tageslimits nicht passt: `AI_GLOBAL_FREE_COST_PER_DAY_USD=…`. Der Rest bleibt immer für zahlende Nutzer frei.
 - [ ] Nur wenn die App auch im Browser laufen soll: `ALLOWED_ORIGINS=https://deine-domain` (mehrere mit Komma). Ohne diesen Eintrag darf keine Website die Funktionen aufrufen; die iPhone-App braucht ihn nicht.
 
 ### Testkäufe (TestFlight und Apple-Prüfung)
@@ -76,9 +79,27 @@ Jeden Monat braucht es ein neues Banner, das nie wiederkommt. Drei Looks sind da
 | Limit | Wert | Wo ändern |
 |---|---|---|
 | Gratis-Interviews pro Person | 1, auch nach Löschen und Neuanmelden (12 Monate) | `supabase/functions/_shared/interview/limits.ts` |
-| Interviews pro Sprint | 5, auch nach Löschen und Wiederherstellen des Kaufs | gleiche Datei |
+| Interviews pro Sprint | 5 pro Kauf, egal auf wie vielen Konten der Kauf wiederhergestellt wird | gleiche Datei |
 | KI-Aufrufe pro Nutzer | 6 pro Minute, 150 pro Tag, 1.50 USD pro Tag | gleiche Datei |
 | KI-Kosten ganze App | 20 USD und 5000 Aufrufe pro Tag | Secrets, siehe oben |
+| davon für Gratis-Konten | höchstens 10 USD pro Tag (die Hälfte) | Secret `AI_GLOBAL_FREE_COST_PER_DAY_USD` |
 | Lektionszeilen pro Nutzer | 2000 | Migration `20261226020000` |
 
 Ist das Tageslimit der App erreicht, sehen Nutzer "Tageslimit erreicht, morgen wieder". Wenn das im Normalbetrieb passiert, das Limit anheben.
+
+## Zweite Sicherheitsprüfung (28.12.2026)
+
+Drei Lücken, die nach den ersten Fixes noch offen waren, sind im Code geschlossen (Migration `20261229010000`):
+
+1. **Ein Kauf gab beliebig viele Interviews.** "Käufe wiederherstellen" auf einem zweiten Konto verschiebt den Sprint dorthin, und das neue Konto begann wieder bei null. Jetzt zählt die Datenbank die 5 Interviews pro Kauf (Tabelle `sprint_usage`, Schlüssel ist die Transaktionsnummer des Stores), egal welches Konto ihn hält.
+2. **Gratis-Konten konnten das Tagesbudget aufbrauchen** und damit zahlende Nutzer aussperren. Jetzt dürfen alle Gratis-Konten zusammen höchstens die Hälfte des Tagesbudgets nutzen.
+3. **Überflüssige Tabellenrechte entfernt.** Ohne Anmeldung gibt es auf Nutzertabellen gar keine Rechte mehr, und angemeldete Nutzer können Interviews, Nachrichten und Kostenlog nur noch lesen.
+
+Zusätzliche Schritte für dich:
+
+- [ ] **RevenueCat:** "Restore behavior" auf "Keep with original App User ID" stellen, wie in [Payments.md](Payments.md) beschrieben. Dann lässt RevenueCat einen Kauf gar nicht erst auf ein zweites Konto wandern. Der Server schützt neu auch dann, wenn diese Einstellung fehlt oder später geändert wird.
+- [ ] **Geleakte Passwörter ablehnen:** Supabase-Dashboard, Authentication, Attack Protection, "Prevent use of leaked passwords" (braucht den Pro-Plan).
+- [ ] **Geheimnisse nie in Chats oder Tickets kopieren.** Falls `REVENUECAT_WEBHOOK_AUTH` einmal sichtbar wurde: neues Zufallswort setzen, in RevenueCat beim Webhook eintragen, Funktion neu veröffentlichen.
+- [ ] Nach dem Einspielen prüfen: Testkauf machen, 5 Interviews starten, auf einem zweiten Konto "Käufe wiederherstellen". Das zweite Konto darf kein weiteres Interview starten. In `sprint_usage` steht eine Zeile mit `mocks_used = 5`.
+
+Bewusst offen (braucht deine Konten, siehe Schritt 4): CAPTCHA und eigener E-Mail-Versand. Ohne CAPTCHA kann jemand mit vielen E-Mail-Adressen viele Gratis-Interviews holen. Der Schaden ist jetzt auf den Gratis-Anteil des Tagesbudgets begrenzt.

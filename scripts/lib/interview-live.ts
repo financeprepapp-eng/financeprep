@@ -50,7 +50,7 @@ export function liveSetup(opts: { maxUsd: number; screen?: boolean }) {
   const store = new MemoryStore();
   // The eval runs many sessions for one fake user, so the per-user limits of production do not apply.
   store.limits = { ...LIMITS, callsPerMinute: Infinity, callsPerDay: Infinity, costPerDayUsd: Infinity } as typeof LIMITS;
-  store.global = { costPerDayUsd: Infinity, callsPerDay: Infinity };
+  store.global = { costPerDayUsd: Infinity, callsPerDay: Infinity, freeCostPerDayUsd: Infinity };
   store.unlimitedSessions = true;
   const engine = createEngine({ llm, store, screen: opts.screen ?? true });
 
