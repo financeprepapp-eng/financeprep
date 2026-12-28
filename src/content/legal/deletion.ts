@@ -25,7 +25,7 @@ export const deletion: LegalDoc = {
       },
       {
         heading: 'What is deleted',
-        body: ['Your email address and login, learning progress, purchase status, and all AI interviews with their scores and feedback. We also ask RevenueCat to delete your customer record.'],
+        body: ['Your email address and login, learning progress, purchase status, and all AI interviews with their scores, feedback and your reports of AI answers. We also ask RevenueCat to delete your customer record.'],
       },
       {
         heading: 'What is kept, and for how long',
@@ -60,7 +60,7 @@ export const deletion: LegalDoc = {
       },
       {
         heading: 'Was gelöscht wird',
-        body: ['Deine E-Mail-Adresse und Anmeldung, dein Lernfortschritt, dein Kaufstatus und alle KI-Interviews mit Bewertungen und Feedback. Ausserdem beauftragen wir RevenueCat, deinen Kundeneintrag zu löschen.'],
+        body: ['Deine E-Mail-Adresse und Anmeldung, dein Lernfortschritt, dein Kaufstatus und alle KI-Interviews mit Bewertungen, Feedback und deinen Meldungen von KI-Antworten. Ausserdem beauftragen wir RevenueCat, deinen Kundeneintrag zu löschen.'],
       },
       {
         heading: 'Was bleibt, und wie lange',

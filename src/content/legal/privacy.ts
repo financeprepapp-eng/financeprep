@@ -46,6 +46,7 @@ export const privacy: LegalDoc = {
           ...(FLAGS.interviewV2
             ? ['- Internal interview notes: the AI\'s working notes on your answers and automatic safety flags (for example for abuse, a stated age below the minimum, or signs of distress). They are used to run the interview safely. The app does not show them; you can ask us for a copy.']
             : []),
+          '- Reports of AI answers: if you report an answer or the feedback, we store your account, the interview, which answer it was, the reason and your optional note. A person on our side reads the report together with the reported text to check and improve the AI. Reports are deleted with your account or the interview and are not passed on.',
           '- AI usage log: date, model, number of tokens and cost of each AI request, used to enforce limits and control costs.',
           ...(FLAGS.arena
             ? [
@@ -82,7 +83,7 @@ export const privacy: LegalDoc = {
           '- To provide the app, save your progress, unlock purchases and run AI mock interviews (performance of our contract with you, GDPR Art. 6(1)(b)).',
           '- To send your interview answers to the AI provider: only with your permission in the app.',
           '- To email you about the launch if you joined the waitlist (your consent, GDPR Art. 6(1)(a)).',
-          '- To prevent abuse, keep the service secure, answer questions and control AI costs (legitimate interest, GDPR Art. 6(1)(f)).',
+          '- To prevent abuse, keep the service secure, check reported AI answers, answer questions and control AI costs (legitimate interest, GDPR Art. 6(1)(f)).',
           '- To keep records where the law requires it (legal obligation, GDPR Art. 6(1)(c)).',
           'We do not use your data for advertising. We make no decisions about you that are based solely on automated processing and have legal or similarly significant effects.',
         ],
@@ -179,6 +180,7 @@ export const privacy: LegalDoc = {
           ...(FLAGS.interviewV2
             ? ['- Interne Interview-Notizen: Arbeitsnotizen der KI zu deinen Antworten und automatische Sicherheitshinweise (zum Beispiel bei Missbrauch, bei einem genannten Alter unter dem Mindestalter oder bei Anzeichen einer Notlage). Sie dienen dazu, das Interview sicher zu führen. Die App zeigt sie nicht an; du kannst bei uns eine Kopie verlangen.']
             : []),
+          '- Meldungen von KI-Antworten: Wenn du eine Antwort oder das Feedback meldest, speichern wir dein Konto, das Interview, welche Antwort es war, den Grund und deine freiwillige Notiz. Ein Mensch bei uns liest die Meldung zusammen mit dem gemeldeten Text, um die KI zu prüfen und zu verbessern. Meldungen werden mit deinem Konto oder dem Interview gelöscht und nicht weitergegeben.',
           '- Protokoll der KI-Nutzung: Datum, Modell, Anzahl Tokens und Kosten jeder KI-Anfrage, um Limits durchzusetzen und Kosten zu kontrollieren.',
           ...(FLAGS.arena
             ? [
@@ -215,7 +217,7 @@ export const privacy: LegalDoc = {
           '- Um die App bereitzustellen, deinen Fortschritt zu speichern, Käufe freizuschalten und KI-Übungsinterviews durchzuführen (Erfüllung unseres Vertrags mit dir, Art. 6 Abs. 1 lit. b DSGVO).',
           '- Um deine Antworten im Interview an den KI-Anbieter zu senden: nur mit deiner Erlaubnis in der App.',
           '- Um dich über den Start zu informieren, wenn du dich in die Warteliste eingetragen hast (deine Einwilligung, Art. 6 Abs. 1 lit. a DSGVO).',
-          '- Um Missbrauch zu verhindern, den Dienst zu schützen, Fragen zu beantworten und KI-Kosten zu kontrollieren (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).',
+          '- Um Missbrauch zu verhindern, den Dienst zu schützen, gemeldete KI-Antworten zu prüfen, Fragen zu beantworten und KI-Kosten zu kontrollieren (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).',
           '- Um Unterlagen aufzubewahren, wo das Gesetz es verlangt (rechtliche Verpflichtung, Art. 6 Abs. 1 lit. c DSGVO).',
           'Wir verwenden deine Daten nicht für Werbung. Wir treffen keine Entscheidungen über dich, die ausschliesslich auf automatisierter Bearbeitung beruhen und rechtliche oder ähnlich erhebliche Folgen haben.',
         ],
