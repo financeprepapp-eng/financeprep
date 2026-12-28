@@ -3,7 +3,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { LEGAL_DOCS, LEGAL_ORDER } from '../src/content/legal';
+import { LEGAL_DRAFT, LEGAL_UPDATED } from '../src/config/legal';
+import { LEGAL_DOCS, LEGAL_LANGS, LEGAL_UI, LEGAL_WEB_ORDER, type LegalDocId, type LegalLang } from '../src/content/legal';
 
 const out = process.argv[2];
 if (!out) {
@@ -16,10 +17,17 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // Placeholders stand out so nobody publishes them by accident.
 const mark = (s: string) => esc(s).replace(/\[PLACEHOLDER:[^\]]*\]/g, (m) => `<mark>${m}</mark>`);
 
-const nav = LEGAL_ORDER.map((id) => `<a href="${id}.html">${esc(LEGAL_DOCS[id].title)}</a>`).join('');
+/** English keeps the plain name (privacy.html), German gets privacy.de.html. */
+const file = (id: LegalDocId, lang: LegalLang) => `${id === 'deletion' ? 'delete-account' : id}${lang === 'en' ? '' : `.${lang}`}.html`;
+const WORDS = {
+  en: { nav: 'Legal', back: 'Back to FinancePrep', name: 'English' },
+  de: { nav: 'Rechtliches', back: 'Zurück zu FinancePrep', name: 'Deutsch' },
+};
 
-for (const id of LEGAL_ORDER) {
-  const d = LEGAL_DOCS[id];
+for (const lang of LEGAL_LANGS) for (const id of LEGAL_WEB_ORDER) {
+  const nav = LEGAL_WEB_ORDER.map((x) => `<a href="${file(x, lang)}"${x === id ? ' aria-current="page"' : ''}>${esc(LEGAL_DOCS[x][lang].title)}</a>`).join('');
+  const languages = LEGAL_LANGS.map((l) => (l === lang ? `<strong>${WORDS[l].name}</strong>` : `<a href="${file(id, l)}" hreflang="${l}" lang="${l}">${WORDS[l].name}</a>`)).join(' · ');
+  const d = LEGAL_DOCS[id][lang];
   const sections = d.sections
     .map((s) => {
       let html = `<h2>${esc(s.heading)}</h2>\n`;
@@ -41,7 +49,7 @@ for (const id of LEGAL_ORDER) {
     .join('\n');
 
   const page = `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -69,18 +77,19 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);color
 <body>
 <div class="wrap">
 <header><a class="home" href="index.html">FinancePrep</a></header>
-<nav aria-label="Legal">${nav}</nav>
+<nav aria-label="${WORDS[lang].nav}">${nav}</nav>
+<p class="meta">${languages}</p>
 <main>
 <h1>${esc(d.title)}</h1>
-<p class="meta">Last updated: ${esc(d.updated)}</p>
-${d.draft ? '<p class="draft"><strong>Draft.</strong> Not yet reviewed by a lawyer. Highlighted placeholders are still missing.</p>' : ''}
+<p class="meta">${LEGAL_UI[lang].updated}: ${LEGAL_UPDATED}</p>
+${LEGAL_DRAFT ? `<p class="draft">${esc(LEGAL_UI[lang].draft)}</p>` : ''}
 ${sections}
 </main>
-<footer><a href="index.html">Back to FinancePrep</a></footer>
+<footer><a href="index.html">${WORDS[lang].back}</a></footer>
 </div>
 </body>
 </html>
 `;
-  writeFileSync(join(out, `${id}.html`), page);
-  console.log(`wrote ${id}.html`);
+  writeFileSync(join(out, file(id, lang)), page);
+  console.log(`wrote ${file(id, lang)}`);
 }

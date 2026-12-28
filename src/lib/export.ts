@@ -1,12 +1,13 @@
 import { Platform, Share } from 'react-native';
 
 import { FLAGS } from '@/config/flags';
+import { useProgress } from '@/store/progress';
 
 import { supabase } from './supabase';
 
 /**
- * Collects everything the server stores about the signed-in user (GDPR Art. 15/20, Swiss FADP Art. 25/28)
- * as one JSON document. Row Level Security limits every query to the user's own rows.
+ * Collects what the server stores about the signed-in user (GDPR Art. 15/20, Swiss FADP Art. 25/28)
+ * and the learning data on this device as one JSON document. Row Level Security limits every query to the user's own rows.
  */
 export async function collectMyData(): Promise<string> {
   const { data: auth, error: authError } = await supabase.auth.getUser();
@@ -35,13 +36,18 @@ export async function collectMyData(): Promise<string> {
     {
       exported_at: new Date().toISOString(),
       account: { id, email: auth.user.email, created_at: auth.user.created_at, last_sign_in_at: auth.user.last_sign_in_at },
+      // Age confirmation, accepted terms version, permission for the AI interview.
+      confirmations: auth.user.user_metadata,
       profile: profile.data,
       lesson_progress: lessons.data,
       interview_sessions: sessions.data,
       interview_messages: messages.data,
       ai_usage: usage.data,
       ...(FLAGS.arena ? { arena_player: arena[0].data, arena_attempts: arena[1].data, arena_rewards: arena[2].data } : {}),
-      note: 'Progress you made as a guest and your settings are stored only on your device and are not included.',
+      // Functions are dropped by JSON.stringify, only the data stays.
+      on_this_device: useProgress.getState(),
+      note:
+        'Server logs, internal interview notes and purchase records at Apple, Google and RevenueCat are not in this file. Write to us if you want a copy.',
     },
     null,
     2

@@ -2,11 +2,13 @@ import type { Session } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
+import { AI_CONSENT_VERSION, LEGAL_UPDATED } from '@/config/legal';
 import { t } from '@/i18n';
 
 import { useArenaLook } from '@/store/arena';
 import { useProgress } from '@/store/progress';
 
+import { setDailyReminder } from './reminders';
 import { supabase } from './supabase';
 import { pushProgress } from './sync';
 
@@ -55,7 +57,7 @@ export async function signUp(email: string, password: string): Promise<boolean> 
     password,
     // The sign-up form only gets here after the on-device age check (16 or older). The year of
     // birth is not sent; the server stores the confirmation on the profile (handle_new_user).
-    options: { emailRedirectTo: authRedirect(), data: { age_confirmed: true } },
+    options: { emailRedirectTo: authRedirect(), data: { age_confirmed: true, terms_version: LEGAL_UPDATED } },
   });
   if (error) throw error;
   return !data.session;
@@ -89,6 +91,20 @@ export async function resetPassword(email: string) {
   if (error) throw error;
 }
 
+/** True when this user allowed sending interview answers to the AI provider (current version of the text). */
+export const hasAiConsent = (session: Session | null) => session?.user.user_metadata?.ai_consent_version === AI_CONSENT_VERSION;
+
+/**
+ * Stores or withdraws the permission for the AI interview on the account, so it counts on every
+ * device and is part of the data export. The session updates itself (USER_UPDATED).
+ */
+export async function setAiConsent(on: boolean) {
+  const { error } = await supabase.auth.updateUser({
+    data: { ai_consent_version: on ? AI_CONSENT_VERSION : null, ai_consent_at: on ? new Date().toISOString() : null },
+  });
+  if (error) throw error;
+}
+
 /** Permanently deletes the account and all server data, then signs out. */
 export async function deleteAccount() {
   const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
@@ -96,4 +112,5 @@ export async function deleteAccount() {
   await supabase.auth.signOut();
   useArenaLook.getState().setFlame(null);
   useProgress.getState().reset();
+  await setDailyReminder(null);
 }

@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AiConsentGate } from '@/components/AiConsent';
 import {
   AnswerBar,
   BarKey,
@@ -46,7 +47,15 @@ import { colors, ink, minTouch, spacing, themed } from '@/theme';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
-export default function InterviewV2() {
+export default function InterviewV2Screen() {
+  return (
+    <AiConsentGate>
+      <InterviewV2 />
+    </AiConsentGate>
+  );
+}
+
+function InterviewV2() {
   const { track: trackId } = useLocalSearchParams<{ track: InterviewTrackId }>();
   const t = useT();
   const locale = useLocale();

@@ -5,7 +5,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen, Text } from '@/components/ui';
-import { isLegalDocId, LEGAL_DOCS } from '@/content/legal';
+import { LEGAL_DRAFT, LEGAL_UPDATED } from '@/config/legal';
+import { isLegalDocId, LEGAL_DOCS, LEGAL_UI, legalLang } from '@/content/legal';
 import { useLocale, useT } from '@/i18n';
 import { colors, minTouch, radius, skin, spacing, themed } from '@/theme';
 
@@ -24,7 +25,9 @@ export default function LegalScreen() {
       </Screen>
     );
   }
-  const d = LEGAL_DOCS[doc];
+  const lang = legalLang(locale);
+  const d = LEGAL_DOCS[doc][lang];
+  const ui = LEGAL_UI[lang];
 
   return (
     <Screen edges={['bottom']} glow={false} style={styles.screen}>
@@ -39,16 +42,16 @@ export default function LegalScreen() {
           {d.title}
         </Text>
         <Text variant="small" color={colors.textMuted}>
-          Last updated: {d.updated}
+          {ui.updated}: {LEGAL_UPDATED}
         </Text>
-        {d.draft && (
+        {LEGAL_DRAFT && (
           <View style={styles.draft}>
             <Text variant="small" color={colors.text}>
-              Draft, not yet reviewed by a lawyer. Values in [PLACEHOLDER] are still missing.
+              {ui.draft}
             </Text>
           </View>
         )}
-        {locale !== 'en' && (
+        {locale !== lang && (
           <Text variant="small" color={colors.textMuted}>
             {t('legal.englishOnly')}
           </Text>
