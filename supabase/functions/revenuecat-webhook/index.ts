@@ -7,10 +7,12 @@
 // (comma-separated) or REVENUECAT_ALLOW_SANDBOX=true (TestFlight phase only, remove before launch).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { BodyError, readJson } from '../_shared/http.ts';
 import { applyUpdates, PROFILE_COLUMNS } from '../_shared/profileStore.ts';
 import { eventAllowed, eventUserIds, profileUpdates, sandboxPolicy, type ProfileRow, type RcEvent } from '../_shared/revenuecat.ts';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+const MAX_BODY_BYTES = 64_000;
 const sandbox = sandboxPolicy((name) => Deno.env.get(name));
 /** Constant-time compare, so the secret can't be guessed via response timing. */
 function safeEqual(a: string, b: string) {
@@ -26,11 +28,14 @@ Deno.serve(async (req) => {
   const got = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
   if (!expected || !safeEqual(got, expected)) return new Response('Unauthorized', { status: 401 });
 
+  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+
   let event: RcEvent;
   try {
-    event = (await req.json()).event;
-  } catch {
-    return new Response('Bad request', { status: 400 });
+    // Events are a few kilobytes. The cap keeps a leaked secret from being used to exhaust memory.
+    event = ((await readJson(req, MAX_BODY_BYTES)) as { event: RcEvent } | null)?.event as RcEvent;
+  } catch (e) {
+    return new Response('Bad request', { status: e instanceof BodyError ? e.status : 400 });
   }
   if (!event?.type) return new Response('Bad request', { status: 400 });
   if (event.type === 'TEST') return new Response('ok');

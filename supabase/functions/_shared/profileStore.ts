@@ -2,7 +2,7 @@
 // The client is typed loosely, so this file needs no npm import.
 import type { ProfileRow, ProfileUpdate } from './revenuecat.ts';
 
-export const PROFILE_COLUMNS = 'id, is_premium, premium_until, plan, sprint_started_at, rc_event_at';
+export const PROFILE_COLUMNS = 'id, is_premium, premium_until, plan, sprint_started_at, sprint_key, rc_event_at';
 
 /**
  * Applies the updates in order. Each one only succeeds if the purchase state is still the one the

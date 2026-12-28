@@ -19,6 +19,8 @@ export type UsageEntry = {
   costUsd: number;
   status: 'reserved' | 'done' | 'failed';
   at: Date;
+  /** The call was made by an account without paid access. */
+  freeTier?: boolean;
 };
 
 /**
@@ -95,7 +97,14 @@ export class MemoryStore implements InterviewStore {
     );
     if (!decision.ok) return decision;
     const spent = day.reduce((s, u) => s + u.costUsd, 0);
-    if (day.length >= this.global.callsPerDay || spent + req.estimateUsd > this.global.costPerDayUsd) {
+    // Accounts without paid access only get a part of the budget (ai_reserve_call).
+    const freeTier = !this.profile.premium;
+    const freeSpent = day.filter((u) => u.freeTier).reduce((s, u) => s + u.costUsd, 0);
+    if (
+      day.length >= this.global.callsPerDay ||
+      spent + req.estimateUsd > this.global.costPerDayUsd ||
+      (freeTier && freeSpent + req.estimateUsd > this.global.freeCostPerDayUsd)
+    ) {
       return { ok: false, code: 'global_budget', retryAfterSec: 3600 };
     }
     this.usage.push({
@@ -108,6 +117,7 @@ export class MemoryStore implements InterviewStore {
       costUsd: req.estimateUsd,
       status: 'reserved',
       at: req.now,
+      freeTier,
     });
     return { ok: true, callId: String(this.usage.length - 1) };
   }
