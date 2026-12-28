@@ -12,6 +12,7 @@ Stand 2026-12-28, aus dem Code gelesen. **Keine Rechtsberatung.** Ändert sich e
 | E-Mail, Passwort-Hash, 16+ bestätigt, AGB-Version, KI-Erlaubnis | Supabase `auth.users`, `profiles` | mit dem Konto |
 | Pfade, Lektionen, XP, Streak | Supabase `profiles`, `lesson_progress` | mit dem Konto |
 | Interviews, Bewertung, Feedback | Supabase `interview_*` | mit dem Konto |
+| Meldungen von KI-Antworten: welche Antwort, Grund, freiwillige Notiz | Supabase `ai_reports` (siehe `docs/AI-Reports.md`) | mit dem Interview oder dem Konto |
 | Kaufstatus | Supabase `profiles`, RevenueCat | mit dem Konto (RevenueCat nur, wenn `REVENUECAT_SECRET_KEY` gesetzt ist) |
 | KI-Nutzung und Kosten | Supabase `ai_usage` | bleibt ohne Bezug zur Person |
 | Hash der E-Mail, Anzahl Interviews, Sprint-Beginn, alte Konto-ID | Supabase `deleted_account_usage` | nach 12 Monaten, beim nächsten Löschen eines Kontos |

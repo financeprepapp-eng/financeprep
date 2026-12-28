@@ -1,6 +1,6 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 
 import { AiConsentGate } from '@/components/AiConsent';
@@ -17,9 +17,11 @@ import {
   ThinkingDots,
   canRetry,
 } from '@/components/tower/MeetingRoom';
+import { ReportFlag, useAiReports } from '@/components/ReportAi';
 import { Button, Text } from '@/components/ui';
 import { getPath, type PathId } from '@/content';
 import { useLocale, useT, type MessageKey } from '@/i18n';
+import { answerNumber } from '@/lib/aiReport';
 import { confirmAge } from '@/lib/interview';
 import { errorKey } from '@/lib/interviewUi';
 import { finishInterview, RecruiterError, RUBRIC, sendAnswer, startInterview, type Feedback } from '@/lib/recruiter';
@@ -49,6 +51,7 @@ function InterviewChat() {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
   const started = useRef(false);
+  const reports = useAiReports();
 
   const fail = (e: unknown, during: 'start' | 'send' | 'end') => {
     if (!(e instanceof RecruiterError)) return setError({ text: t('common.somethingWrong'), during });
@@ -115,7 +118,7 @@ function InterviewChat() {
     }
   };
 
-  if (feedback) return <FeedbackView feedback={feedback} />;
+  if (feedback) return <FeedbackView feedback={feedback} sessionId={sessionId} />;
 
   const retry = error && canRetry(error.code) ? { start: () => begin(false), send, end }[error.during] : null;
 
@@ -144,11 +147,15 @@ function InterviewChat() {
         <Text variant="caption" color={colors.textMuted} style={{ textAlign: 'center' }}>
           {t('chat.aiNotice')}
         </Text>
-        {messages.map((m, i) => (
-          <Message key={i} mine={m.role === 'user'}>
-            {m.content}
-          </Message>
-        ))}
+        {messages.map((m, i) => {
+          const target = m.role === 'assistant' && sessionId ? { sessionId, answer: answerNumber(messages, i) } : null;
+          return (
+            <Fragment key={i}>
+              <Message mine={m.role === 'user'}>{m.content}</Message>
+              {target && <ReportFlag reported={reports.isReported(target)} onPress={() => reports.open(target)} />}
+            </Fragment>
+          );
+        })}
         {busy && <ThinkingDots />}
         {error && (
           <Notice
@@ -163,13 +170,16 @@ function InterviewChat() {
           </Notice>
         )}
       </MeetingRoom>
+      {reports.sheet}
     </>
   );
 }
 
-function FeedbackView({ feedback }: { feedback: Feedback }) {
+function FeedbackView({ feedback, sessionId }: { feedback: Feedback; sessionId: string | null }) {
   const t = useT();
   const focused = useIsFocused();
+  const reports = useAiReports();
+  const target = sessionId ? { sessionId, answer: null } : null;
   return (
     <>
       {focused && <StatusBar style="light" />}
@@ -183,6 +193,7 @@ function FeedbackView({ feedback }: { feedback: Feedback }) {
             </Text>
             <Button title={t('common.done')} onPress={() => router.back()} />
             <Button title={t('report.open')} kind="secondary" onPress={() => router.replace('/report')} />
+            {target && <ReportFlag light reported={reports.isReported(target)} onPress={() => reports.open(target)} />}
           </>
         }>
         <Sheet>
@@ -199,6 +210,7 @@ function FeedbackView({ feedback }: { feedback: Feedback }) {
         <SheetList index={3} title={t('chat.improve')} items={feedback.improvements} icon="arrow-up-circle" color={ink(colors.warning)} />
         <SheetList index={4} title={t('chat.review')} items={feedback.recommended_topics} icon="book" color={colors.primary} />
       </Evaluation>
+      {reports.sheet}
     </>
   );
 }

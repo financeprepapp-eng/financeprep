@@ -29,6 +29,9 @@ export async function collectMyData(): Promise<string> {
         ]
       : []),
   ]);
+  // Reports of AI answers. The table may not exist on the server yet, so a failure here does not
+  // stop the export.
+  const reports = await supabase.from('ai_reports').select('session_id, target, message_id, reason, note, created_at').eq('user_id', id);
   const failed = [profile, lessons, sessions, messages, usage, ...arena].find((r) => r.error);
   if (failed?.error) throw failed.error;
 
@@ -43,6 +46,7 @@ export async function collectMyData(): Promise<string> {
       interview_sessions: sessions.data,
       interview_messages: messages.data,
       ai_usage: usage.data,
+      ai_reports: reports.error ? [] : reports.data,
       ...(FLAGS.arena ? { arena_player: arena[0].data, arena_attempts: arena[1].data, arena_rewards: arena[2].data } : {}),
       // Functions are dropped by JSON.stringify, only the data stays.
       on_this_device: useProgress.getState(),

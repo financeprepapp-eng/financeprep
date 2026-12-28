@@ -227,6 +227,18 @@ export default function Profile() {
                 </Pressable>
               ))
             )}
+            {!NativeLegalRows && (
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push('/licenses')}
+                style={({ pressed }) => [styles.legalRow, pressed && { opacity: 0.6 }]}>
+                <Text>{t('licenses.title')}</Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              </Pressable>
+            )}
+            <Text variant="caption" color={colors.textMuted}>
+              {t('legal.notAdvice')}
+            </Text>
           </Card>
 
           <Button
