@@ -7,7 +7,10 @@ import type { LegalDocId } from '@/content/legal';
 import { useT, type MessageKey } from '@/i18n';
 import { colors, themed } from '@/theme';
 
-export const LEGAL_LABEL: Record<LegalDocId, MessageKey> = {
+/** The account deletion page is web only (see content/legal). */
+type AppDoc = Exclude<LegalDocId, 'deletion'>;
+
+export const LEGAL_LABEL: Record<AppDoc, MessageKey> = {
   privacy: 'legal.privacy',
   terms: 'legal.terms',
   refund: 'legal.refund',
@@ -15,12 +18,12 @@ export const LEGAL_LABEL: Record<LegalDocId, MessageKey> = {
   imprint: 'legal.imprint',
 };
 
-export function openLegal(doc: LegalDocId) {
+export function openLegal(doc: AppDoc) {
   router.push({ pathname: '/legal/[doc]', params: { doc } });
 }
 
 /** Inline, tappable link to a legal text. Use inside a <Text>. */
-export function LegalLink({ doc, label }: { doc: LegalDocId; label?: string }) {
+export function LegalLink({ doc, label }: { doc: AppDoc; label?: string }) {
   const t = useT();
   return (
     <Text
@@ -35,7 +38,7 @@ export function LegalLink({ doc, label }: { doc: LegalDocId; label?: string }) {
 }
 
 /** A centred line of links, e.g. "Terms of Use · Privacy Policy · Refund Policy". */
-export function LegalLinks({ docs, style }: { docs: LegalDocId[]; style?: StyleProp<TextStyle> }) {
+export function LegalLinks({ docs, style }: { docs: AppDoc[]; style?: StyleProp<TextStyle> }) {
   return (
     <Text variant="caption" color={colors.textMuted} style={[styles.center, style]}>
       {docs.map((d, i) => (

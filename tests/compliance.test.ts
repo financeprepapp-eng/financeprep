@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { LEGAL_DOCS, LEGAL_ORDER } from '../src/content/legal';
+import { LEGAL_DOCS, LEGAL_LANGS, LEGAL_WEB_ORDER, legalLang } from '../src/content/legal';
 import { ageFromYear } from '../src/lib/age';
 import { contrast, ink } from '../src/theme/contrast';
 
@@ -32,8 +32,18 @@ describe('contrast', () => {
 });
 
 describe('legal texts', () => {
-  it('every doc is listed and has content', () => {
-    assert.deepEqual([...LEGAL_ORDER].sort(), Object.keys(LEGAL_DOCS).sort());
-    for (const d of Object.values(LEGAL_DOCS)) assert.ok(d.sections.length > 0 && d.title, d.id);
+  it('every doc is listed and has content in every language', () => {
+    assert.deepEqual([...LEGAL_WEB_ORDER].sort(), Object.keys(LEGAL_DOCS).sort());
+    for (const id of LEGAL_WEB_ORDER) for (const l of LEGAL_LANGS) assert.ok(LEGAL_DOCS[id][l].sections.length > 0 && LEGAL_DOCS[id][l].title, `${id} ${l}`);
+  });
+  it('German and English have the same sections, paragraphs and bullets', () => {
+    const shape = (l: 'en' | 'de', id: (typeof LEGAL_WEB_ORDER)[number]) => LEGAL_DOCS[id][l].sections.map((s) => s.body.map((p) => (p.startsWith('- ') ? '-' : 'p')).join(''));
+    for (const id of LEGAL_WEB_ORDER) assert.deepEqual(shape('de', id), shape('en', id), id);
+  });
+  it('German uses Swiss spelling', () => {
+    for (const id of LEGAL_WEB_ORDER) assert.doesNotMatch(JSON.stringify(LEGAL_DOCS[id].de), /ß/, id);
+  });
+  it('shows German to German users and English to everyone else', () => {
+    assert.deepEqual(['de', 'en', 'fr', 'zh'].map(legalLang), ['de', 'en', 'en', 'en']);
   });
 });

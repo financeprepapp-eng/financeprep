@@ -80,15 +80,7 @@ App Information > Age Ratings ([Anleitung](https://developer.apple.com/help/app-
 
 ### App Privacy
 
-Passt zu `ios.privacyManifests` in `app.json` und zur Datenschutzerklärung. Tracking: **Nein**. Alle Daten: mit Identität verknüpft, Zweck "App Functionality".
-
-| Datentyp | Wofür |
-|---|---|
-| Email Address | Konto |
-| User ID | Konto, Käufe |
-| Other User Content | Antworten im KI-Interview |
-| Product Interaction | Lernfortschritt, XP, Streak |
-| Purchase History | Sprint-Kauf |
+Alle Antworten für Apple und Google stehen in [App-Privacy.md](App-Privacy.md).
 
 Datenschutz-URL: fehlt noch, zuerst Website mit Domain und die Platzhalter in `src/config/legal.ts` ausfüllen.
 

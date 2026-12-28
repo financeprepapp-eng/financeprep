@@ -433,6 +433,8 @@ function apply(l){
   if(!T[l]||l==='en_extra')l='en';cur=l;
   nodes.forEach(n=>{n.innerHTML=tr(n.dataset.i)});
   document.documentElement.lang=l;sel.value=l;
+  if(l==='de')document.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(/^(privacy|terms|refund|cookies|imprint)\.html$/.test(h))a.setAttribute('href',h.replace('.html','.de.html'))});
+  else document.querySelectorAll('a[href$=".de.html"]').forEach(a=>a.setAttribute('href',a.getAttribute('href').replace('.de.html','.html')));
   const m=document.getElementById('wlm');if(m.dataset.k)m.textContent=tr(m.dataset.k);
   try{localStorage.setItem('fp-lang',l)}catch(e){}
 }

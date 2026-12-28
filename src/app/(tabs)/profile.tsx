@@ -6,6 +6,7 @@ import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LEGAL_LABEL, openLegal } from '@/components/LegalLinks';
+import { AiConsentRow } from '@/components/AiConsent';
 import { NativeLegalRows, NativeSettings } from '@/components/NativeSettings';
 import { Crew, Plant, WindowView } from '@/components/tower';
 import { ToyShelf } from '@/components/tower/ToyShelf';
@@ -16,6 +17,7 @@ import { deviceLocale, LOCALE_NAMES, LOCALES, t as tr, useLocaleStore, useT, use
 import { sprintMode } from '@/config/offer';
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { exportMyData } from '@/lib/export';
+import { setDailyReminder } from '@/lib/reminders';
 import { haptics, useHapticsStore } from '@/lib/haptics';
 import { usePremium } from '@/lib/premium';
 import { playSound, useSoundStore } from '@/lib/sounds';
@@ -210,6 +212,7 @@ export default function Profile() {
                 }
               />
             )}
+            <AiConsentRow />
             {NativeLegalRows ? (
               <NativeLegalRows />
             ) : (
@@ -233,6 +236,7 @@ export default function Profile() {
             onPress={() =>
               confirm(t('profile.resetTitle'), t('profile.resetText'), t('profile.resetAction'), () => {
                 s.reset();
+                setDailyReminder(null);
                 router.replace('/');
               })
             }

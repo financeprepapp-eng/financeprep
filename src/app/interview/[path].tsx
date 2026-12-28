@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 
+import { AiConsentGate } from '@/components/AiConsent';
 import {
   AnswerBar,
   BarKey,
@@ -26,7 +27,15 @@ import { colors, ink } from '@/theme';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
-export default function InterviewChat() {
+export default function InterviewScreen() {
+  return (
+    <AiConsentGate>
+      <InterviewChat />
+    </AiConsentGate>
+  );
+}
+
+function InterviewChat() {
   const { path } = useLocalSearchParams<{ path: PathId }>();
   const t = useT();
   const locale = useLocale();

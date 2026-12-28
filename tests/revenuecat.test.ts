@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 
+import { BUSINESS, LEGAL_DRAFT, LEGAL_URLS } from '../src/config/legal';
 import { OFFER } from '../src/config/offer';
 import { accessUntil, ENTITLEMENT, lessonLocked, purchaseProblem, usableApiKey } from '../src/lib/sprint';
 import * as hook from '../supabase/functions/_shared/revenuecat.ts';
@@ -233,10 +234,23 @@ describe('purchase sync and event order', () => {
 });
 
 describe('build check', () => {
-  const run = (env: Record<string, string>) =>
-    spawnSync(process.execPath, ['scripts/check-build-env.mjs'], {
+  const check = (env: Record<string, string>) => {
+    const { status, stderr } = spawnSync(process.execPath, ['scripts/check-build-env.mjs'], {
+      encoding: 'utf8',
       env: { NODE_ENV: 'test', EXPO_PUBLIC_SUPABASE_URL: 'https://x.supabase.co', EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_x', EAS_BUILD_PLATFORM: 'ios', ...env },
-    }).status;
+    });
+    const problems = stderr.split('\n').filter(Boolean);
+    assert.equal(status, problems.length ? 1 : 0);
+    const legal = problems.filter((p) => p.includes('src/config/legal.ts'));
+    return { legal: legal.length, other: problems.length - legal.length };
+  };
+  /** 1 when something besides the legal texts stops the build, else 0. */
+  const run = (env: Record<string, string>) => Math.min(check(env).other, 1);
+  it('stops a store build with unfinished legal texts, but no test build', () => {
+    const open = LEGAL_DRAFT || JSON.stringify([BUSINESS, LEGAL_URLS]).includes('[PLACEHOLDER');
+    assert.equal(check({ EAS_BUILD_PROFILE: 'production' }).legal > 0, open);
+    assert.equal(check({ EAS_BUILD_PROFILE: 'testflight' }).legal, 0);
+  });
   it('stops a store build that could not sell the sprint', () => {
     assert.equal(run({ EAS_BUILD_PROFILE: 'production' }), 1);
     assert.equal(run({ EAS_BUILD_PROFILE: 'production', EXPO_PUBLIC_REVENUECAT_IOS_KEY: 'test_x' }), 1);

@@ -1,4 +1,8 @@
-export type LegalDocId = 'privacy' | 'terms' | 'refund' | 'cookies' | 'imprint';
+/** `deletion` is the public page Google Play asks for. The app shows the others. */
+export type LegalDocId = 'privacy' | 'terms' | 'refund' | 'cookies' | 'imprint' | 'deletion';
+
+/** Languages the legal texts exist in. Other app languages show English. */
+export type LegalLang = 'en' | 'de';
 
 export type LegalSection = {
   heading: string;
@@ -6,11 +10,10 @@ export type LegalSection = {
   body: string[];
 };
 
-export type LegalDoc = {
-  id: LegalDocId;
+export type LegalText = {
   title: string;
-  updated: string;
-  /** True until a lawyer has reviewed the text. Shown as a banner. */
-  draft: boolean;
   sections: LegalSection[];
 };
+
+/** Both languages must say the same: same sections, same number of paragraphs (tests/compliance.test.ts). */
+export type LegalDoc = Record<LegalLang, LegalText>;
