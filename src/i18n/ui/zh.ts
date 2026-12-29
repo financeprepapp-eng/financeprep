@@ -372,6 +372,7 @@ export const zh: Dictionary = {
   'auth.birthYear': "出生年份",
   'auth.birthYearHint': "仅用于核实最低年龄，不会保存。",
   'auth.tooYoung': "创建账户需年满 {age} 岁。你可以继续以访客身份学习，进度只保存在此设备上。",
+  'age.store': "根据你的 App Store 或 Google Play 账户，你未满 {age} 岁。账户、购买和 AI 面试仅面向 {age} 岁及以上的用户。你可以继续以访客身份学习。如有误，请在 Apple 或 Google 账户中更正年龄。",
   'auth.agree': "创建账户即表示你同意{terms}，并确认已阅读{privacy}。",
   'legal.title': "隐私与法律信息",
   'legal.privacy': "隐私政策",

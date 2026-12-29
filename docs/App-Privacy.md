@@ -8,6 +8,7 @@ Stand 2026-12-28, aus dem Code gelesen. **Keine Rechtsberatung.** Ändert sich e
 |---|---|---|
 | Einstieg, Einstufungstest, Plan, Fehlerliste, Einstellungen | nur auf dem Gerät | mit der App oder «Fortschritt zurücksetzen» |
 | Geburtsjahr | nirgends, nur geprüft | sofort |
+| Altersspanne vom App Store oder Google Play (`src/lib/ageSignal.ts`) | nur im Arbeitsspeicher der App | beim Schliessen der App |
 | Anmeldung (Token) | Schlüsselbund / Keystore | beim Abmelden |
 | E-Mail, Passwort-Hash, 16+ bestätigt, AGB-Version, KI-Erlaubnis | Supabase `auth.users`, `profiles` | mit dem Konto |
 | Pfade, Lektionen, XP, Streak | Supabase `profiles`, `lesson_progress` | mit dem Konto |
@@ -50,6 +51,15 @@ Tracking: **Nein**. Jeder Datentyp: **mit der Identität verknüpft**.
 | Financial info: Purchase history | freiwillig | App functionality, Analytics |
 | App activity: App interactions | freiwillig | App functionality |
 | App activity: Other user-generated content | freiwillig | App functionality |
+
+## Alterssignale der Stores
+
+Die App fragt bei jedem Start den Store nach der Altersspanne (Kalifornien verlangt das ab 01.01.2027). Unter 16 laut Store: kein neues Konto, kein Kauf, kein KI-Interview, keine Synchronisierung; Lernen als Gast geht weiter. Keine Antwort: Das Geburtsjahr beim Registrieren entscheidet wie bisher.
+
+- [ ] Apple: Die Berechtigung `com.apple.developer.declared-age-range` steht in `app.json`. EAS sollte sie beim nächsten Build bei Apple eintragen. Fehlt sie dort, bricht die Signierung ab: dann im Apple-Developer-Portal bei der App-ID "Declared Age Range" einschalten.
+- [ ] Google: In der Play Console unter "Age signals" nichts ändern. Die Standardspannen (0-12, 13-15, 16-17, 18+) passen zum Mindestalter 16.
+- [ ] Auf echten Geräten testen: iPhone mit Apple-Testkonto (Sandbox), Android mit `setFakeAgeSignals` in einem Entwicklungs-Build. In Expo Go und im Browser ist die Abfrage ausgeschaltet.
+- Später, bei einer wesentlichen Änderung der App (zum Beispiel höhere Altersfreigabe): In Texas braucht es dafür bei Minderjährigen die Zustimmung der Eltern. Das ist noch nicht gebaut.
 
 ## Vor der Veröffentlichung (Livio)
 

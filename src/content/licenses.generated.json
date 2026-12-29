@@ -1676,6 +1676,12 @@
    "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
   },
   {
+   "name": "expo-age-range",
+   "version": "58.0.3",
+   "license": "MIT",
+   "copyright": "Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)"
+  },
+  {
    "name": "expo-application",
    "version": "58.1.2",
    "license": "MIT",

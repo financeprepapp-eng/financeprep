@@ -10,7 +10,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LegalLinks } from '@/components/LegalLinks';
 import { RoomBar, RoomScene } from '@/components/tower/MeetingRoom';
 import { Button, Text, type IconName } from '@/components/ui';
+import { MIN_ACCOUNT_AGE } from '@/config/legal';
 import { useT, type MessageKey } from '@/i18n';
+import { useAgeSignal } from '@/lib/ageSignal';
 import { hasAiConsent, setAiConsent, useAuth } from '@/lib/auth';
 import { colors, minTouch, spacing, themed } from '@/theme';
 
@@ -20,7 +22,7 @@ const POINTS: { icon: IconName; text: MessageKey }[] = [
   { icon: 'time', text: 'aiConsent.use' },
 ];
 
-/** Shows the interview only after the user allowed it. Nothing is sent before. */
+/** Shows the interview only after the user allowed it, and not below the minimum age. Nothing is sent before. */
 export function AiConsentGate({ children }: { children: ReactNode }) {
   const t = useT();
   const { session, loading } = useAuth();
@@ -28,8 +30,20 @@ export function AiConsentGate({ children }: { children: ReactNode }) {
   const focused = useIsFocused();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const age = useAgeSignal((s) => s.state);
 
-  if (loading) return null;
+  if (loading || age === 'checking') return null;
+  if (age === 'young')
+    return (
+      <View style={styles.screen}>
+        {focused && <StatusBar style="light" />}
+        <RoomBar title={t('interview.title')} onClose={() => router.back()} />
+        <View style={styles.content}>
+          <Text>{t('age.store', { age: MIN_ACCOUNT_AGE })}</Text>
+          <Button title={t('common.close')} onPress={() => router.back()} />
+        </View>
+      </View>
+    );
   // Without an account the server refuses the interview anyway and the screen explains it.
   if (!session || hasAiConsent(session)) return children;
 

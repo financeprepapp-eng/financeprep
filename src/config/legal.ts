@@ -32,7 +32,7 @@ export const BUSINESS = {
 export const MIN_ACCOUNT_AGE = 16;
 
 /** Date shown as "Last updated" on every legal text. */
-export const LEGAL_UPDATED = '2026-12-28';
+export const LEGAL_UPDATED = '2026-12-29';
 
 /** Shows the "not yet reviewed by a lawyer" banner on every legal text. Set to false after the review. */
 export const LEGAL_DRAFT = true;
