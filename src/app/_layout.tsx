@@ -6,6 +6,7 @@ import { Fragment, useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { PreviewSwitcher } from '@/components/PreviewSwitcher';
+import { checkAgeSignal, useAgeSignal } from '@/lib/ageSignal';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { useReducedMotion } from '@/lib/motion';
 import { configurePurchases, refreshAccess } from '@/lib/purchases';
@@ -25,6 +26,7 @@ function Root() {
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
   const ready = hydrated && !loading && (fontsLoaded || !!fontError);
   const userId = session?.user.id;
+  const ageSignal = useAgeSignal((s) => s.state);
   const updatedAt = useProgress((s) => s.updatedAt);
   const reduced = useReducedMotion();
   const scheme = useResolvedScheme();
@@ -37,8 +39,13 @@ function Root() {
   }, [ready]);
 
   useEffect(() => {
-    if (ready) configurePurchases(userId ?? null);
-  }, [ready, userId]);
+    if (ready) checkAgeSignal();
+  }, [ready]);
+
+  // Below the minimum age the app stops syncing and stays away from RevenueCat.
+  useEffect(() => {
+    if (ready && ageSignal !== 'checking') configurePurchases(ageSignal === 'ok' ? (userId ?? null) : null);
+  }, [ready, userId, ageSignal]);
 
   // Back in the app: the sprint may have ended, been refunded or been approved meanwhile.
   useEffect(() => {
@@ -50,8 +57,8 @@ function Root() {
 
   // Sync on sign-in and after every local change.
   useEffect(() => {
-    if (ready && userId) syncProgress(userId);
-  }, [ready, userId, updatedAt]);
+    if (ready && userId && ageSignal === 'ok') syncProgress(userId);
+  }, [ready, userId, updatedAt, ageSignal]);
 
   if (!ready) return null;
 

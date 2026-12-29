@@ -6,6 +6,7 @@ import { AgreeNotice } from '@/components/LegalLinks';
 import { Button, Text } from '@/components/ui';
 import { MIN_ACCOUNT_AGE } from '@/config/legal';
 import { ageFromYear } from '@/lib/age';
+import { useAgeSignal } from '@/lib/ageSignal';
 import { useT } from '@/i18n';
 import { colors, radius, spacing, themed } from '@/theme';
 
@@ -29,7 +30,9 @@ export function AuthForm({
   const age = ageFromYear(birthYear);
   // Once someone enters an age below the minimum, the form stays blocked on this screen,
   // so the check cannot be passed by simply trying another year.
-  const [tooYoung, setTooYoung] = useState(false);
+  const [yearTooYoung, setTooYoung] = useState(false);
+  const storeTooYoung = useAgeSignal((s) => s.state === 'young');
+  const tooYoung = yearTooYoung || storeTooYoung;
   const ageOk = !signUp || (age !== null && age >= MIN_ACCOUNT_AGE && !tooYoung);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
@@ -80,7 +83,7 @@ export function AuthForm({
             }}
           />
           {tooYoung ? (
-            <Notice text={t('auth.tooYoung', { age: MIN_ACCOUNT_AGE })} error />
+            <Notice text={t(storeTooYoung ? 'age.store' : 'auth.tooYoung', { age: MIN_ACCOUNT_AGE })} error />
           ) : (
             <Text variant="caption" color={colors.textMuted}>
               {t('auth.birthYearHint')}

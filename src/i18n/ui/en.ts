@@ -387,6 +387,7 @@ export const en = {
   'auth.birthYear': "Year of birth",
   'auth.birthYearHint': "Only used to check the minimum age. Not stored.",
   'auth.tooYoung': "You need to be at least {age} to create an account. You can keep learning as a guest; your progress stays on this device.",
+  'age.store': "According to your App Store or Google Play account you are under {age}. Accounts, purchases and the AI interview are for people aged {age} and over. You can keep learning as a guest. If this is wrong, correct your age in your Apple or Google account.",
   'auth.agree': "By creating an account, you agree to the {terms} and confirm you have read the {privacy}.",
   'legal.title': "Privacy & legal",
   'legal.privacy': "Privacy Policy",

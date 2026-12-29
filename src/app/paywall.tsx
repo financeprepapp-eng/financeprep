@@ -11,6 +11,8 @@ import { Crew, Sky } from '@/components/tower';
 import { CardFloor, KeyCard } from '@/components/tower/KeyCard';
 import { Button, Text, tap } from '@/components/ui';
 import { OFFER, sprintMode } from '@/config/offer';
+import { MIN_ACCOUNT_AGE } from '@/config/legal';
+import { useAgeSignal } from '@/lib/ageSignal';
 import { useAuth } from '@/lib/auth';
 import { replaceAll } from '@/lib/nav';
 import { useLocale, useT, type MessageKey } from '@/i18n';
@@ -69,6 +71,7 @@ const RESULT_TEXT: Record<Exclude<BuyResult, 'cancelled'>, MessageKey> = {
 
 function SprintPaywall() {
   const { session } = useAuth();
+  const tooYoung = useAgeSignal((s) => s.state === 'young');
   const userId = session?.user.id;
   const t = useT();
   const locale = useLocale();
@@ -150,7 +153,9 @@ function SprintPaywall() {
           </View>
         )}
 
-        {!session ? (
+        {tooYoung ? (
+          <Text style={styles.center}>{t('age.store', { age: MIN_ACCOUNT_AGE })}</Text>
+        ) : !session ? (
           <View style={styles.block}>
             <Text color={colors.textMuted} style={styles.center}>
               {t('sprint.needAccount')}
@@ -250,6 +255,7 @@ function preferred(list: PurchasesPackage[]) {
 
 function TiersPaywall() {
   const { session } = useAuth();
+  const tooYoung = useAgeSignal((s) => s.state === 'young');
   const t = useT();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const onboarding = from === 'onboarding';
@@ -346,7 +352,9 @@ function TiersPaywall() {
           </Text>
         </View>
 
-        {!session ? (
+        {tooYoung ? (
+          <Text style={styles.center}>{t('age.store', { age: MIN_ACCOUNT_AGE })}</Text>
+        ) : !session ? (
           <View style={styles.block}>
             <Text color={colors.textMuted} style={styles.center}>
               {t('paywall.needAccount')}

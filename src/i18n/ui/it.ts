@@ -373,6 +373,7 @@ export const it: Dictionary = {
   'auth.birthYear': "Anno di nascita",
   'auth.birthYearHint': "Serve solo a verificare l'età minima. Non viene salvato.",
   'auth.tooYoung': "Devi avere almeno {age} anni per creare un account. Puoi continuare come ospite; i tuoi progressi restano su questo dispositivo.",
+  'age.store': "Secondo il tuo account App Store o Google Play hai meno di {age} anni. Account, acquisti e colloquio con l'IA sono riservati a chi ha almeno {age} anni. Puoi continuare come ospite. Se non è corretto, correggi la tua età nell'account Apple o Google.",
   'auth.agree': "Creando un account accetti i {terms} e confermi di aver letto l'{privacy}.",
   'legal.title': "Privacy e note legali",
   'legal.privacy': "Informativa sulla privacy",

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { LEGAL_DOCS, LEGAL_LANGS, LEGAL_WEB_ORDER, legalLang } from '../src/content/legal';
-import { ageFromYear } from '../src/lib/age';
+import { ageFromYear, rangeBelow } from '../src/lib/age';
 import { contrast, ink } from '../src/theme/contrast';
 
 describe('age check', () => {
@@ -16,6 +16,16 @@ describe('age check', () => {
     assert.equal(ageFromYear('201', now), null);
     assert.equal(ageFromYear('2030', now), null);
     assert.equal(ageFromYear('1800', now), null);
+  });
+});
+
+describe('store age range', () => {
+  const below = (lowerBound: number | null, upperBound: number | null) => rangeBelow({ lowerBound, upperBound }, 16);
+  it('blocks ranges below the minimum age', () => {
+    for (const [lo, up] of [[0, 12], [null, 12], [13, 15], [13, 16]] as const) assert.equal(below(lo, up), true, `${lo}-${up}`);
+  });
+  it('lets everyone else through, also when nothing is shared', () => {
+    for (const [lo, up] of [[16, 17], [16, 16], [18, null], [null, null], [13, 17]] as const) assert.equal(below(lo, up), false, `${lo}-${up}`);
   });
 });
 
